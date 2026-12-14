@@ -113,6 +113,25 @@ static func _shatter_crate(world_parent: Node, xform: Transform3D, size: Vector3
 					spawn_piece(world_parent, Transform3D(xform.basis, pos), part_piece, tint, 0.6, vel)
 
 
+## Boards nailed across a doorway: each board snaps into two or three pieces.
+static func shatter_planks(world_parent: Node, xform: Transform3D, size: Vector3, color: Color,
+		push_from := Vector3.INF) -> void:
+	var count := maxi(1, roundi(size.y / 0.22))
+	var plank_h := size.y / count
+	for i in count:
+		var parts := randi_range(2, 3)
+		var y := -size.y * 0.5 + plank_h * (i + 0.5)
+		for k in parts:
+			var length := size.x / parts
+			var local := Vector3(-size.x * 0.5 + length * (k + 0.5), y, 0)
+			var pos := xform * local
+			var vel := Vector3(randf_range(-0.5, 0.5), randf_range(0.0, 1.0), randf_range(-0.5, 0.5))
+			if push_from != Vector3.INF:
+				vel += (pos - push_from).normalized() * randf_range(1.5, 3.5)
+			spawn_piece(world_parent, Transform3D(xform.basis, pos), Vector3(length * 0.95, plank_h * 0.85, size.z),
+					color.darkened(randf_range(0.0, 0.15)), 0.6, vel)
+
+
 ## Spawns one loose piece of debris.
 static func spawn_piece(world_parent: Node, xform: Transform3D, size: Vector3, color: Color,
 		density: float, velocity: Vector3) -> RigidBody3D:

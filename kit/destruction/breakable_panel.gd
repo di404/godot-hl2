@@ -82,7 +82,10 @@ func break_apart(from_point := Vector3.INF) -> void:
 	var parent := get_tree().current_scene
 	KitDebris.play_sound_at(parent, KitDebris.break_sound(material), global_position)
 	# With a custom mesh, Size still decides how much debris comes out.
-	KitDebris.shatter_box(parent, global_transform, size, material, get_color(), Vector3.ZERO, from_point)
+	if material == KitDebris.BreakMaterial.WOOD:
+		KitDebris.shatter_planks(parent, global_transform, size, get_color(), from_point)
+	else:
+		KitDebris.shatter_box(parent, global_transform, size, material, get_color(), Vector3.ZERO, from_point)
 	KitUtil.send(break_targets, break_action)
 	broken.emit()
 	queue_free()
