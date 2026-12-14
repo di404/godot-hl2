@@ -31,6 +31,8 @@ extends AnimatableBody3D
 @export var speaker_name := ""
 ## 玩家看着它按 E 时说的话，一次说一句，按顺序轮流说。不填就不能和它说话。
 @export_multiline var lines: PackedStringArray = []
+## 被扔过来的东西砸到、或者被玩家推一把时说的话，随机挑一句。不填就只会缩一下，不说话。
+@export var hit_lines: PackedStringArray = ["嘿！", "别朝我扔东西！", "小心点！"]
 
 var _next_line := 0
 
@@ -47,6 +49,8 @@ var _talk_phase := 0.0
 var _last_feet := Vector3.INF
 var _walked := 0.0
 var _step_audio: AudioStreamPlayer3D
+var _flinch := 0.0 # 1 right after being hit, fades to 0
+var _next_hit_line_ms := 0
 
 
 func _init() -> void:
@@ -135,6 +139,10 @@ func _physics_process(delta: float) -> void:
 		_talk_phase += delta
 		var fade := minf(_talk_time * 4.0, 1.0)
 		nod = Basis.from_euler(Vector3(sin(_talk_phase * 9.0) * 0.07, 0.0, sin(_talk_phase * 3.3) * 0.04) * fade)
+	# A hit snaps the head back for a moment.
+	if _flinch > 0.0:
+		_flinch = maxf(_flinch - delta * 3.0, 0.0)
+		nod = Basis.from_euler(Vector3(0.45 * _flinch * _flinch, 0.0, 0.0)) * nod
 	_head.basis = Basis(_look) * nod
 
 
@@ -186,6 +194,21 @@ func interact(_player: Node) -> void:
 	_next_line += 1
 	var time := clampf(1.5 + text.length() * 0.12, 2.0, 6.0)
 	talk(time)
+	if hud:
+		hud.show_subtitle(text, speaker_name, time)
+
+
+## Called when something hits the actor (a thrown crate, a shove, an explosion).
+## It cannot be hurt; it flinches and says one of its hit lines.
+func apply_damage(_amount: float, _at := Vector3.INF, _direction := Vector3.ZERO, _from_explosion := true) -> void:
+	_flinch = 1.0
+	if hit_lines.is_empty() or is_talking() or Time.get_ticks_msec() < _next_hit_line_ms:
+		return
+	_next_hit_line_ms = Time.get_ticks_msec() + 2500
+	var text := hit_lines[randi() % hit_lines.size()]
+	var time := clampf(1.0 + text.length() * 0.12, 1.5, 4.0)
+	talk(time)
+	var hud := get_tree().get_first_node_in_group("hud")
 	if hud:
 		hud.show_subtitle(text, speaker_name, time)
 
