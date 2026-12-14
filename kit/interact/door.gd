@@ -159,13 +159,45 @@ func _animate_to(target: float) -> void:
 	_tween.tween_method(_set_amount, _amount, target, time)
 
 
-func _set_amount(t: float) -> void:
+## Puts the door part-way open at once: 0 is closed, 1 is fully open.
+## A Valve uses this, so a gate rises as far as the wheel has turned.
+## It will not move into the player.
+func set_open_amount(fraction: float) -> void:
+	if Engine.is_editor_hint() or not is_inside_tree():
+		return
+	if _tween:
+		_tween.kill()
+	fraction = clampf(fraction, 0.0, 1.0)
+	var next := _transform_at(fraction)
+	if fraction != _amount and _hits_player(next):
+		return
+	_amount = fraction
+	transform = next
+	var now_open := _amount >= 0.999
+	if now_open != is_open:
+		is_open = now_open
+		if now_open:
+			opened.emit()
+		else:
+			closed.emit()
+
+
+## How far open the door is right now, from 0 (closed) to 1 (open).
+func get_open_amount() -> float:
+	return _amount
+
+
+func _transform_at(t: float) -> Transform3D:
 	var offset := Transform3D.IDENTITY
 	if motion == Motion.SWING:
 		offset.basis = Basis(Vector3.UP, deg_to_rad(swing_angle * _direction * t))
 	else:
 		offset.origin = slide_offset * t
-	var next := _closed_transform * offset
+	return _closed_transform * offset
+
+
+func _set_amount(t: float) -> void:
+	var next := _transform_at(t)
 	# A door never moves through the player. Closing on them, it swings back
 	# open; opening into them, it stops where it is.
 	if not Engine.is_editor_hint() and t != _amount and is_inside_tree() and _hits_player(next):
