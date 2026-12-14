@@ -723,6 +723,10 @@ func can_carry(body: Node) -> bool:
 	return rb != _floor_body
 
 
+func _only_pushable(body: Node) -> bool:
+	return body is RigidBody3D and not body.freeze and not can_carry(body) and body != _floor_body
+
+
 func is_holding() -> bool:
 	return _held != null
 
@@ -898,6 +902,8 @@ func _update_prompt() -> void:
 		hud.set_prompt("[%s] %s" % [key, text] if text != "" else "")
 	elif can_carry(hit.collider):
 		hud.set_prompt("[%s] 拿起" % key)
+	elif _only_pushable(hit.collider):
+		hud.set_prompt("拿不动，只能推")
 	else:
 		hud.set_prompt("")
 
