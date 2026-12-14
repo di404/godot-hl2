@@ -46,6 +46,8 @@ extends CharacterBody3D
 @export var air_time := 15.0
 ## 游泳的速度。
 @export var swim_speed := 3.2
+## 为 true 时按 F 可以开关手电筒。
+@export var has_flashlight := true
 
 @export_group("Hands")
 ## 最远能在多远的地方使用或拿起东西（米）。
@@ -81,6 +83,8 @@ extends CharacterBody3D
 @export var throw_sound: AudioStream = preload("res://kit/sounds/throw.wav")
 ## 游泳划水的声音。
 @export var swim_sound: AudioStream = preload("res://kit/sounds/swim.wav")
+## 开关手电筒时的声音。
+@export var flashlight_sound: AudioStream = preload("res://kit/sounds/flashlight.wav")
 
 ## 当前生命值。
 var health := 100.0
@@ -131,6 +135,7 @@ var _drown_timer := 0.0
 var _water_jump := 0.0 # a short time after jumping out of the water, normal gravity applies
 var _swim_distance := 0.0
 var _head_under := false
+var _flashlight: SpotLight3D
 
 const COYOTE_TIME := 0.12
 const JUMP_BUFFER := 0.12
@@ -156,6 +161,20 @@ func _ready() -> void:
 	add_child(_step_audio, false, INTERNAL_MODE_BACK)
 	_hands_audio = AudioStreamPlayer.new()
 	add_child(_hands_audio, false, INTERNAL_MODE_BACK)
+	_flashlight = SpotLight3D.new()
+	_flashlight.name = "Flashlight"
+	_flashlight.light_color = Color(1.0, 0.95, 0.85)
+	_flashlight.light_energy = 1.2
+	_flashlight.spot_range = 20.0
+	_flashlight.spot_angle = 26.0
+	_flashlight.spot_attenuation = 0.6
+	_flashlight.spot_angle_attenuation = 2.5 # soft edge
+	_flashlight.shadow_enabled = true
+	_flashlight.shadow_bias = 0.25
+	_flashlight.shadow_normal_bias = 2.0
+	_flashlight.position = Vector3(0.15, -0.1, 0.0) # a little to the side, so shadows show
+	_flashlight.visible = false
+	camera.add_child(_flashlight, false, INTERNAL_MODE_BACK)
 	if hud:
 		hud.set_health(health, max_health)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -185,11 +204,37 @@ func _unhandled_input(event: InputEvent) -> void:
 		_set_pitch(_pitch + deg_to_rad(pitch))
 	elif event.is_action_pressed("interact"):
 		_use()
+	elif event.is_action_pressed("flashlight"):
+		toggle_flashlight()
 	elif event.is_action_pressed("primary"):
 		if _held:
 			_throw()
 		else:
 			_shove()
+
+
+## 开关手电筒。也可以在演出里用 StepCall 调用。
+func toggle_flashlight() -> void:
+	if not has_flashlight or _flashlight == null:
+		return
+	set_flashlight(not _flashlight.visible)
+
+
+## 打开或关闭手电筒。
+func set_flashlight(on: bool) -> void:
+	if _flashlight == null or _flashlight.visible == (on and has_flashlight):
+		return
+	_flashlight.visible = on and has_flashlight
+	_play_hands(flashlight_sound, -6.0)
+
+
+## 让玩家拿到手电筒。适合在剧情里捡到手电筒时用 StepCall 调用。
+func give_flashlight() -> void:
+	has_flashlight = true
+
+
+func is_flashlight_on() -> bool:
+	return _flashlight != null and _flashlight.visible
 
 
 func _can_act() -> bool:
