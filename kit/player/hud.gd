@@ -87,14 +87,17 @@ func _apply_settings(save := true) -> void:
 
 ## Shows a short hint under the crosshair, like "[E] 开门". Empty text hides it.
 ## The crosshair grows a little while there is something to use, so you notice it.
-func set_prompt(text: String) -> void:
+## low puts the text further down, below a carried object instead of on top of it.
+func set_prompt(text: String, low := false) -> void:
 	if _prompt.text == text:
 		return
 	_prompt.text = text
+	_prompt.offset_top = 150.0 if low else 22.0
+	_prompt.offset_bottom = _prompt.offset_top + 30.0
 	var cross := get_node_or_null("Crosshair") as Control
 	if cross:
 		cross.pivot_offset = cross.size * 0.5
-		var usable := text != ""
+		var usable := text != "" and not low
 		if _cross_tween:
 			_cross_tween.kill()
 		_cross_tween = create_tween().set_parallel()

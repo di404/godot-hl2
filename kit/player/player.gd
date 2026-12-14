@@ -1003,7 +1003,7 @@ func _update_prompt() -> void:
 		hud.set_prompt("")
 		return
 	if _held:
-		hud.set_prompt("[%s] 放下   [%s] 扔出   [%s] 转动" % [KitUtil.key_name("interact"), KitUtil.key_name("primary"), KitUtil.key_name("turn_held")])
+		hud.set_prompt("[%s] 放下   [%s] 扔出   [%s] 转动" % [KitUtil.key_name("interact"), KitUtil.key_name("primary"), KitUtil.key_name("turn_held")], true)
 		return
 	var hit := get_aim()
 	if hit.is_empty():
