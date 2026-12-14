@@ -327,6 +327,11 @@ func add_shake(amount: float) -> void:
 	_shake = clampf(_shake + amount, 0.0, 1.0)
 
 
+## Keeps the view shaking at least this hard (0 to 1). Call it every frame for a long rumble.
+func shake_at_least(amount: float) -> void:
+	_shake = maxf(_shake, clampf(amount, 0.0, 1.0))
+
+
 func _update_shake(delta: float) -> void:
 	_shake = move_toward(_shake, 0.0, delta * 1.2)
 	_shake_time += delta

@@ -300,6 +300,7 @@ Targets 里可以放门、演出、触发区、灯，甚至任何节点，都不
 | `StepLockPlayer` | 锁住玩家，让玩家专心看。演出结束时会自动解锁；想中途就放开，再加一个取消勾选 Lock 的步骤。 |
 | `StepFade` | 让屏幕变黑或从黑屏恢复。 |
 | `StepNotice` | 在屏幕上方显示一句提示。 |
+| `StepShake` | 让镜头震动一阵，比如远处爆炸或地面摇晃。Strength 是强度，Duration 是持续几秒。 |
 | `StepPlaySound` | 播放一段声音，可以指定从哪里发出。 |
 | `StepPlayAnimation` | 让 AnimationPlayer 播放动画，适合比较复杂的表演。 |
 | `StepCall` | 调用某个节点上的方法，给会写代码的人用。 |
