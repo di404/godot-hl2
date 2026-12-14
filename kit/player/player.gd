@@ -206,6 +206,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_use()
 	elif event.is_action_pressed("flashlight"):
 		toggle_flashlight()
+	elif event.is_action_pressed("turn_held") and _held:
+		turn_held(45.0)
+	elif event.is_action_pressed("turn_held_back") and _held:
+		turn_held(-45.0)
 	elif event.is_action_pressed("primary"):
 		if _held:
 			_throw()
@@ -756,6 +760,13 @@ func pick_up(body: RigidBody3D) -> void:
 		body.on_picked_up(self)
 
 
+## Turns the held object around the up axis, in degrees.
+func turn_held(degrees: float) -> void:
+	if _held == null:
+		return
+	_held_relative_basis = (Basis(Vector3.UP, deg_to_rad(degrees)) * _held_relative_basis).orthonormalized()
+
+
 func drop() -> RigidBody3D:
 	var body := _held
 	if body == null:
@@ -869,7 +880,7 @@ func _update_prompt() -> void:
 		hud.set_prompt("")
 		return
 	if _held:
-		hud.set_prompt("[%s] 放下   [%s] 扔出" % [KitUtil.key_name("interact"), KitUtil.key_name("primary")])
+		hud.set_prompt("[%s] 放下   [%s] 扔出   [%s] 转动" % [KitUtil.key_name("interact"), KitUtil.key_name("primary"), KitUtil.key_name("turn_held")])
 		return
 	var hit := get_aim()
 	if hit.is_empty():

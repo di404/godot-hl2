@@ -118,6 +118,7 @@ static func key_name(action_name: String) -> String:
 				MOUSE_BUTTON_LEFT: return "左键"
 				MOUSE_BUTTON_RIGHT: return "右键"
 				MOUSE_BUTTON_MIDDLE: return "中键"
+				MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN: return "滚轮"
 	return "?"
 
 
