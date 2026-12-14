@@ -49,7 +49,7 @@ enum Motion {
 ## 锁住的门打不开，直到调用 unlock()。
 @export var locked := false
 ## 开关门时播放的声音（可以不填）。
-@export var move_sound: AudioStream
+@export var move_sound: AudioStream = preload("res://kit/sounds/door.wav")
 ## 玩家试着打开锁住的门时播放的声音（可以不填）。
 @export var locked_sound: AudioStream = preload("res://kit/sounds/locked.wav")
 

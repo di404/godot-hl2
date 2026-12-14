@@ -114,6 +114,8 @@ var _step_distance := 0.0
 var _ladder_distance := 0.0
 var _bob_amount := 0.0
 var _land_dip := 0.0
+var _shake := 0.0
+var _shake_time := 0.0
 var _step_audio: AudioStreamPlayer
 var _hands_audio: AudioStreamPlayer
 
@@ -216,7 +218,21 @@ func _process(delta: float) -> void:
 	var bob := view_bob * _bob_amount * minf(Vector2(velocity.x, velocity.z).length() / walk_speed, 1.5)
 	head.position.y = _body_shape.height - 0.15 + _head_offset - _land_dip - absf(sin(phase)) * 0.035 * bob
 	head.position.x = sin(phase) * 0.02 * bob
+	_update_shake(delta)
 	_update_prompt()
+
+
+## Shakes the view, for example after a nearby explosion. amount goes from 0 to 1.
+func add_shake(amount: float) -> void:
+	_shake = clampf(_shake + amount, 0.0, 1.0)
+
+
+func _update_shake(delta: float) -> void:
+	_shake = move_toward(_shake, 0.0, delta * 1.2)
+	_shake_time += delta
+	var strength := _shake * _shake * 0.05
+	var t := _shake_time * 30.0
+	camera.rotation = Vector3(sin(t * 1.1), sin(t * 1.7 + 1.0), sin(t * 0.9 + 2.0) * 0.5) * strength
 
 
 func _walk_move(input: Vector2, delta: float) -> void:
@@ -296,6 +312,8 @@ func _on_landed(speed: float) -> void:
 	if speed < 2.0:
 		return
 	_land_dip = clampf(speed * 0.012, 0.0, 0.15)
+	if speed > fall_damage_speed * 0.8:
+		add_shake(0.35)
 	if land_sound and _step_audio:
 		_step_audio.stream = land_sound
 		_step_audio.volume_db = linear_to_db(clampf(speed / 10.0, 0.2, 1.0))

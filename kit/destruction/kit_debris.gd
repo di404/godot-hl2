@@ -185,6 +185,11 @@ static func explode(world: Node3D, center: Vector3, radius: float, force: float,
 			# Deferred so chains of explosions do not all run inside one call.
 			body.apply_damage.call_deferred(damage * falloff, center, dir)
 
+	# Shake the view of a nearby player, even outside the blast.
+	var player := world.get_tree().get_first_node_in_group("player") as Node3D
+	if player and player.has_method("add_shake"):
+		var near := clampf(1.0 - player.global_position.distance_to(center) / (radius * 3.0), 0.0, 1.0)
+		player.add_shake(near)
 	play_sound_at(world.get_tree().current_scene, _EXPLOSION_SOUND, center, 6.0)
 	_flash(world.get_tree().current_scene, center, radius)
 
@@ -213,4 +218,27 @@ static func _flash(parent: Node, center: Vector3, radius: float) -> void:
 	tween.tween_property(ball, "scale", Vector3.ONE * radius * 0.9, 0.25)
 	tween.tween_property(mat, "albedo_color:a", 0.0, 0.35)
 	tween.tween_property(light, "light_energy", 0.0, 0.5)
+	# Smoke puffs that grow, drift up and fade.
+	var rng := RandomNumberGenerator.new()
+	for i in 10:
+		var puff := MeshInstance3D.new()
+		var puff_mesh := SphereMesh.new()
+		puff_mesh.radius = 0.5
+		puff_mesh.height = 1.0
+		puff_mesh.radial_segments = 12
+		puff_mesh.rings = 6
+		puff.mesh = puff_mesh
+		var smoke := StandardMaterial3D.new()
+		smoke.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		var grey := rng.randf_range(0.25, 0.4)
+		smoke.albedo_color = Color(grey, grey, grey, 0.4)
+		puff.material_override = smoke
+		puff.position = Vector3(rng.randf_range(-0.9, 0.9), rng.randf_range(0.0, 0.8), rng.randf_range(-0.9, 0.9))
+		puff.scale = Vector3.ONE * 0.4
+		root.add_child(puff)
+		var life := rng.randf_range(1.8, 3.0)
+		tween.tween_property(puff, "scale", Vector3.ONE * rng.randf_range(1.2, 2.2), life) \
+				.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		tween.tween_property(puff, "position", puff.position + Vector3(0, rng.randf_range(1.0, 2.2), 0), life)
+		tween.tween_property(smoke, "albedo_color:a", 0.0, life).set_ease(Tween.EASE_IN)
 	tween.chain().tween_callback(root.queue_free)

@@ -109,13 +109,16 @@ func _rebuild() -> void:
 	if _mesh == null:
 		_mesh = KitUtil.add_internal(self, MeshInstance3D.new())
 		_shape = KitUtil.add_internal(self, CollisionShape3D.new())
+	_mesh.material_override = KitUtil.color_material(get_color())
 	if material == KitDebris.BreakMaterial.WOOD:
 		_mesh.mesh = _plank_mesh()
+	elif material == KitDebris.BreakMaterial.CONCRETE:
+		_mesh.mesh = _cracked_mesh()
+		_mesh.material_override = null
 	else:
 		var box := BoxMesh.new()
 		box.size = size
 		_mesh.mesh = box
-	_mesh.material_override = KitUtil.color_material(get_color())
 	var shape := BoxShape3D.new()
 	shape.size = size
 	_shape.shape = shape
@@ -134,3 +137,36 @@ func _plank_mesh() -> ArrayMesh:
 		var y := -size.y * 0.5 + plank_h * (i + 0.5)
 		st.append_from(plank, 0, Transform3D(Basis(Vector3.FORWARD, rng.randf_range(-0.03, 0.03)), Vector3(0, y, 0)))
 	return st.commit()
+
+
+# Concrete panels look cracked: uneven chunks with dark cracks between them,
+# so players can tell the wall is weak.
+func _cracked_mesh() -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var mesh := ArrayMesh.new()
+	var back := BoxMesh.new()
+	back.size = Vector3(size.x, size.y, size.z * 0.6)
+	var st := SurfaceTool.new()
+	st.append_from(back, 0, Transform3D())
+	st.commit(mesh)
+	mesh.surface_set_material(0, KitUtil.color_material(get_color().darkened(0.7)))
+
+	var chunks := SurfaceTool.new()
+	var cols := maxi(1, roundi(size.x / 0.45))
+	var rows := maxi(1, roundi(size.y / 0.45))
+	var cell := Vector2(size.x / cols, size.y / rows)
+	for x in cols:
+		for y in rows:
+			var gap := 0.02
+			var chunk := BoxMesh.new()
+			chunk.size = Vector3(cell.x - gap * rng.randf_range(1.0, 2.5), cell.y - gap * rng.randf_range(1.0, 2.5),
+					size.z * rng.randf_range(0.85, 1.0))
+			var center := Vector3(-size.x * 0.5 + cell.x * (x + 0.5), -size.y * 0.5 + cell.y * (y + 0.5), 0)
+			center += Vector3(rng.randf_range(-0.01, 0.01), rng.randf_range(-0.01, 0.01), 0)
+			var tilt := Basis.from_euler(Vector3(rng.randf_range(-0.04, 0.04), rng.randf_range(-0.04, 0.04),
+					rng.randf_range(-0.05, 0.05)))
+			chunks.append_from(chunk, 0, Transform3D(tilt, center))
+	chunks.commit(mesh)
+	mesh.surface_set_material(1, KitUtil.color_material(get_color()))
+	return mesh
