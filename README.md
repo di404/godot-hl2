@@ -41,6 +41,18 @@
 | `ball.tscn` | 一个轻轻的球。 |
 | `glass_window.tscn` | 一块玻璃，一砸就碎。放进墙上挖好的窗洞里。 |
 | `wooden_boards.tscn` | 钉在门口的木板，多敲几下就会碎。 |
+| `indoor_area.tscn` | 室内区域，看不见。放在房间正中间，把 Size 改成房间的大小，天空的光就照不进来，屋里会暗下来，灯才显得有用。 |
+
+## 搭墙和房间
+
+示例关卡的墙和地面都是 Godot 自带的 `CSGBox3D`，用它搭关卡最快：
+
+1. 添加一个 `CSGBox3D`，勾选 Use Collision（不勾的话玩家会穿过去），用 Size 调成墙、地面或台阶的大小。
+2. 把 `kit/materials` 里的材质拖到它的 Material 上：`grid_floor` 是地面，`grid_wall` 是墙，`grid_dark` 是边框和屋顶。网格每格 1 米，拉长方块也不会变形，方便估算尺寸。
+3. 要在墙上开门洞或窗洞，就在这面墙下面再加一个 `CSGBox3D`，把它的 Operation 改成 Subtraction，它占住的地方就会被挖空。
+4. 房间盖好屋顶后，放一个 `indoor_area.tscn`，再放几盏 `OmniLight3D` 当灯。
+
+关卡做完后，CSG 也可以换成自己在建模软件里做的模型。
 
 ## 所有节点一览
 

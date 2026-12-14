@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[node name="IndoorArea" type="ReflectionProbe" unique_id=1337068689]
+size = Vector3(6, 3, 6)
+interior = true
+ambient_mode = 2
+ambient_color = Color(0.35, 0.38, 0.45, 1)
+ambient_color_energy = 0.25

@@ -7,5 +7,5 @@ render_priority = 0
 shader = ExtResource("1_aip88")
 shader_parameter/base_color = Color(0.3, 0.32, 0.35, 1)
 shader_parameter/line_color = Color(0.2, 0.21, 0.23, 1)
-shader_parameter/grid_size = null
-shader_parameter/roughness_value = null
+shader_parameter/grid_size = 1.0
+shader_parameter/roughness_value = 0.85
