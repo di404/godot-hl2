@@ -431,8 +431,11 @@ func _on_landed(speed: float) -> void:
 	_land_dip = clampf(speed * 0.012, 0.0, 0.15)
 	if speed > fall_damage_speed * 0.8:
 		add_shake(0.35)
-	if land_sound and _step_audio:
-		_step_audio.stream = land_sound
+	var stream := land_sound
+	if is_instance_valid(_floor_body) and _material_of(_floor_body) != null:
+		stream = KitDebris.impact_sound(_material_of(_floor_body)) # landing on a crate thumps like wood
+	if stream and _step_audio:
+		_step_audio.stream = stream
 		_step_audio.volume_db = linear_to_db(clampf(speed / 10.0, 0.2, 1.0))
 		_step_audio.pitch_scale = randf_range(0.95, 1.05)
 		_step_audio.play()
