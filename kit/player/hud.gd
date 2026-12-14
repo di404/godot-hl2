@@ -1,15 +1,18 @@
 class_name PlayerHUD
 extends CanvasLayer
-## 玩家的屏幕界面：准星、交互提示、字幕和黑屏淡入淡出。
+## 玩家的屏幕界面：准星、交互提示、生命值、受伤时的红屏、字幕和黑屏淡入淡出。
 ## 想改样式的话，直接打开 hud.tscn 修改里面的节点就行。
 
 @onready var _prompt: Label = $Prompt
 @onready var _subtitle_box: PanelContainer = $SubtitleBox
 @onready var _subtitle: RichTextLabel = $SubtitleBox/Subtitle
 @onready var _fade: ColorRect = $Fade
+@onready var _health: Label = $Health
+@onready var _damage_flash: ColorRect = $DamageFlash
 
 var _subtitle_id := 0
 var _fade_tween: Tween
+var _flash_tween: Tween
 
 
 func _ready() -> void:
@@ -17,6 +20,7 @@ func _ready() -> void:
 	_prompt.text = ""
 	_subtitle_box.visible = false
 	_fade.color.a = 0.0
+	_damage_flash.color.a = 0.0
 
 
 ## Shows a short hint under the crosshair, like "[E] 开门". Empty text hides it.
@@ -51,3 +55,19 @@ func fade(to_black: bool, duration := 1.0) -> void:
 	_fade_tween = create_tween()
 	_fade_tween.tween_property(_fade, "color:a", 1.0 if to_black else 0.0, maxf(duration, 0.01))
 	await _fade_tween.finished
+
+
+## Shows the player's health. It turns red when health is low.
+func set_health(value: float, max_value: float) -> void:
+	_health.text = "生命 %d" % ceili(maxf(value, 0.0))
+	var low := value <= max_value * 0.25
+	_health.add_theme_color_override("font_color", Color(1.0, 0.3, 0.2) if low else Color(1.0, 0.85, 0.45))
+
+
+## Flashes the screen red. strength goes from 0 (barely) to 1 (very strong).
+func flash_damage(strength := 0.5) -> void:
+	if _flash_tween:
+		_flash_tween.kill()
+	_damage_flash.color.a = clampf(0.15 + strength * 0.45, 0.0, 0.6)
+	_flash_tween = create_tween()
+	_flash_tween.tween_property(_damage_flash, "color:a", 0.0, 0.6)

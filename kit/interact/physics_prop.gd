@@ -36,22 +36,29 @@ enum PropShape {
 		_rebuild()
 ## 玩家能不能把它拿起来。取消勾选后只能推。
 @export var can_pick_up := true
-## 撞到东西时播放的声音（可以不填）。
-@export var impact_sound: AudioStream = preload("res://kit/sounds/impact.wav")
+## 道具是什么做的：木头、玻璃、石头还是金属。决定撞到东西时的声音，以及碎掉时的声音和碎片样子。
+@export var material := KitDebris.BreakMaterial.WOOD
+## 撞到东西时播放的声音。不填就按材质自动选。
+@export var impact_sound: AudioStream
 
 @export_group("Breaking")
 ## 勾选后这个道具可以被打碎。
 @export var breakable := false
 ## 血量。砸到东西、被别的东西砸到、被玩家敲、被炸都会扣血，扣完就碎。
 @export var health := 30.0
-## 碎成什么样子、发出什么声音。
-@export var break_material := KitDebris.BreakMaterial.WOOD
 ## 碎掉后在原地出现的东西，比如箱子里藏的道具（可以不填）。
 @export var spawn_on_break: PackedScene
 ## 碎掉时要通知的节点。
 @export var break_targets: Array[Node] = []
 ## 要做的动作。
 @export var break_action: KitUtil.Action = KitUtil.Action.ACTIVATE
+
+@export_group("Pickup")
+## 大于 0 时，这个道具是一个回血包：玩家碰到它就会回这么多血，然后它会消失。
+## 玩家满血时碰到它不会有反应。
+@export var heal_amount := 0.0
+## 回血时的声音。
+@export var heal_sound: AudioStream = preload("res://kit/sounds/heal.wav")
 
 @export_group("Explosion")
 ## 勾选后碎掉时会爆炸。记得同时勾选 Breakable。
@@ -86,7 +93,7 @@ func _ready() -> void:
 	max_contacts_reported = 4
 	body_entered.connect(_on_body_entered)
 	_audio = KitUtil.add_internal(self, AudioStreamPlayer3D.new())
-	_audio.stream = impact_sound
+	_audio.stream = impact_sound if impact_sound else KitDebris.impact_sound(material)
 
 
 func _physics_process(delta: float) -> void:
@@ -102,16 +109,30 @@ func _on_body_entered(body: Node) -> void:
 		return
 	# Hitting something hard hurts what we hit, and hurts us if we are breakable.
 	if speed > 3.0:
-		if body.has_method("apply_damage"):
+		if body is Player:
+			# Only heavy, fast things hurt the player, so bumping into props is harmless.
+			if speed > 6.0:
+				body.apply_damage(mass * (speed - 6.0) * 0.5, global_position, linear_velocity.normalized(), false)
+		elif body.has_method("apply_damage"):
 			body.apply_damage(mass * speed * 2.0, global_position, linear_velocity.normalized(), false)
 		apply_damage((speed - 3.0) * 8.0, global_position, Vector3.ZERO, false)
-	if _sound_cooldown > 0.0 or impact_sound == null or _audio == null:
+	if _sound_cooldown > 0.0 or _audio == null or _audio.stream == null:
 		return
 	_sound_cooldown = 0.15
 	# Louder and lower for faster hits and heavier props.
 	_audio.volume_db = linear_to_db(clampf(speed / 8.0, 0.15, 1.0))
 	_audio.pitch_scale = clampf(1.4 - mass * 0.02, 0.6, 1.4) * randf_range(0.9, 1.1)
 	_audio.play()
+
+
+## Called by the player when they bump into this prop.
+func on_player_touch(player: Node) -> void:
+	if heal_amount <= 0.0 or _is_broken or not player.has_method("heal"):
+		return
+	if player.heal(heal_amount):
+		_is_broken = true
+		KitDebris.play_sound_at(get_parent(), heal_sound, global_position, 0.0)
+		queue_free()
 
 
 ## Takes damage. Only breakable props care. Called by impacts, the player and explosions.
@@ -130,14 +151,14 @@ func break_apart() -> void:
 	_is_broken = true
 	var world := get_tree().current_scene
 	var xform := global_transform
-	KitDebris.play_sound_at(world, KitDebris.break_sound(break_material), xform.origin)
+	KitDebris.play_sound_at(world, KitDebris.break_sound(material), xform.origin)
 	if explodes:
 		# Explode before the debris exists, so the blast hits the level, not our own pieces.
 		KitDebris.explode(self, xform.origin, explosion_radius, explosion_force, explosion_damage, self)
 	var debris_size := size
 	if shape != PropShape.BOX:
 		debris_size = Vector3(size.x, size.y if shape == PropShape.CYLINDER else size.x, size.x)
-	KitDebris.shatter_box(world, xform, debris_size, break_material, color,
+	KitDebris.shatter_box(world, xform, debris_size, material, color,
 			linear_velocity * 0.5, xform.origin if explodes else Vector3.INF)
 	if spawn_on_break:
 		var thing := spawn_on_break.instantiate()

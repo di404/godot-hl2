@@ -5,7 +5,8 @@ extends CharacterBody3D
 ## 玩家可以走、跑、跳、蹲，能走上小台阶，能爬梯子。
 ## 看着按钮、门之类的东西按 E 就能使用；看着轻的物理道具按 E 能拿起来，
 ## 拿着时按左键扔出去，再按 E 放下。不拿东西时按左键可以推一下物体。
-## 走路撞到物理道具时会把它推开。玩家掉出地图会回到出生点。
+## 走路撞到物理道具时会把它推开。玩家有生命值，被炸、被重物砸、从高处摔下都会受伤，
+## 死掉或掉出地图后会回到出生点。
 
 @export_group("Movement")
 ## 走路速度（米/秒）。
@@ -36,16 +37,18 @@ extends CharacterBody3D
 @export var crouch_height := 1.1
 ## 掉到这个高度以下就回到出生点。
 @export var fall_respawn_height := -50.0
+## 最大生命值。
+@export var max_health := 100.0
+## 落地速度超过这个值（米/秒）就会摔伤。默认大约相当于从 6 米高的地方跳下来。
+@export var fall_damage_speed := 11.0
 
 @export_group("Hands")
 ## 最远能在多远的地方使用或拿起东西（米）。
 @export var reach := 2.5
 ## 能拿起的最大质量（千克）。更重的东西只能推。
 @export var max_carry_mass := 30.0
-## 扔东西的力度。
-@export var throw_force := 14.0
-## 扔出物体的最高速度（米/秒），防止很轻的东西飞得太快。
-@export var max_throw_speed := 14.0
+## 扔东西的速度（米/秒）。越重的东西扔得越慢、越近。
+@export var throw_speed := 12.0
 ## 空手按左键推物体的力度。
 @export var shove_force := 6.0
 ## 空手按左键敲东西造成的伤害。可破坏的箱子、木板、玻璃会被敲碎。
@@ -54,6 +57,26 @@ extends CharacterBody3D
 @export var push_strength := 1.0
 ## 玩家的体重（千克）。站在物理物体上时会用这个重量往下压它，比如让跷跷板倾斜。
 @export var weight := 70.0
+
+@export_group("Feel")
+## 走路时视角上下轻微晃动的幅度。0 是完全不晃。
+@export_range(0.0, 2.0) var view_bob := 1.0
+## 脚步声。走路时会轮流随机播放。
+@export var footstep_sounds: Array[AudioStream] = [
+	preload("res://kit/sounds/step1.wav"), preload("res://kit/sounds/step2.wav"),
+	preload("res://kit/sounds/step3.wav"), preload("res://kit/sounds/step4.wav"),
+]
+## 落地声。
+@export var land_sound: AudioStream = preload("res://kit/sounds/land.wav")
+## 爬梯子时的声音。
+@export var ladder_sound: AudioStream = preload("res://kit/sounds/ladder.wav")
+## 拿起东西时的声音。
+@export var pick_up_sound: AudioStream = preload("res://kit/sounds/pickup.wav")
+## 扔出东西时的声音。
+@export var throw_sound: AudioStream = preload("res://kit/sounds/throw.wav")
+
+## 当前生命值。
+var health := 100.0
 
 ## 为 true 时玩家不能移动、转视角和使用东西。演出里的“锁定玩家”步骤会用到它。
 var input_locked := false
@@ -82,6 +105,22 @@ var _floor_body: Object = null
 
 var _look_tween: Tween
 
+var _dead := false
+var _coyote_time := 0.0 # still allowed to jump a moment after walking off a ledge
+var _jump_buffer := 0.0 # a jump pressed just before landing still counts
+var _air_fall_speed := 0.0
+var _was_on_floor := true
+var _step_distance := 0.0
+var _ladder_distance := 0.0
+var _bob_amount := 0.0
+var _land_dip := 0.0
+var _step_audio: AudioStreamPlayer
+var _hands_audio: AudioStreamPlayer
+
+const COYOTE_TIME := 0.12
+const JUMP_BUFFER := 0.12
+const STRIDE := 1.6
+
 
 func _ready() -> void:
 	add_to_group("player")
@@ -91,6 +130,14 @@ func _ready() -> void:
 	_body_shape = _collision.shape.duplicate()
 	_collision.shape = _body_shape
 	_set_body_height(stand_height)
+	health = max_health
+	_step_audio = AudioStreamPlayer.new()
+	_step_audio.max_polyphony = 2
+	add_child(_step_audio, false, INTERNAL_MODE_BACK)
+	_hands_audio = AudioStreamPlayer.new()
+	add_child(_hands_audio, false, INTERNAL_MODE_BACK)
+	if hud:
+		hud.set_health(health, max_health)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -107,7 +154,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			get_viewport().set_input_as_handled()
 		return
-	if input_locked:
+	if not _can_act():
 		return
 
 	if event is InputEventMouseMotion:
@@ -125,6 +172,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_shove()
 
 
+func _can_act() -> bool:
+	return not input_locked and not _dead
+
+
 func _set_pitch(value: float) -> void:
 	_pitch = clampf(value, deg_to_rad(-89.0), deg_to_rad(89.0))
 	head.rotation.x = _pitch
@@ -136,7 +187,7 @@ func _set_pitch(value: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	var input := Vector2.ZERO
-	if not input_locked:
+	if _can_act():
 		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 
 	_update_crouch(delta)
@@ -149,6 +200,7 @@ func _physics_process(delta: float) -> void:
 
 	_update_held()
 	_update_released()
+	_check_landing()
 
 	if global_position.y < fall_respawn_height:
 		respawn()
@@ -156,8 +208,14 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_head_offset = move_toward(_head_offset, 0.0, delta * 3.0)
-	var target_y := _body_shape.height - 0.15 + _head_offset
-	head.position.y = target_y
+	_land_dip = move_toward(_land_dip, 0.0, delta * 0.6)
+	# View bob follows the footsteps: one dip per step, and a small sway left and right.
+	var moving := is_on_floor() and not is_on_ladder() and Vector2(velocity.x, velocity.z).length() > 1.0
+	_bob_amount = move_toward(_bob_amount, 1.0 if moving else 0.0, delta * 4.0)
+	var phase := _step_distance / STRIDE * PI
+	var bob := view_bob * _bob_amount * minf(Vector2(velocity.x, velocity.z).length() / walk_speed, 1.5)
+	head.position.y = _body_shape.height - 0.15 + _head_offset - _land_dip - absf(sin(phase)) * 0.035 * bob
+	head.position.x = sin(phase) * 0.02 * bob
 	_update_prompt()
 
 
@@ -169,15 +227,22 @@ func _walk_move(input: Vector2, delta: float) -> void:
 	var speed := walk_speed
 	if _crouching:
 		speed = crouch_speed
-	elif Input.is_action_pressed("sprint") and input.y < 0.0 and not input_locked:
+	elif Input.is_action_pressed("sprint") and input.y < 0.0 and _can_act():
 		speed = sprint_speed
 
 	var on_floor := is_on_floor()
-	if on_floor:
-		if Input.is_action_just_pressed("jump") and not input_locked:
-			velocity.y = jump_velocity
-			on_floor = false
+	_coyote_time = COYOTE_TIME if on_floor else maxf(_coyote_time - delta, 0.0)
+	if Input.is_action_just_pressed("jump") and _can_act():
+		_jump_buffer = JUMP_BUFFER
 	else:
+		_jump_buffer = maxf(_jump_buffer - delta, 0.0)
+	if _jump_buffer > 0.0 and _coyote_time > 0.0:
+		velocity.y = jump_velocity
+		_jump_buffer = 0.0
+		_coyote_time = 0.0
+		on_floor = false
+		_play_step(-4.0)
+	elif not on_floor:
 		velocity.y -= _gravity * delta
 
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
@@ -189,10 +254,55 @@ func _walk_move(input: Vector2, delta: float) -> void:
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
 
+	if on_floor:
+		_update_footsteps(delta)
+	else:
+		_air_fall_speed = maxf(-velocity.y, 0.0)
 	if on_floor and _try_step_up(delta):
 		return
 	move_and_slide()
 	_after_move(wish_dir * speed)
+
+
+func _update_footsteps(delta: float) -> void:
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	if horizontal_speed < 1.0:
+		return
+	var before := floori(_step_distance / STRIDE)
+	_step_distance += horizontal_speed * delta
+	if floori(_step_distance / STRIDE) != before:
+		_play_step(-14.0 if _crouching else -6.0)
+
+
+func _play_step(volume_db: float) -> void:
+	if footstep_sounds.is_empty() or _step_audio == null:
+		return
+	_step_audio.stream = footstep_sounds.pick_random()
+	_step_audio.volume_db = volume_db
+	_step_audio.pitch_scale = randf_range(0.92, 1.08)
+	_step_audio.play()
+
+
+func _check_landing() -> void:
+	var on_floor := is_on_floor()
+	if on_floor and not _was_on_floor:
+		_on_landed(_air_fall_speed)
+	if on_floor:
+		_air_fall_speed = 0.0
+	_was_on_floor = on_floor
+
+
+func _on_landed(speed: float) -> void:
+	if speed < 2.0:
+		return
+	_land_dip = clampf(speed * 0.012, 0.0, 0.15)
+	if land_sound and _step_audio:
+		_step_audio.stream = land_sound
+		_step_audio.volume_db = linear_to_db(clampf(speed / 10.0, 0.2, 1.0))
+		_step_audio.pitch_scale = randf_range(0.95, 1.05)
+		_step_audio.play()
+	if speed > fall_damage_speed:
+		apply_damage((speed - fall_damage_speed) * 9.0)
 
 
 func _after_move(wish_velocity: Vector3) -> void:
@@ -200,6 +310,8 @@ func _after_move(wish_velocity: Vector3) -> void:
 	for i in get_slide_collision_count():
 		var hit := get_slide_collision(i)
 		var body := hit.get_collider()
+		if body and body.has_method("on_player_touch"):
+			body.on_player_touch(self)
 		if hit.get_normal().y > 0.7:
 			_floor_body = body
 			if body is RigidBody3D and body != _held:
@@ -283,13 +395,26 @@ func _try_step_up(delta: float) -> bool:
 # ---------------------------------------------------------------------------
 
 func _update_crouch(delta: float) -> void:
-	var want := Input.is_action_pressed("crouch") and not input_locked
-	if not want and _crouching and _blocked_above():
-		want = true
+	var want := Input.is_action_pressed("crouch") and _can_act()
+	var in_air := not is_on_floor() and not is_on_ladder()
+	if not want and _crouching:
+		# In the air the legs come back down, on the ground the head goes back up.
+		var room := stand_height - _body_shape.height + 0.05
+		var blocked := test_move(global_transform, Vector3.DOWN * room) if in_air else _blocked_above()
+		if blocked and (not in_air or _blocked_above()):
+			want = true
 	_crouching = want
 	var target := crouch_height if _crouching else stand_height
-	if not is_equal_approx(_body_shape.height, target):
-		_set_body_height(move_toward(_body_shape.height, target, delta * 6.0))
+	if is_equal_approx(_body_shape.height, target):
+		return
+	var old_height := _body_shape.height
+	_set_body_height(move_toward(old_height, target, delta * (12.0 if in_air else 6.0)))
+	if in_air:
+		# Crouching in the air pulls the legs up instead of lowering the head,
+		# so a crouch jump reaches higher ledges.
+		var change := old_height - _body_shape.height
+		if change > 0.0 or not test_move(global_transform, Vector3.DOWN * -change):
+			global_position.y += change
 
 
 func _set_body_height(h: float) -> void:
@@ -346,7 +471,16 @@ func _ladder_move(input: Vector2) -> void:
 
 	velocity = Vector3(horizontal.x, vertical, horizontal.z)
 
-	if Input.is_action_just_pressed("jump") and not input_locked:
+	if absf(vertical) > 0.1:
+		var before := floori(_ladder_distance / 0.5)
+		_ladder_distance += absf(vertical) * get_physics_process_delta_time()
+		if floori(_ladder_distance / 0.5) != before and ladder_sound:
+			_step_audio.stream = ladder_sound
+			_step_audio.volume_db = -10.0
+			_step_audio.pitch_scale = randf_range(0.9, 1.1)
+			_step_audio.play()
+
+	if Input.is_action_just_pressed("jump") and _can_act():
 		# Jump off the ladder, away from its front.
 		velocity = ladder.get_jump_off_direction() * 4.0 + Vector3.UP * 2.5
 		_ladder_cooldown = 0.35
@@ -427,6 +561,7 @@ func pick_up(body: RigidBody3D) -> void:
 	_held_gravity_scale = body.gravity_scale
 	body.gravity_scale = 0.0
 	body.sleeping = false
+	_play_hands(pick_up_sound, -8.0)
 	if body.has_method("on_picked_up"):
 		body.on_picked_up(self)
 
@@ -451,9 +586,20 @@ func _throw() -> void:
 	if body == null:
 		return
 	var dir := -camera.global_basis.z
-	var speed := minf(throw_force / maxf(body.mass, 0.1), max_throw_speed)
+	# Light things fly at full speed, heavy things are slower.
+	var speed := throw_speed * clampf(sqrt(5.0 / maxf(body.mass, 0.1)), 0.35, 1.0)
 	body.linear_velocity = velocity * 0.5 + dir * speed
 	body.angular_velocity = Vector3(randf_range(-2, 2), randf_range(-2, 2), randf_range(-2, 2))
+	_play_hands(throw_sound, -6.0)
+
+
+func _play_hands(sound: AudioStream, volume_db: float) -> void:
+	if sound == null or _hands_audio == null:
+		return
+	_hands_audio.stream = sound
+	_hands_audio.volume_db = volume_db
+	_hands_audio.pitch_scale = randf_range(0.95, 1.05)
+	_hands_audio.play()
 
 
 func _shove() -> void:
@@ -484,7 +630,9 @@ func _update_held() -> void:
 	if offset.length() > 1.5:
 		drop() # it got stuck behind something
 		return
-	_held.linear_velocity = (offset * 15.0).limit_length(20.0)
+	# Heavier things follow the view more slowly, so they feel heavy.
+	var follow := lerpf(15.0, 7.0, clampf(_held.mass / maxf(max_carry_mass, 0.1), 0.0, 1.0))
+	_held.linear_velocity = (offset * follow).limit_length(20.0)
 
 	var target_basis := global_basis * _held_relative_basis
 	var q := (target_basis * _held.global_basis.inverse()).get_rotation_quaternion()
@@ -527,7 +675,7 @@ static func _body_radius(body: Node3D) -> float:
 func _update_prompt() -> void:
 	if hud == null:
 		return
-	if input_locked:
+	if not _can_act():
 		hud.set_prompt("")
 		return
 	if _held:
@@ -557,12 +705,61 @@ func _update_prompt() -> void:
 # Helpers for scripted scenes
 # ---------------------------------------------------------------------------
 
-## Moves the player back to where they started the level.
+## Moves the player back to where they started the level, with full health.
 func respawn() -> void:
 	drop()
 	global_transform = _spawn_transform
 	velocity = Vector3.ZERO
 	_set_pitch(0.0)
+	_dead = false
+	_air_fall_speed = 0.0
+	_was_on_floor = true
+	health = max_health
+	if hud:
+		hud.set_health(health, max_health)
+
+
+## Hurts the player. Explosions, heavy flying props and hard landings call this.
+func apply_damage(amount: float, _at := Vector3.INF, _direction := Vector3.ZERO, _from_explosion := true) -> void:
+	if _dead or amount <= 0.0:
+		return
+	health -= amount
+	if hud:
+		hud.set_health(health, max_health)
+		hud.flash_damage(clampf(amount / 40.0, 0.0, 1.0))
+	if health <= 0.0:
+		_die()
+
+
+## Gives health back, up to max_health. Returns false if health was already full.
+func heal(amount: float) -> bool:
+	if _dead or health >= max_health:
+		return false
+	health = minf(health + amount, max_health)
+	if hud:
+		hud.set_health(health, max_health)
+	return true
+
+
+func is_dead() -> bool:
+	return _dead
+
+
+func _die() -> void:
+	_dead = true
+	drop()
+	var tween := create_tween()
+	tween.tween_property(head, "rotation:z", deg_to_rad(25.0), 0.6)
+	if hud:
+		hud.set_prompt("")
+		await hud.fade(true, 1.2)
+	else:
+		await get_tree().create_timer(1.2).timeout
+	await get_tree().create_timer(0.6).timeout
+	head.rotation.z = 0.0
+	respawn()
+	if hud:
+		hud.fade(false, 0.8)
 
 
 ## Makes the spawn point the current position. Useful for checkpoints.

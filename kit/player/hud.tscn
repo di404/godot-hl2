@@ -13,10 +13,10 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[node name="HUD" type="CanvasLayer" unique_id=1600041873]
+[node name="HUD" type="CanvasLayer" unique_id=785147568]
 script = ExtResource("1_ojjwx")
 
-[node name="Crosshair" type="ColorRect" parent="." unique_id=1682049898]
+[node name="Crosshair" type="ColorRect" parent="." unique_id=403882810]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -29,7 +29,7 @@ offset_bottom = 2.0
 mouse_filter = 2
 color = Color(1, 1, 1, 0.85)
 
-[node name="Prompt" type="Label" parent="." unique_id=914989709]
+[node name="Prompt" type="Label" parent="." unique_id=984479743]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -45,7 +45,7 @@ theme_override_constants/outline_size = 6
 text = "[E] 使用"
 horizontal_alignment = 1
 
-[node name="SubtitleBox" type="PanelContainer" parent="." unique_id=1137845134]
+[node name="SubtitleBox" type="PanelContainer" parent="." unique_id=1472543214]
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
@@ -59,7 +59,7 @@ grow_vertical = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_seiql")
 
-[node name="Subtitle" type="RichTextLabel" parent="SubtitleBox" unique_id=347945928]
+[node name="Subtitle" type="RichTextLabel" parent="SubtitleBox" unique_id=1973525980]
 layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/normal_font_size = 22
@@ -70,7 +70,29 @@ scroll_active = false
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Fade" type="ColorRect" parent="." unique_id=427109519]
+[node name="Health" type="Label" parent="." unique_id=341500612]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = -70.0
+offset_right = 300.0
+offset_bottom = -28.0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1, 0.85, 0.45, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+theme_override_constants/outline_size = 8
+text = "生命 100"
+
+[node name="DamageFlash" type="ColorRect" parent="." unique_id=172889318]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.8, 0.05, 0, 0)
+
+[node name="Fade" type="ColorRect" parent="." unique_id=1610430320]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

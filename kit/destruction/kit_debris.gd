@@ -22,6 +22,12 @@ const _SOUNDS := {
 	BreakMaterial.CONCRETE: preload("res://kit/sounds/break_concrete.wav"),
 	BreakMaterial.METAL: preload("res://kit/sounds/break_concrete.wav"),
 }
+const _IMPACT_SOUNDS := {
+	BreakMaterial.WOOD: preload("res://kit/sounds/impact_wood.wav"),
+	BreakMaterial.GLASS: preload("res://kit/sounds/impact_glass.wav"),
+	BreakMaterial.CONCRETE: preload("res://kit/sounds/impact.wav"),
+	BreakMaterial.METAL: preload("res://kit/sounds/impact_metal.wav"),
+}
 const _EXPLOSION_SOUND := preload("res://kit/sounds/explosion.wav")
 
 
@@ -35,6 +41,11 @@ static func default_color(material: BreakMaterial) -> Color:
 
 static func break_sound(material: BreakMaterial) -> AudioStream:
 	return _SOUNDS[material]
+
+
+## The sound something of this material makes when it bumps into things.
+static func impact_sound(material: BreakMaterial) -> AudioStream:
+	return _IMPACT_SOUNDS[material]
 
 
 ## Splits a box of the given size into pieces and throws them out.
