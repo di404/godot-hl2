@@ -83,6 +83,10 @@ var _last_velocity := Vector3.ZERO
 var _sound_cooldown := 0.0
 var _hp := 0.0
 var _is_broken := false
+# Hits slower than this (m/s) do not hurt the prop itself.
+const SELF_DAMAGE_SPEED := 5.0
+
+var _carried := false # while the player holds it, bumps do no damage
 var _fuse := -1.0 # seconds left while burning, below 0 when not burning
 var _fire: Node3D
 
@@ -124,14 +128,17 @@ func _on_body_entered(body: Node) -> void:
 	if speed < 1.5:
 		return
 	# Hitting something hard hurts what we hit, and hurts us if we are breakable.
-	if speed > 3.0:
+	# Not while carried: a quick turn with a barrel in hand should not blow it up.
+	if speed > 3.0 and not _carried:
 		if body is Player:
 			# Only heavy, fast things hurt the player, so bumping into props is harmless.
 			if speed > 6.0:
 				body.apply_damage(mass * (speed - 6.0) * 0.5, global_position, linear_velocity.normalized(), false)
 		elif body.has_method("apply_damage"):
 			body.apply_damage(mass * speed * 2.0, global_position, linear_velocity.normalized(), false)
-		apply_damage((speed - 3.0) * 8.0, global_position, Vector3.ZERO, false)
+		# Setting something down or dropping it from chest height does not hurt it.
+		if speed > SELF_DAMAGE_SPEED:
+			apply_damage((speed - SELF_DAMAGE_SPEED) * 8.0, global_position, Vector3.ZERO, false)
 	if _sound_cooldown > 0.0 or _audio == null or _audio.stream == null:
 		return
 	_sound_cooldown = 0.15
@@ -142,6 +149,15 @@ func _on_body_entered(body: Node) -> void:
 	_audio.volume_db = linear_to_db(clampf(speed / 8.0, 0.15, 1.0))
 	_audio.pitch_scale = clampf(1.4 - mass * 0.02, 0.6, 1.4) * randf_range(0.9, 1.1)
 	_audio.play()
+
+
+## Called by the player when they pick this prop up or let go of it.
+func on_picked_up(_player: Node) -> void:
+	_carried = true
+
+
+func on_dropped(_player: Node) -> void:
+	_carried = false
 
 
 ## Called by the player when they bump into this prop.
