@@ -1,6 +1,6 @@
 class_name PlayerHUD
 extends CanvasLayer
-## 玩家的屏幕界面：准星、交互提示、生命值、受伤时的红屏、字幕、屏幕上方的通知、黑屏淡入淡出和暂停菜单。
+## 玩家的屏幕界面：准星、交互提示、生命值、水下的氧气、受伤时的红屏、字幕、屏幕上方的通知、黑屏淡入淡出和暂停菜单。
 ## 按 Esc 打开暂停菜单。
 ## 想改样式的话，直接打开 hud.tscn 修改里面的节点就行。
 
@@ -12,6 +12,8 @@ extends CanvasLayer
 @onready var _damage_flash: ColorRect = $DamageFlash
 @onready var _notice: Label = $Notice
 @onready var _pause_menu: Control = $PauseMenu
+@onready var _underwater: ColorRect = $Underwater
+@onready var _air: Label = $Air
 
 var _subtitle_id := 0
 var _fade_tween: Tween
@@ -27,6 +29,8 @@ func _ready() -> void:
 	_damage_flash.color.a = 0.0
 	_notice.text = ""
 	_pause_menu.visible = false
+	_underwater.visible = false
+	_air.visible = false
 	# The HUD keeps working while the game is paused, so the pause menu can be used.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	$PauseMenu/Buttons/Resume.pressed.connect(set_paused.bind(false))
@@ -75,6 +79,19 @@ func set_health(value: float, max_value: float) -> void:
 	_health.text = "生命 %d" % ceili(maxf(value, 0.0))
 	var low := value <= max_value * 0.25
 	_health.add_theme_color_override("font_color", Color(1.0, 0.3, 0.2) if low else Color(1.0, 0.85, 0.45))
+
+
+## Tints the screen while the camera is under water.
+func set_underwater(under: bool) -> void:
+	_underwater.visible = under
+
+
+## Shows how much breath is left under water, from 0 to 1. Hidden while full.
+func set_air(fraction: float) -> void:
+	_air.visible = fraction < 0.999
+	_air.text = "氧气 %d%%" % roundi(clampf(fraction, 0.0, 1.0) * 100.0)
+	var low := fraction < 0.3
+	_air.add_theme_color_override("font_color", Color(1.0, 0.3, 0.2) if low else Color(0.6, 0.85, 1.0))
 
 
 ## Flashes the screen red. strength goes from 0 (barely) to 1 (very strong).

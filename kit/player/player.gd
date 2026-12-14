@@ -41,6 +41,10 @@ extends CharacterBody3D
 @export var max_health := 100.0
 ## 落地速度超过这个值（米/秒）就会摔伤。默认大约相当于从 6 米高的地方跳下来。
 @export var fall_damage_speed := 11.0
+## 在水下能憋气几秒，超过以后开始掉血。
+@export var air_time := 15.0
+## 游泳的速度。
+@export var swim_speed := 3.2
 
 @export_group("Hands")
 ## 最远能在多远的地方使用或拿起东西（米）。
@@ -74,6 +78,8 @@ extends CharacterBody3D
 @export var pick_up_sound: AudioStream = preload("res://kit/sounds/pickup.wav")
 ## 扔出东西时的声音。
 @export var throw_sound: AudioStream = preload("res://kit/sounds/throw.wav")
+## 游泳划水的声音。
+@export var swim_sound: AudioStream = preload("res://kit/sounds/swim.wav")
 
 ## 当前生命值。
 var health := 100.0
@@ -118,10 +124,20 @@ var _shake := 0.0
 var _shake_time := 0.0
 var _step_audio: AudioStreamPlayer
 var _hands_audio: AudioStreamPlayer
+var _waters: Array[Node] = []
+var _air := 15.0
+var _drown_timer := 0.0
+var _water_jump := 0.0 # a short time after jumping out of the water, normal gravity applies
+var _swim_distance := 0.0
+var _head_under := false
 
 const COYOTE_TIME := 0.12
 const JUMP_BUFFER := 0.12
 const STRIDE := 1.6
+# Deeper than this (from the feet up) the player swims instead of walking.
+const SWIM_DEPTH := 1.2
+# When floating at the surface, the feet are this far below it, so the eyes stay just above the water.
+const FLOAT_DEPTH := 1.3
 
 
 func _ready() -> void:
@@ -133,6 +149,7 @@ func _ready() -> void:
 	_collision.shape = _body_shape
 	_set_body_height(stand_height)
 	health = max_health
+	_air = air_time
 	_step_audio = AudioStreamPlayer.new()
 	_step_audio.max_polyphony = 2
 	add_child(_step_audio, false, INTERNAL_MODE_BACK)
@@ -195,10 +212,14 @@ func _physics_process(delta: float) -> void:
 	_update_crouch(delta)
 	_ladder_cooldown = maxf(_ladder_cooldown - delta, 0.0)
 
+	_water_jump = maxf(_water_jump - delta, 0.0)
 	if is_on_ladder():
 		_ladder_move(input)
+	elif is_swimming():
+		_swim_move(input, delta)
 	else:
 		_walk_move(input, delta)
+	_update_air(delta)
 
 	_update_held()
 	_update_released()
@@ -245,6 +266,10 @@ func _walk_move(input: Vector2, delta: float) -> void:
 		speed = crouch_speed
 	elif Input.is_action_pressed("sprint") and input.y < 0.0 and _can_act():
 		speed = sprint_speed
+	var wading := get_water_depth()
+	if wading > 0.0:
+		# Walking through water is slow, more so the deeper it is.
+		speed *= lerpf(0.85, 0.55, clampf(wading / SWIM_DEPTH, 0.0, 1.0))
 
 	var on_floor := is_on_floor()
 	_coyote_time = COYOTE_TIME if on_floor else maxf(_coyote_time - delta, 0.0)
@@ -319,7 +344,8 @@ func _on_landed(speed: float) -> void:
 		_step_audio.volume_db = linear_to_db(clampf(speed / 10.0, 0.2, 1.0))
 		_step_audio.pitch_scale = randf_range(0.95, 1.05)
 		_step_audio.play()
-	if speed > fall_damage_speed:
+	# Water deeper than the knees breaks the fall.
+	if speed > fall_damage_speed and get_water_depth() < 0.6:
 		apply_damage((speed - fall_damage_speed) * 9.0)
 
 
@@ -451,6 +477,106 @@ func is_crouching() -> bool:
 # ---------------------------------------------------------------------------
 # Ladders (called by Ladder nodes)
 # ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# Water
+# ---------------------------------------------------------------------------
+
+func enter_water(water: Node) -> void:
+	if water not in _waters:
+		_waters.append(water)
+
+
+func exit_water(water: Node) -> void:
+	_waters.erase(water)
+
+
+## How deep the water is around the player, measured from the feet. 0 when dry.
+func get_water_depth() -> float:
+	var deepest := 0.0
+	var feet := global_position + Vector3.UP * 0.02
+	for water in _waters:
+		if is_instance_valid(water) and water.is_point_under(feet):
+			deepest = maxf(deepest, water.get_surface_y() - global_position.y)
+	return deepest
+
+
+func is_swimming() -> bool:
+	return _water_jump <= 0.0 and get_water_depth() > SWIM_DEPTH
+
+
+## Is the player's head under water right now?
+func is_head_under_water() -> bool:
+	return _head_under
+
+
+func _swim_move(input: Vector2, delta: float) -> void:
+	var surface := global_position.y + get_water_depth()
+	var float_y := surface - FLOAT_DEPTH
+	var at_surface := global_position.y > float_y - 0.25
+	# Swim where you look: look down and press forward to dive.
+	var wish := head.global_basis * Vector3(input.x, 0.0, input.y)
+	wish = wish.normalized() * minf(input.length(), 1.0)
+	var target := wish * swim_speed
+	if _can_act() and Input.is_action_pressed("jump"):
+		target.y = swim_speed
+	elif _can_act() and Input.is_action_pressed("crouch"):
+		target.y = -swim_speed
+	elif input == Vector2.ZERO:
+		# Doing nothing: slowly drift up and float at the surface.
+		target.y = clampf((float_y - global_position.y) * 1.5, -0.8, 0.8)
+	if at_surface and target.y > 0.0:
+		target.y = minf(target.y, (float_y - global_position.y) * 4.0)
+	if at_surface and _can_act() and Input.is_action_just_pressed("jump"):
+		# Jump out of the water, for example onto the edge of a pool.
+		var forward := -global_basis.z
+		forward.y = 0.0
+		velocity = forward.normalized() * 1.5 + Vector3.UP * jump_velocity * 1.25
+		_water_jump = 0.5
+		_play_swim(-6.0)
+	else:
+		velocity = velocity.lerp(target, 1.0 - exp(-4.0 * delta))
+	_air_fall_speed = 0.0
+	if Vector3(velocity.x, 0.0, velocity.z).length() > 0.8:
+		var before := floori(_swim_distance / 1.4)
+		_swim_distance += velocity.length() * delta
+		if floori(_swim_distance / 1.4) != before:
+			_play_swim(-12.0)
+	move_and_slide()
+	_after_move(wish * swim_speed)
+
+
+func _play_swim(volume_db: float) -> void:
+	if swim_sound == null or _step_audio == null:
+		return
+	_step_audio.stream = swim_sound
+	_step_audio.volume_db = volume_db
+	_step_audio.pitch_scale = randf_range(0.85, 1.1)
+	_step_audio.play()
+
+
+# Holding your breath: after air_time seconds under water the player starts to drown.
+func _update_air(delta: float) -> void:
+	_head_under = false
+	var eyes := camera.global_position
+	for water in _waters:
+		if is_instance_valid(water) and water.is_point_under(eyes):
+			_head_under = true
+			break
+	if _head_under and not _dead:
+		_air -= delta
+		if _air <= 0.0:
+			_drown_timer -= delta
+			if _drown_timer <= 0.0:
+				_drown_timer = 1.5
+				apply_damage(10.0)
+	else:
+		_air = minf(_air + delta * 5.0, air_time)
+		_drown_timer = 0.0
+	if hud:
+		hud.set_underwater(_head_under)
+		hud.set_air(_air / maxf(air_time, 0.01))
+
 
 func is_on_ladder() -> bool:
 	return not _ladders.is_empty() and _ladder_cooldown <= 0.0
@@ -730,6 +856,8 @@ func respawn() -> void:
 	velocity = Vector3.ZERO
 	_set_pitch(0.0)
 	_dead = false
+	_air = air_time
+	_water_jump = 0.0
 	_air_fall_speed = 0.0
 	_was_on_floor = true
 	health = max_health
