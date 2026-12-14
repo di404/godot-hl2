@@ -85,6 +85,8 @@ extends CharacterBody3D
 @export var swim_sound: AudioStream = preload("res://kit/sounds/swim.wav")
 ## 开关手电筒时的声音。
 @export var flashlight_sound: AudioStream = preload("res://kit/sounds/flashlight.wav")
+## 受伤时的声音。
+@export var hurt_sound: AudioStream = preload("res://kit/sounds/hurt.wav")
 
 ## 当前生命值。
 var health := 100.0
@@ -127,6 +129,7 @@ var _bob_amount := 0.0
 var _land_dip := 0.0
 var _shake := 0.0
 var _shake_time := 0.0
+var _punch := Vector2.ZERO # pitch and roll kick when hurt
 var _step_audio: AudioStreamPlayer
 var _hands_audio: AudioStreamPlayer
 var _echo_check := 0.0
@@ -324,7 +327,9 @@ func _update_shake(delta: float) -> void:
 	_shake_time += delta
 	var strength := _shake * _shake * 0.05
 	var t := _shake_time * 30.0
-	camera.rotation = Vector3(sin(t * 1.1), sin(t * 1.7 + 1.0), sin(t * 0.9 + 2.0) * 0.5) * strength
+	_punch = _punch.lerp(Vector2.ZERO, minf(1.0, delta * 7.0))
+	camera.rotation = Vector3(sin(t * 1.1), sin(t * 1.7 + 1.0), sin(t * 0.9 + 2.0) * 0.5) * strength \
+			+ Vector3(_punch.x, 0.0, _punch.y)
 
 
 func _walk_move(input: Vector2, delta: float) -> void:
@@ -998,10 +1003,15 @@ func respawn() -> void:
 
 
 ## Hurts the player. Explosions, heavy flying props and hard landings call this.
-func apply_damage(amount: float, _at := Vector3.INF, _direction := Vector3.ZERO, _from_explosion := true) -> void:
+func apply_damage(amount: float, _at := Vector3.INF, direction := Vector3.ZERO, _from_explosion := true) -> void:
 	if _dead or amount <= 0.0:
 		return
 	health -= amount
+	# The view jerks up and tilts away from the hit, so you feel where it came from.
+	var strength := clampf(amount / 30.0, 0.25, 1.0)
+	var side := signf(direction.dot(global_basis.x)) if direction.length() > 0.01 else (1.0 if randf() < 0.5 else -1.0)
+	_punch += Vector2(0.07, -side * 0.05) * strength
+	_play_hands(hurt_sound, linear_to_db(0.4 + 0.6 * strength) - 2.0)
 	if hud:
 		hud.set_health(health, max_health)
 		hud.flash_damage(clampf(amount / 40.0, 0.0, 1.0))
