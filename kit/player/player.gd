@@ -392,12 +392,28 @@ func _update_footsteps(delta: float) -> void:
 
 
 func _play_step(volume_db: float) -> void:
-	if footstep_sounds.is_empty() or _step_audio == null:
+	var stream := _step_sound()
+	if stream == null or _step_audio == null:
 		return
-	_step_audio.stream = footstep_sounds.pick_random()
+	if not stream in footstep_sounds:
+		volume_db -= 6.0 # splashes and knocks are louder than a plain step
+	_step_audio.stream = stream
 	_step_audio.volume_db = volume_db
 	_step_audio.pitch_scale = randf_range(0.92, 1.08)
 	_step_audio.play()
+
+
+# Steps splash in shallow water and knock on crates and barrels.
+func _step_sound() -> AudioStream:
+	if swim_sound and get_water_depth() > 0.1:
+		return swim_sound
+	if is_instance_valid(_floor_body):
+		var mat = _material_of(_floor_body)
+		if mat != null:
+			return KitDebris.impact_sound(mat)
+	if footstep_sounds.is_empty():
+		return null
+	return footstep_sounds.pick_random()
 
 
 func _check_landing() -> void:
