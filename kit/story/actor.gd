@@ -20,6 +20,14 @@ extends AnimatableBody3D
 ## 玩家走到这个距离以内时，它会转头看着玩家。设为 0 就不看。
 @export_range(0.0, 30.0, 0.5, "suffix:m") var look_at_player_within := 8.0
 
+@export_group("Talking")
+## 名字，显示在字幕前面。
+@export var speaker_name := ""
+## 玩家看着它按 E 时说的话，一次说一句，按顺序轮流说。不填就不能和它说话。
+@export_multiline var lines: PackedStringArray = []
+
+var _next_line := 0
+
 const _RADIUS := 0.3
 const _MAX_TURN := deg_to_rad(75.0)
 const _MAX_TILT := deg_to_rad(30.0)
@@ -105,6 +113,25 @@ func _physics_process(delta: float) -> void:
 				target = Basis.from_euler(Vector3(clampf(pitch, -_MAX_TILT, _MAX_TILT), clampf(yaw, -_MAX_TURN, _MAX_TURN), 0.0))
 	var from := _head.basis.get_rotation_quaternion()
 	_head.basis = Basis(from.slerp(target.get_rotation_quaternion(), minf(1.0, delta * 5.0)))
+
+
+func can_interact(_player: Node) -> bool:
+	return not lines.is_empty()
+
+
+func get_interact_prompt() -> String:
+	return "说话"
+
+
+## Says the next line as a subtitle.
+func interact(_player: Node) -> void:
+	if lines.is_empty():
+		return
+	var hud := get_tree().get_first_node_in_group("hud")
+	var text := lines[_next_line % lines.size()]
+	_next_line += 1
+	if hud:
+		hud.show_subtitle(text, speaker_name, clampf(1.5 + text.length() * 0.12, 2.0, 6.0))
 
 
 ## True while the actor is turning its head toward the player.
