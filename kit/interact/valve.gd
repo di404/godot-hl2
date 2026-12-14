@@ -22,8 +22,11 @@ signal turned
 @export_range(0.25, 10.0, 0.25) var turns := 1.5
 ## 转一圈要几秒。数字越大越费劲。
 @export_range(0.2, 10.0, 0.1, "suffix:s") var seconds_per_turn := 1.2
-## 勾选后，玩家松手时阀门会慢慢转回去，门也跟着关上；转满以后就不会再转回去了。
+## 勾选后，玩家一松手阀门就会慢慢转回去（转满了也一样），门也跟着落下。
+## 不勾选时，转满以后阀门就停在那里，门一直开着。
 @export var springs_back := false
+## 松手后转回去要几秒（从转满到完全转回去）。只在勾选 Springs Back 时有用。
+@export_range(0.5, 30.0, 0.5, "suffix:s") var spring_back_seconds := 4.0
 ## 看着阀门时屏幕上显示的提示，前面会自动加上按键。
 @export var prompt := "按住转动"
 
@@ -48,6 +51,7 @@ var progress := 0.0
 
 var _turner: Node3D # the player who is turning it right now
 var _done := false
+var _was_full := false
 var _wheel: Node3D
 var _parts: Array[Node] = []
 var _shape: CollisionShape3D
@@ -91,7 +95,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_turner = null
 		if springs_back:
-			progress = maxf(progress - delta * speed * 1.5, 0.0)
+			progress = maxf(progress - delta / maxf(spring_back_seconds, 0.05), 0.0)
 	if progress != before:
 		_apply_progress()
 		if _audio and turn_sound and not _audio.playing:
@@ -99,8 +103,9 @@ func _physics_process(delta: float) -> void:
 			_audio.play(randf() * 1.0)
 	elif _audio and _audio.playing:
 		_audio.stop()
-	if progress >= 1.0:
+	if progress >= 1.0 and not _was_full:
 		_finish()
+	_was_full = progress >= 1.0
 
 
 # The player keeps turning while the use key is held and the wheel is still in front of them.
@@ -124,14 +129,13 @@ func _apply_progress() -> void:
 
 
 func _finish() -> void:
-	_done = true
-	_turner = null
+	if not springs_back:
+		_done = true # stays turned for good
+		_turner = null
 	if _audio:
 		_audio.stop()
-		if done_sound:
-			_audio.stream = done_sound
-			_audio.pitch_scale = 0.8
-			_audio.play()
+	if done_sound:
+		KitDebris.play_sound_at(get_tree().current_scene, done_sound, global_position, -2.0)
 	var others: Array[Node] = []
 	for target in targets:
 		if is_instance_valid(target) and not target.has_method("set_open_amount"):

@@ -179,8 +179,12 @@ func set_open_amount(fraction: float) -> void:
 		_tween.kill()
 	fraction = clampf(fraction, 0.0, 1.0)
 	var next := _transform_at(fraction)
-	if fraction != _amount and _blocker(next, fraction < _amount) != null:
-		return
+	if fraction != _amount:
+		var blocker := _blocker(next, fraction < _amount)
+		if blocker != null:
+			if blocker is RigidBody3D and fraction < _amount:
+				_keep_closing() # resting on a crate; goes on down once it is moved
+			return
 	_amount = fraction
 	transform = next
 	var now_open := _amount >= 0.999
