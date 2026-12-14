@@ -7,6 +7,7 @@ extends Node3D
 ## 和直接放一个 OmniLight3D 相比，它关着的时候灯泡还在，只是暗着；打开时会先闪几下再亮稳，
 ## 像老旧的灯管一样，演出里“灯亮起来”会更有感觉。
 ## 想换成自己的灯具模型，把 MeshInstance3D 作为子节点加进来，自带的灯泡就会消失。
+## 把 Hang Length 设成大于 0，灯就会用一根电线吊在节点下面，被东西碰到时会晃来晃去。
 
 ## 灯现在是不是亮着。
 @export var on := true:
@@ -35,6 +36,13 @@ extends Node3D
 		_rebuild()
 ## 勾选后，打开时会先闪几下再亮稳。
 @export var flicker_when_turned_on := true
+## 大于 0 时，灯用这么长的电线吊着：节点放在天花板上，灯泡在它下面这么远的地方。
+## 扔东西砸它、推它或者附近爆炸，它都会晃起来，影子也跟着晃。设成 0 就是固定不动的灯。
+## 吊着的灯总是用自带的灯泡，自己加进来的模型会留在天花板上，可以当灯座。
+@export_range(0.0, 10.0, 0.05, "suffix:m") var hang_length := 0.0:
+	set(value):
+		hang_length = value
+		_rebuild()
 ## 开关时的声音。
 @export var switch_sound: AudioStream = preload("res://kit/sounds/lamp.wav")
 
@@ -44,6 +52,9 @@ var _bulb_material: StandardMaterial3D
 var _parts: Node3D
 var _audio: AudioStreamPlayer3D
 var _flicker: Tween
+var _bob: RigidBody3D
+var _cord: MeshInstance3D
+var _next_bump_ms := 0
 
 
 func _ready() -> void:
@@ -56,15 +67,20 @@ func _rebuild() -> void:
 	if _parts:
 		_parts.queue_free()
 	_parts = KitUtil.add_internal(self, Node3D.new())
+	var holder: Node3D = _parts
+	_bob = null
+	_cord = null
+	if hang_length > 0.0:
+		holder = _make_hanging()
 	_light = OmniLight3D.new()
 	_light.light_color = color
 	_light.light_energy = brightness
 	_light.omni_range = light_range
 	_light.shadow_enabled = shadows
-	_parts.add_child(_light)
+	holder.add_child(_light)
 	_bulb = null
 	_bulb_material = null
-	if not _has_custom_mesh():
+	if _bob or not _has_custom_mesh():
 		_bulb_material = StandardMaterial3D.new()
 		_bulb = MeshInstance3D.new()
 		var sphere := SphereMesh.new()
@@ -74,7 +90,7 @@ func _rebuild() -> void:
 		_bulb.material_override = _bulb_material
 		# The bulb itself should not block its own light.
 		_bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_parts.add_child(_bulb)
+		holder.add_child(_bulb)
 		var cap := MeshInstance3D.new()
 		var cap_mesh := CylinderMesh.new()
 		cap_mesh.top_radius = 0.05
@@ -84,8 +100,87 @@ func _rebuild() -> void:
 		cap.position.y = 0.14
 		cap.material_override = KitUtil.color_material(Color(0.2, 0.2, 0.22))
 		cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_parts.add_child(cap)
+		holder.add_child(cap)
 	_apply(on)
+
+
+# The lamp hangs from a cord: a small rigid body pinned to the node's origin.
+# Returns the node that the light and bulb go under.
+func _make_hanging() -> Node3D:
+	_bob = RigidBody3D.new()
+	_bob.mass = 2.0
+	_bob.linear_damp = 0.15
+	_bob.angular_damp = 1.0
+	_bob.collision_layer = KitUtil.LAYER_PROPS
+	_bob.collision_mask = KitUtil.LAYER_WORLD | KitUtil.LAYER_PLAYER | KitUtil.LAYER_PROPS
+	_bob.set_meta("can_pick_up", false)
+	_bob.contact_monitor = true
+	_bob.max_contacts_reported = 2
+	_bob.body_entered.connect(_on_bumped)
+	_bob.position = Vector3(0, -hang_length, 0)
+	_bob.freeze = Engine.is_editor_hint()
+	var shape := CollisionShape3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = 0.14
+	shape.shape = sphere
+	_bob.add_child(shape)
+	_parts.add_child(_bob)
+	var pin := PinJoint3D.new()
+	_parts.add_child(pin)
+	pin.node_b = pin.get_path_to(_bob)
+	_cord = MeshInstance3D.new()
+	var cord_mesh := CylinderMesh.new()
+	cord_mesh.top_radius = 0.008
+	cord_mesh.bottom_radius = 0.008
+	cord_mesh.height = 1.0
+	cord_mesh.radial_segments = 6
+	_cord.mesh = cord_mesh
+	_cord.material_override = KitUtil.color_material(Color(0.08, 0.08, 0.08))
+	_cord.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_parts.add_child(_cord)
+	_update_cord()
+	return _bob
+
+
+func _process(_delta: float) -> void:
+	if _cord:
+		_update_cord()
+
+
+# Stretches the cord from the ceiling to the top of the bulb.
+func _update_cord() -> void:
+	var top := global_position
+	var bottom := _bob.global_position + _bob.global_basis.y * 0.2
+	var length := maxf(top.distance_to(bottom), 0.01)
+	var up := (top - bottom) / length
+	var side := up.cross(Vector3.FORWARD)
+	if side.length() < 0.1:
+		side = up.cross(Vector3.RIGHT)
+	side = side.normalized()
+	_cord.global_transform = Transform3D(Basis(side, up, side.cross(up)).scaled(Vector3(1, length, 1)), (top + bottom) * 0.5)
+
+
+## Pushes a hanging lamp so it swings. Does nothing for a fixed lamp.
+func swing(push: Vector3) -> void:
+	if _bob:
+		_bob.apply_central_impulse(push)
+
+
+# A knock makes a lit lamp blink for a moment.
+func _on_bumped(_body: Node) -> void:
+	if not on or Engine.is_editor_hint() or Time.get_ticks_msec() < _next_bump_ms:
+		return
+	_next_bump_ms = Time.get_ticks_msec() + 800
+	if _flicker and _flicker.is_running():
+		return
+	_flicker = create_tween()
+	_flicker.tween_callback(_apply.bind(false))
+	_flicker.tween_interval(0.05)
+	_flicker.tween_callback(_apply.bind(true))
+	_flicker.tween_interval(0.08)
+	_flicker.tween_callback(_apply.bind(false))
+	_flicker.tween_interval(0.04)
+	_flicker.tween_callback(_apply.bind(true))
 
 
 func _has_custom_mesh() -> bool:

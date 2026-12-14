@@ -813,13 +813,14 @@ func can_carry(body: Node) -> bool:
 	var rb := body as RigidBody3D
 	if rb.freeze or rb.mass > max_carry_mass:
 		return false
-	if rb.get("can_pick_up") == false:
+	if rb.get("can_pick_up") == false or rb.get_meta("can_pick_up", true) == false:
 		return false
 	return rb != _floor_body
 
 
 func _only_pushable(body: Node) -> bool:
-	return body is RigidBody3D and not body.freeze and not can_carry(body) and body != _floor_body
+	return body is RigidBody3D and not body.freeze and not can_carry(body) and body != _floor_body \
+			and body.get_meta("can_pick_up", true) != false
 
 
 ## The object the player is carrying, or null.
