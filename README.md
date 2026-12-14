@@ -8,7 +8,8 @@
 
 1. 用 Godot 4.8 打开这个文件夹（选择 `project.godot`）。
 2. 按 F5 运行，会进入示例关卡 `demo/demo_level.tscn`。
-3. 想做自己的关卡时，新建一个 3D 场景，把 `res://kit/player/player.tscn` 拖进去，再放一块地面（比如勾选了 Use Collision 的 CSGBox3D），就可以开始玩了。
+3. 想做自己的关卡时，在文件系统面板里右键 `kit/blank_level.tscn`，选“复制”，然后打开复制出来的场景。里面已经有天空、阳光、一块地面和玩家，按 F6 就能直接走一走。接下来往里面拖模板里的节点就行。
+4. 也可以从零开始：新建一个 3D 场景，把 `res://kit/player/player.tscn` 拖进去，再放一块地面（比如勾选了 Use Collision 的 CSGBox3D）。记得加上灯光和 WorldEnvironment，不然运行时画面会很暗。
 
 ## 操作
 
@@ -233,6 +234,7 @@ kit/
   materials/    搭关卡用的网格材质
   sounds/       音效（都是用程序合成的原创音效）
 demo/           示例关卡
+kit/blank_level.tscn  空白关卡，复制一份就能开始做自己的关卡
 ```
 
 ## 说明
