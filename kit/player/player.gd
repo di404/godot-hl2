@@ -137,8 +137,11 @@ var _water_jump := 0.0 # a short time after jumping out of the water, normal gra
 var _swim_distance := 0.0
 var _head_under := false
 var _flashlight: SpotLight3D
+var _shove_wait := 0.0 # short pause between two shoves
 
 const COYOTE_TIME := 0.12
+const SHOVE_PAUSE := 0.35
+const _SHOVE_MISS_SOUND := preload("res://kit/sounds/impact.wav")
 const JUMP_BUFFER := 0.12
 const STRIDE := 1.6
 # Deeper than this (from the feet up) the player swims instead of walking.
@@ -265,6 +268,7 @@ func _physics_process(delta: float) -> void:
 
 	_update_crouch(delta)
 	_ladder_cooldown = maxf(_ladder_cooldown - delta, 0.0)
+	_shove_wait = maxf(_shove_wait - delta, 0.0)
 
 	_water_jump = maxf(_water_jump - delta, 0.0)
 	if is_on_ladder():
@@ -847,15 +851,35 @@ func _play_hands(sound: AudioStream, volume_db: float) -> void:
 
 
 func _shove() -> void:
+	if _shove_wait > 0.0 or not _can_act():
+		return
 	var hit := get_aim()
 	if hit.is_empty():
 		return
+	_shove_wait = SHOVE_PAUSE
 	var dir := -camera.global_basis.z
 	var target: Node = hit.collider
+	# A thump and a little dust where the hand lands, so every hit is felt,
+	# even on a board that needs a few more hits before it breaks.
+	var stream: AudioStream = _SHOVE_MISS_SOUND
+	var mat = _material_of(target)
+	if mat != null:
+		stream = KitDebris.impact_sound(mat)
+		KitDebris.impact_puff(get_tree().current_scene, hit.position, mat, 4.0)
+	KitDebris.play_sound_at(get_tree().current_scene, stream, hit.position, -4.0)
+	_land_dip = maxf(_land_dip, 0.03)
 	if target is RigidBody3D:
 		target.apply_impulse(dir * shove_force, hit.position - target.global_position)
 	if target.has_method("apply_damage"):
 		target.apply_damage(shove_damage, hit.position, dir, false)
+
+
+# The break material of a prop or panel (or of its parent), or null.
+func _material_of(node: Node):
+	for n in [node, node.get_parent()]:
+		if n != null and (n is PhysicsProp or n is BreakablePanel):
+			return n.material
+	return null
 
 
 ## Pushes the player, for example away from an explosion.
