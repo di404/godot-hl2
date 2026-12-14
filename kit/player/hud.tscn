@@ -13,10 +13,17 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[node name="HUD" type="CanvasLayer" unique_id=785147568]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lci5i"]
+bg_color = Color(0.08, 0.09, 0.1, 0.95)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="HUD" type="CanvasLayer" unique_id=1679123260]
 script = ExtResource("1_ojjwx")
 
-[node name="Crosshair" type="ColorRect" parent="." unique_id=403882810]
+[node name="Crosshair" type="ColorRect" parent="." unique_id=1295810838]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -29,7 +36,7 @@ offset_bottom = 2.0
 mouse_filter = 2
 color = Color(1, 1, 1, 0.85)
 
-[node name="Prompt" type="Label" parent="." unique_id=984479743]
+[node name="Prompt" type="Label" parent="." unique_id=1589900148]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -45,7 +52,7 @@ theme_override_constants/outline_size = 6
 text = "[E] 使用"
 horizontal_alignment = 1
 
-[node name="SubtitleBox" type="PanelContainer" parent="." unique_id=1472543214]
+[node name="SubtitleBox" type="PanelContainer" parent="." unique_id=1683217112]
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
@@ -59,7 +66,7 @@ grow_vertical = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_seiql")
 
-[node name="Subtitle" type="RichTextLabel" parent="SubtitleBox" unique_id=1973525980]
+[node name="Subtitle" type="RichTextLabel" parent="SubtitleBox" unique_id=2147134151]
 layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/normal_font_size = 22
@@ -70,7 +77,7 @@ scroll_active = false
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Health" type="Label" parent="." unique_id=341500612]
+[node name="Health" type="Label" parent="." unique_id=1993259947]
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
@@ -85,16 +92,90 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
 theme_override_constants/outline_size = 8
 text = "生命 100"
 
-[node name="DamageFlash" type="ColorRect" parent="." unique_id=172889318]
+[node name="DamageFlash" type="ColorRect" parent="." unique_id=1755537844]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.8, 0.05, 0, 0)
 
-[node name="Fade" type="ColorRect" parent="." unique_id=1610430320]
+[node name="Notice" type="Label" parent="." unique_id=908570913]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 40.0
+offset_right = 300.0
+offset_bottom = 80.0
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 6
+text = "已到达存档点"
+horizontal_alignment = 1
+
+[node name="Fade" type="ColorRect" parent="." unique_id=1457082320]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0, 0, 0, 0)
+
+[node name="PauseMenu" type="Control" parent="." unique_id=280304332]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Dim" type="ColorRect" parent="PauseMenu" unique_id=471429623]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.6)
+
+[node name="Panel" type="Panel" parent="PauseMenu" unique_id=484025565]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -170.0
+offset_top = -150.0
+offset_right = 170.0
+offset_bottom = 150.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_lci5i")
+
+[node name="Buttons" type="VBoxContainer" parent="PauseMenu" unique_id=501512300]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -130.0
+offset_top = -120.0
+offset_right = 130.0
+offset_bottom = 120.0
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="PauseMenu/Buttons" unique_id=1107706375]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "暂停"
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="PauseMenu/Buttons" unique_id=1291320000]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "继续游戏"
+
+[node name="Restart" type="Button" parent="PauseMenu/Buttons" unique_id=1350161468]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "重新开始"
+
+[node name="Quit" type="Button" parent="PauseMenu/Buttons" unique_id=262174090]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "退出游戏"

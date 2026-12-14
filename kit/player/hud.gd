@@ -1,6 +1,7 @@
 class_name PlayerHUD
 extends CanvasLayer
-## 玩家的屏幕界面：准星、交互提示、生命值、受伤时的红屏、字幕和黑屏淡入淡出。
+## 玩家的屏幕界面：准星、交互提示、生命值、受伤时的红屏、字幕、屏幕上方的通知、黑屏淡入淡出和暂停菜单。
+## 按 Esc 打开暂停菜单。
 ## 想改样式的话，直接打开 hud.tscn 修改里面的节点就行。
 
 @onready var _prompt: Label = $Prompt
@@ -9,10 +10,13 @@ extends CanvasLayer
 @onready var _fade: ColorRect = $Fade
 @onready var _health: Label = $Health
 @onready var _damage_flash: ColorRect = $DamageFlash
+@onready var _notice: Label = $Notice
+@onready var _pause_menu: Control = $PauseMenu
 
 var _subtitle_id := 0
 var _fade_tween: Tween
 var _flash_tween: Tween
+var _notice_id := 0
 
 
 func _ready() -> void:
@@ -21,6 +25,15 @@ func _ready() -> void:
 	_subtitle_box.visible = false
 	_fade.color.a = 0.0
 	_damage_flash.color.a = 0.0
+	_notice.text = ""
+	_pause_menu.visible = false
+	# The HUD keeps working while the game is paused, so the pause menu can be used.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	$PauseMenu/Buttons/Resume.pressed.connect(set_paused.bind(false))
+	$PauseMenu/Buttons/Restart.pressed.connect(func() -> void:
+		set_paused(false)
+		get_tree().reload_current_scene())
+	$PauseMenu/Buttons/Quit.pressed.connect(func() -> void: get_tree().quit())
 
 
 ## Shows a short hint under the crosshair, like "[E] 开门". Empty text hides it.
@@ -71,3 +84,32 @@ func flash_damage(strength := 0.5) -> void:
 	_damage_flash.color.a = clampf(0.15 + strength * 0.45, 0.0, 0.6)
 	_flash_tween = create_tween()
 	_flash_tween.tween_property(_damage_flash, "color:a", 0.0, 0.6)
+
+
+## Shows a short message at the top of the screen, like "已到达存档点".
+func show_notice(text: String, duration := 2.5) -> void:
+	_notice_id += 1
+	var id := _notice_id
+	_notice.text = text
+	await get_tree().create_timer(duration, false).timeout
+	if id == _notice_id:
+		_notice.text = ""
+
+
+## Pauses or unpauses the game and shows the pause menu.
+func set_paused(paused: bool) -> void:
+	get_tree().paused = paused
+	_pause_menu.visible = paused
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if paused else Input.MOUSE_MODE_CAPTURED
+	if paused:
+		$PauseMenu/Buttons/Resume.grab_focus()
+
+
+func is_paused() -> bool:
+	return _pause_menu.visible
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		set_paused(not is_paused())
+		get_viewport().set_input_as_handled()

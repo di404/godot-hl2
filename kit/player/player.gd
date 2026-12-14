@@ -148,7 +148,7 @@ func _ready() -> void:
 # ---------------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("ui_cancel") and hud == null:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		return
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
@@ -783,6 +783,11 @@ func _die() -> void:
 ## Makes the spawn point the current position. Useful for checkpoints.
 func set_spawn_here() -> void:
 	_spawn_transform = global_transform
+
+
+## Sets where the player comes back after dying or falling out of the map.
+func set_spawn(spawn: Transform3D) -> void:
+	_spawn_transform = spawn
 
 
 ## Smoothly turns the view to look at a point in the world.
