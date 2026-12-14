@@ -96,11 +96,13 @@ func open(from_player: Node3D = null) -> void:
 
 
 func close() -> void:
-	if not is_open:
+	if not is_open and _amount <= 0.0:
 		return
+	var was_open := is_open
 	is_open = false
 	_animate_to(0.0)
-	closed.emit()
+	if was_open:
+		closed.emit()
 
 
 func toggle() -> void:
@@ -149,10 +151,18 @@ func interact(player: Node) -> void:
 		open(player)
 
 
-func _animate_to(target: float) -> void:
+# A shutter resting on a crate goes on down once the crate is moved away.
+func _keep_closing() -> void:
+	await get_tree().create_timer(0.3, false).timeout
+	if not is_open and _amount > 0.0 and not (_tween and _tween.is_running()):
+		_animate_to(0.0, false)
+
+
+func _animate_to(target: float, with_sound := true) -> void:
 	if _tween:
 		_tween.kill()
-	_play(move_sound)
+	if with_sound:
+		_play(move_sound)
 	var time := absf(target - _amount) * maxf(open_time, 0.01)
 	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -169,7 +179,7 @@ func set_open_amount(fraction: float) -> void:
 		_tween.kill()
 	fraction = clampf(fraction, 0.0, 1.0)
 	var next := _transform_at(fraction)
-	if fraction != _amount and _hits_player(next):
+	if fraction != _amount and _blocker(next, fraction < _amount) != null:
 		return
 	_amount = fraction
 	transform = next
@@ -200,35 +210,50 @@ func _set_amount(t: float) -> void:
 	var next := _transform_at(t)
 	# A door never moves through the player. Closing on them, it swings back
 	# open; opening into them, it stops where it is.
-	if not Engine.is_editor_hint() and t != _amount and is_inside_tree() and _hits_player(next):
-		if _tween:
-			_tween.kill()
-		if t < _amount:
-			is_open = true
-			_animate_to(1.0)
-			_close_later()
-		return
+	if not Engine.is_editor_hint() and t != _amount and is_inside_tree():
+		var blocker := _blocker(next, t < _amount)
+		if blocker != null:
+			if _tween:
+				_tween.kill()
+			# A shutter coming down on a crate rests on it, so a crate can hold it open.
+			if t < _amount and not blocker is RigidBody3D:
+				is_open = true
+				_animate_to(1.0)
+				_close_later()
+			elif t < _amount:
+				_keep_closing()
+			return
 	_amount = t
 	transform = next
 
 
-func _hits_player(local_xform: Transform3D) -> bool:
+# What would be in the way if the door moved to local_xform: the player, or,
+# for a shutter coming down, a physics prop under it. null when the way is clear.
+func _blocker(local_xform: Transform3D, closing: bool) -> Object:
 	var parent_xform := (get_parent() as Node3D).global_transform if get_parent() is Node3D else Transform3D.IDENTITY
 	var space := get_world_3d().direct_space_state
+	var mask := KitUtil.LAYER_PLAYER
+	if closing and _comes_down():
+		mask |= KitUtil.LAYER_PROPS
 	for child in get_children(true):
 		if not child is CollisionShape3D or child.shape == null:
 			continue
 		var query := PhysicsShapeQueryParameters3D.new()
 		query.shape = child.shape
 		query.transform = parent_xform * local_xform * child.transform
-		query.collision_mask = KitUtil.LAYER_PLAYER
+		query.collision_mask = mask
 		query.exclude = [get_rid()]
 		for hit in space.intersect_shape(query, 4):
 			# Someone standing on it (a lift) rides along instead of blocking it.
 			if hit.collider.get("_floor_body") == self:
 				continue
-			return true
-	return false
+			return hit.collider
+	return null
+
+
+# A sliding door that closes by moving down, like a shutter or a gate.
+func _comes_down() -> bool:
+	return motion == Motion.SLIDE and slide_offset.y > Vector2(slide_offset.x, slide_offset.z).length()
 
 
 func _close_later() -> void:
