@@ -166,16 +166,31 @@ static func spawn_piece(world_parent: Node, xform: Transform3D, size: Vector3, c
 
 
 static func _track(body: RigidBody3D, mesh: MeshInstance3D) -> void:
-	_alive = _alive.filter(func(b: RigidBody3D) -> bool: return is_instance_valid(b))
+	var still_alive: Array[RigidBody3D] = []
+	for b in _alive:
+		if is_instance_valid(b):
+			still_alive.append(b)
+	_alive = still_alive
 	_alive.append(body)
 	while _alive.size() > max_debris:
 		var old: RigidBody3D = _alive.pop_front()
 		if is_instance_valid(old):
 			old.queue_free()
+	_fade_later(body, mesh, debris_lifetime * randf_range(0.8, 1.2))
+
+
+# Shrinks a piece away after a while, but never while the player holds it.
+static func _fade_later(body: RigidBody3D, mesh: MeshInstance3D, delay: float) -> void:
 	var tween := body.create_tween()
-	tween.tween_interval(debris_lifetime * randf_range(0.8, 1.2))
-	tween.tween_property(mesh, "scale", Vector3.ZERO, 0.6)
-	tween.tween_callback(body.queue_free)
+	tween.tween_interval(delay)
+	tween.tween_callback(func() -> void:
+		var player := KitUtil.find_player(body.get_tree())
+		if player and player.has_method("get_held") and player.get_held() == body:
+			_fade_later(body, mesh, 3.0)
+			return
+		var fade := body.create_tween()
+		fade.tween_property(mesh, "scale", Vector3.ZERO, 0.6)
+		fade.tween_callback(body.queue_free))
 
 
 static func _grid_for(size: Vector3, material: BreakMaterial) -> Vector3i:

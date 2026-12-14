@@ -770,6 +770,12 @@ func _only_pushable(body: Node) -> bool:
 	return body is RigidBody3D and not body.freeze and not can_carry(body) and body != _floor_body
 
 
+## The object the player is carrying, or null.
+func get_held() -> RigidBody3D:
+	return _held
+
+
+## True while the player carries something.
 func is_holding() -> bool:
 	return _held != null
 
