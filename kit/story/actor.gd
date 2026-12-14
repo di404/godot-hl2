@@ -20,6 +20,12 @@ extends AnimatableBody3D
 ## 玩家走到这个距离以内时，它会转头看着玩家。设为 0 就不看。
 @export_range(0.0, 30.0, 0.5, "suffix:m") var look_at_player_within := 8.0
 
+## 走路时的脚步声。用 StepMove 让它走动时会自动播放。清空就没有声音。
+@export var footstep_sounds: Array[AudioStream] = [
+	preload("res://kit/sounds/step1.wav"), preload("res://kit/sounds/step2.wav"),
+	preload("res://kit/sounds/step3.wav"), preload("res://kit/sounds/step4.wav"),
+]
+
 @export_group("Talking")
 ## 名字，显示在字幕前面。
 @export var speaker_name := ""
@@ -31,12 +37,16 @@ var _next_line := 0
 const _RADIUS := 0.3
 const _MAX_TURN := deg_to_rad(75.0)
 const _MAX_TILT := deg_to_rad(30.0)
+const _STRIDE := 0.75
 
 var _parts: Array[Node3D] = []
 var _head: Node3D
 var _look := Quaternion.IDENTITY # where the head points, before the talking nod
 var _talk_time := 0.0
 var _talk_phase := 0.0
+var _last_feet := Vector3.INF
+var _walked := 0.0
+var _step_audio: AudioStreamPlayer3D
 
 
 func _init() -> void:
@@ -102,7 +112,10 @@ func _keep(part: Node3D) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if Engine.is_editor_hint() or _head == null:
+	if Engine.is_editor_hint():
+		return
+	_update_footsteps()
+	if _head == null:
 		return
 	var target := Basis.IDENTITY
 	var player := KitUtil.find_player(get_tree()) as Node3D
@@ -123,6 +136,26 @@ func _physics_process(delta: float) -> void:
 		var fade := minf(_talk_time * 4.0, 1.0)
 		nod = Basis.from_euler(Vector3(sin(_talk_phase * 9.0) * 0.07, 0.0, sin(_talk_phase * 3.3) * 0.04) * fade)
 	_head.basis = Basis(_look) * nod
+
+
+# Plays a step sound every stride while something moves the actor along the ground.
+func _update_footsteps() -> void:
+	var feet := global_position
+	if _last_feet != Vector3.INF:
+		_walked += Vector2(feet.x - _last_feet.x, feet.z - _last_feet.z).length()
+	_last_feet = feet
+	if _walked < _STRIDE:
+		return
+	_walked = 0.0
+	if footstep_sounds.is_empty():
+		return
+	if _step_audio == null:
+		_step_audio = AudioStreamPlayer3D.new()
+		_step_audio.volume_db = -8.0
+		KitUtil.add_internal(self, _step_audio)
+	_step_audio.stream = footstep_sounds.pick_random()
+	_step_audio.pitch_scale = randf_range(0.9, 1.05)
+	_step_audio.play()
 
 
 ## Makes the actor nod along for a few seconds, as if it is talking.
