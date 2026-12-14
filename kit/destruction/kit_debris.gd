@@ -52,6 +52,10 @@ static func impact_sound(material: BreakMaterial) -> AudioStream:
 ## xform is the global transform of the box center.
 static func shatter_box(world_parent: Node, xform: Transform3D, size: Vector3, material: BreakMaterial,
 		color: Color, base_velocity := Vector3.ZERO, push_from := Vector3.INF) -> void:
+	# A wooden box (a crate) breaks into the boards it was made of.
+	if material == BreakMaterial.WOOD and minf(size.x, minf(size.y, size.z)) > 0.2:
+		_shatter_crate(world_parent, xform, size, color, base_velocity, push_from)
+		return
 	var grid := _grid_for(size, material)
 	var piece := Vector3(size.x / grid.x, size.y / grid.y, size.z / grid.z)
 	var density := 0.2 if material == BreakMaterial.GLASS else 0.6
@@ -73,6 +77,40 @@ static func shatter_box(world_parent: Node, xform: Transform3D, size: Vector3, m
 				if push_from != Vector3.INF:
 					vel += (pos - push_from).normalized() * randf_range(1.0, 3.0)
 				spawn_piece(world_parent, Transform3D(xform.basis, pos), piece_size, color, density, vel)
+
+
+static func _shatter_crate(world_parent: Node, xform: Transform3D, size: Vector3, color: Color,
+		base_velocity: Vector3, push_from: Vector3) -> void:
+	const THICK := 0.05
+	var half := size * 0.5
+	for a in 3:
+		var b := (a + 1) % 3
+		var c := (a + 2) % 3
+		var boards := clampi(roundi(size[b] / 0.22), 2, 4)
+		for side in [-1.0, 1.0]:
+			for i in boards:
+				var local := Vector3.ZERO
+				local[a] = side * (half[a] - THICK * 0.5)
+				local[b] = -half[b] + THICK + (i + 0.5) * (size[b] - THICK * 2.0) / boards
+				var piece := Vector3.ZERO
+				piece[a] = THICK
+				piece[b] = (size[b] - THICK * 2.0) / boards * 0.92
+				piece[c] = size[c] - THICK * 2.0
+				# Some boards snap in two.
+				var parts := 2 if randf() < 0.4 else 1
+				for k in parts:
+					var part_piece := piece
+					var part_local := local
+					if parts == 2:
+						part_piece[c] = piece[c] * 0.5 * 0.96
+						part_local[c] = (k - 0.5) * piece[c] * 0.5
+					var pos := xform * part_local
+					var outward := xform.basis * (Vector3.ZERO if part_local == Vector3.ZERO else part_local.normalized())
+					var vel := base_velocity + outward * randf_range(0.5, 1.5) + Vector3(0, randf_range(0.0, 1.0), 0)
+					if push_from != Vector3.INF:
+						vel += (pos - push_from).normalized() * randf_range(1.0, 3.0)
+					var tint := color.darkened(randf_range(0.0, 0.15))
+					spawn_piece(world_parent, Transform3D(xform.basis, pos), part_piece, tint, 0.6, vel)
 
 
 ## Spawns one loose piece of debris.

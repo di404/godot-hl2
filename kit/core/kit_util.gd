@@ -83,6 +83,19 @@ static func color_material(color: Color) -> StandardMaterial3D:
 	return mat
 
 
+## A wooden crate material: a frame and boards on every face of a box of this size.
+static func crate_material(color: Color, size: Vector3) -> ShaderMaterial:
+	var key := "crate%s%s" % [color.to_html(), size]
+	if _material_cache.has(key):
+		return _material_cache[key]
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://kit/materials/crate.gdshader")
+	mat.set_shader_parameter("albedo", color)
+	mat.set_shader_parameter("box_size", size)
+	_material_cache[key] = mat
+	return mat
+
+
 ## Returns the player in the current scene, or null.
 static func find_player(tree: SceneTree) -> Node:
 	if tree == null:

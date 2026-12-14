@@ -38,7 +38,11 @@ enum PropShape {
 ## 玩家能不能把它拿起来。取消勾选后只能推。
 @export var can_pick_up := true
 ## 道具是什么做的：木头、玻璃、石头还是金属。决定撞到东西时的声音，以及碎掉时的声音和碎片样子。
-@export var material := KitDebris.BreakMaterial.WOOD
+## 木头做的箱子会自动画上木板花纹，看起来就像木箱。
+@export var material := KitDebris.BreakMaterial.WOOD:
+	set(value):
+		material = value
+		_rebuild()
 ## 撞到东西时播放的声音。不填就按材质自动选。
 @export var impact_sound: AudioStream
 
@@ -268,4 +272,7 @@ func _rebuild() -> void:
 			s.radius = size.x * 0.5
 			s.height = size.y
 			_shape_node.shape = s
-	_mesh.material_override = KitUtil.color_material(color)
+	if shape == PropShape.BOX and material == KitDebris.BreakMaterial.WOOD and minf(size.x, minf(size.y, size.z)) >= 0.3:
+		_mesh.material_override = KitUtil.crate_material(color, size) # looks like a wooden crate
+	else:
+		_mesh.material_override = KitUtil.color_material(color)
