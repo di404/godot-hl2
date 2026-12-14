@@ -70,6 +70,7 @@ extends CharacterBody3D
 @export_range(0.0, 2.0) var view_bob := 1.0
 ## 勾选后，离爆炸很近时声音会闷住几秒再慢慢恢复，像耳朵被震到一样。
 @export var explosions_muffle_hearing := true
+@export_group("Sounds")
 ## 脚步声。走路时会轮流随机播放。
 @export var footstep_sounds: Array[AudioStream] = [
 	preload("res://kit/sounds/step1.wav"), preload("res://kit/sounds/step2.wav"),
