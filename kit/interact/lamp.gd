@@ -108,8 +108,8 @@ func _rebuild() -> void:
 # Returns the node that the light and bulb go under.
 func _make_hanging() -> Node3D:
 	_bob = RigidBody3D.new()
-	_bob.mass = 2.0
-	_bob.linear_damp = 0.15
+	_bob.mass = 4.0
+	_bob.linear_damp = 0.35
 	_bob.angular_damp = 1.0
 	_bob.collision_layer = KitUtil.LAYER_PROPS
 	_bob.collision_mask = KitUtil.LAYER_WORLD | KitUtil.LAYER_PLAYER | KitUtil.LAYER_PROPS
