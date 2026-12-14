@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/interact/physics_prop.gd" id="1_6d667"]
+
+[node name="Ball" type="RigidBody3D" unique_id=1053346068]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_6d667")
+shape = 1
+size = Vector3(0.4, 0.4, 0.4)
+color = Color(0.9, 0.3, 0.25, 1)

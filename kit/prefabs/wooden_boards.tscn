@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/destruction/breakable_panel.gd" id="1_11j3x"]
+
+[node name="WoodenBoards" type="StaticBody3D" unique_id=1386485208]
+script = ExtResource("1_11j3x")
+material = 0
+size = Vector3(1.2, 2.2, 0.08)

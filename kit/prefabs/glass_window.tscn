@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/destruction/breakable_panel.gd" id="1_r045f"]
+
+[node name="GlassWindow" type="StaticBody3D" unique_id=454686117]
+script = ExtResource("1_r045f")
+size = Vector3(2, 1.4, 0.05)

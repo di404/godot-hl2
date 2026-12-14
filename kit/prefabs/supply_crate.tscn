@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/interact/physics_prop.gd" id="1_gi5wt"]
+[ext_resource type="PackedScene" path="res://kit/prefabs/health_kit.tscn" id="2_htsq3"]
+
+[node name="SupplyCrate" type="RigidBody3D" unique_id=1931530242]
+collision_layer = 4
+collision_mask = 7
+mass = 8.0
+script = ExtResource("1_gi5wt")
+size = Vector3(0.6, 0.6, 0.6)
+color = Color(0.5, 0.52, 0.38, 1)
+breakable = true
+spawn_on_break = ExtResource("2_htsq3")
+
+[node name="Cross0" type="Label3D" parent="." unique_id=413722860]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.301, 0)
+pixel_size = 0.008
+double_sided = false
+modulate = Color(0.85, 0.1, 0.1, 1)
+text = "+"
+font_size = 96
+outline_size = 0
+
+[node name="Cross1" type="Label3D" parent="." unique_id=1771741454]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.301)
+pixel_size = 0.008
+double_sided = false
+modulate = Color(0.85, 0.1, 0.1, 1)
+text = "+"
+font_size = 96
+outline_size = 0
