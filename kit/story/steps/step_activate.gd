@@ -1,0 +1,14 @@
+@tool
+class_name StepActivate
+extends SequenceStep
+## 让一些节点打开、关闭或切换，就像按下按钮一样。
+## 比如打开一扇门、点亮一盏灯、开始另一段演出。
+
+## 要通知的节点。
+@export var targets: Array[Node] = []
+## 要做的动作。Activate 是打开，Deactivate 是关闭，Toggle 是切换。
+@export var action: KitUtil.Action = KitUtil.Action.ACTIVATE
+
+
+func run(_sequence: Sequence) -> void:
+	KitUtil.send(targets, action)

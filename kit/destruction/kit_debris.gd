@@ -1,0 +1,205 @@
+class_name KitDebris
+## 碎片和爆炸效果的生成工具。可破坏的道具和墙板会用到它，一般不需要直接使用。
+
+## 材质决定了东西碎成什么样子、发出什么声音。
+enum BreakMaterial {
+	WOOD, ## 木头：碎成块状和长条。
+	GLASS, ## 玻璃：碎成很多薄片，很容易碎。
+	CONCRETE, ## 水泥或石头：碎成大块，很难打碎。
+	METAL, ## 金属：碎成少量的片。
+}
+
+## 场景里最多同时存在多少块碎片。超过时最早的碎片会先消失。
+static var max_debris := 160
+## 碎片多少秒后消失。
+static var debris_lifetime := 12.0
+
+static var _alive: Array[RigidBody3D] = []
+
+const _SOUNDS := {
+	BreakMaterial.WOOD: preload("res://kit/sounds/break_wood.wav"),
+	BreakMaterial.GLASS: preload("res://kit/sounds/break_glass.wav"),
+	BreakMaterial.CONCRETE: preload("res://kit/sounds/break_concrete.wav"),
+	BreakMaterial.METAL: preload("res://kit/sounds/break_concrete.wav"),
+}
+const _EXPLOSION_SOUND := preload("res://kit/sounds/explosion.wav")
+
+
+static func default_color(material: BreakMaterial) -> Color:
+	match material:
+		BreakMaterial.GLASS: return Color(0.7, 0.85, 0.95, 0.35)
+		BreakMaterial.CONCRETE: return Color(0.55, 0.55, 0.53)
+		BreakMaterial.METAL: return Color(0.45, 0.48, 0.5)
+	return Color(0.62, 0.45, 0.28)
+
+
+static func break_sound(material: BreakMaterial) -> AudioStream:
+	return _SOUNDS[material]
+
+
+## Splits a box of the given size into pieces and throws them out.
+## xform is the global transform of the box center.
+static func shatter_box(world_parent: Node, xform: Transform3D, size: Vector3, material: BreakMaterial,
+		color: Color, base_velocity := Vector3.ZERO, push_from := Vector3.INF) -> void:
+	var grid := _grid_for(size, material)
+	var piece := Vector3(size.x / grid.x, size.y / grid.y, size.z / grid.z)
+	var density := 0.2 if material == BreakMaterial.GLASS else 0.6
+	if material == BreakMaterial.CONCRETE:
+		density = 2.0
+	for ix in grid.x:
+		for iy in grid.y:
+			for iz in grid.z:
+				var local := Vector3(
+					(ix + 0.5) * piece.x - size.x * 0.5,
+					(iy + 0.5) * piece.y - size.y * 0.5,
+					(iz + 0.5) * piece.z - size.z * 0.5)
+				var jitter := Vector3(randf_range(0.6, 1.0), randf_range(0.6, 1.0), randf_range(0.6, 1.0))
+				var piece_size := piece * jitter
+				if material == BreakMaterial.GLASS:
+					piece_size.z = size.z # shards keep the pane's thickness
+				var pos := xform * local
+				var vel := base_velocity + Vector3(randf_range(-1, 1), randf_range(0, 1.5), randf_range(-1, 1))
+				if push_from != Vector3.INF:
+					vel += (pos - push_from).normalized() * randf_range(1.0, 3.0)
+				spawn_piece(world_parent, Transform3D(xform.basis, pos), piece_size, color, density, vel)
+
+
+## Spawns one loose piece of debris.
+static func spawn_piece(world_parent: Node, xform: Transform3D, size: Vector3, color: Color,
+		density: float, velocity: Vector3) -> RigidBody3D:
+	var body := RigidBody3D.new()
+	body.collision_layer = KitUtil.LAYER_PROPS
+	body.collision_mask = KitUtil.LAYER_WORLD | KitUtil.LAYER_PROPS
+	body.mass = clampf(size.x * size.y * size.z * 1000.0 * density, 0.05, 20.0)
+	var mesh := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = size
+	mesh.mesh = box
+	mesh.material_override = KitUtil.color_material(color)
+	body.add_child(mesh)
+	var shape := CollisionShape3D.new()
+	var box_shape := BoxShape3D.new()
+	box_shape.size = size
+	shape.shape = box_shape
+	body.add_child(shape)
+	world_parent.add_child(body)
+	body.global_transform = xform
+	body.linear_velocity = velocity
+	body.angular_velocity = Vector3(randf_range(-6, 6), randf_range(-6, 6), randf_range(-6, 6))
+	_track(body, mesh)
+	return body
+
+
+static func _track(body: RigidBody3D, mesh: MeshInstance3D) -> void:
+	_alive = _alive.filter(func(b: RigidBody3D) -> bool: return is_instance_valid(b))
+	_alive.append(body)
+	while _alive.size() > max_debris:
+		var old: RigidBody3D = _alive.pop_front()
+		if is_instance_valid(old):
+			old.queue_free()
+	var tween := body.create_tween()
+	tween.tween_interval(debris_lifetime * randf_range(0.8, 1.2))
+	tween.tween_property(mesh, "scale", Vector3.ZERO, 0.6)
+	tween.tween_callback(body.queue_free)
+
+
+static func _grid_for(size: Vector3, material: BreakMaterial) -> Vector3i:
+	var piece := 0.2
+	match material:
+		BreakMaterial.GLASS: piece = 0.18
+		BreakMaterial.CONCRETE: piece = 0.35
+		BreakMaterial.METAL: piece = 0.4
+	var g := Vector3i(
+		clampi(roundi(size.x / piece), 1, 6),
+		clampi(roundi(size.y / piece), 1, 6),
+		clampi(roundi(size.z / piece), 1, 6))
+	if material == BreakMaterial.GLASS:
+		g.z = 1
+	return g
+
+
+## Plays a one-shot sound at a point in the world.
+static func play_sound_at(world_parent: Node, stream: AudioStream, position: Vector3, volume_db := 0.0) -> void:
+	if stream == null:
+		return
+	var audio := AudioStreamPlayer3D.new()
+	audio.stream = stream
+	audio.volume_db = volume_db
+	audio.pitch_scale = randf_range(0.9, 1.1)
+	world_parent.add_child(audio)
+	audio.global_position = position
+	audio.play()
+	audio.finished.connect(audio.queue_free)
+
+
+## Pushes and damages everything around a point. Used by explosive props.
+## Damage falls off with distance. Things with apply_damage() take damage,
+## physics bodies get pushed, and the player gets knocked back.
+static func explode(world: Node3D, center: Vector3, radius: float, force: float, damage: float,
+		ignore: Node = null) -> void:
+	var space := world.get_world_3d().direct_space_state
+	var query := PhysicsShapeQueryParameters3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = radius
+	query.shape = sphere
+	query.transform = Transform3D(Basis(), center)
+	query.collide_with_areas = false
+	var hits := space.intersect_shape(query, 128)
+	var seen := {}
+	for hit in hits:
+		var body: Node = hit.collider
+		if body == null or body == ignore or seen.has(body):
+			continue
+		seen[body] = true
+		var target: Vector3 = body.global_position
+		var offset := target - center
+		# Measure to the nearest surface we can see, so big walls count as close.
+		var distance := offset.length()
+		var ray := PhysicsRayQueryParameters3D.create(center, target)
+		if ignore is CollisionObject3D:
+			ray.exclude = [ignore.get_rid()]
+		var ray_hit := space.intersect_ray(ray)
+		if not ray_hit.is_empty() and ray_hit.collider == body:
+			distance = center.distance_to(ray_hit.position)
+		var falloff := clampf(1.0 - distance / radius, 0.0, 1.0)
+		if falloff <= 0.0:
+			continue
+		var dir := offset.normalized() if offset.length() > 0.01 else Vector3.UP
+		dir = (dir + Vector3.UP * 0.4).normalized()
+		if body is RigidBody3D:
+			body.apply_central_impulse(dir * force * falloff * minf(body.mass, 15.0) * 0.5)
+		elif body.has_method("apply_knockback"):
+			body.apply_knockback(dir * force * 0.4 * falloff)
+		if body.has_method("apply_damage"):
+			# Deferred so chains of explosions do not all run inside one call.
+			body.apply_damage.call_deferred(damage * falloff, center, dir)
+
+	play_sound_at(world.get_tree().current_scene, _EXPLOSION_SOUND, center, 6.0)
+	_flash(world.get_tree().current_scene, center, radius)
+
+
+static func _flash(parent: Node, center: Vector3, radius: float) -> void:
+	var root := Node3D.new()
+	parent.add_child(root)
+	root.global_position = center
+	var light := OmniLight3D.new()
+	light.light_color = Color(1.0, 0.7, 0.35)
+	light.light_energy = 8.0
+	light.omni_range = radius * 2.5
+	root.add_child(light)
+	var ball := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.5
+	sphere.height = 1.0
+	ball.mesh = sphere
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(1.0, 0.75, 0.3, 0.9)
+	ball.material_override = mat
+	root.add_child(ball)
+	var tween := root.create_tween().set_parallel(true)
+	tween.tween_property(ball, "scale", Vector3.ONE * radius * 0.9, 0.25)
+	tween.tween_property(mat, "albedo_color:a", 0.0, 0.35)
+	tween.tween_property(light, "light_energy", 0.0, 0.5)
+	tween.chain().tween_callback(root.queue_free)

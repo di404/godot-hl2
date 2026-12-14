@@ -1,0 +1,200 @@
+@tool
+class_name Door
+extends AnimatableBody3D
+## 门。可以转动打开，也可以滑动打开（比如卷帘门、电梯门、升降平台）。
+##
+## 节点的原点就是门轴，在门的左下角。默认会自动生成一块门板，
+## 大小用 Size 调整。如果你想用自己的模型，把 MeshInstance3D 和 CollisionShape3D
+## 作为子节点加进来，自动门板就会消失。
+## 玩家看着门按 E 可以开关（可以关闭这个功能），按钮、触发区和演出步骤也可以控制它。
+
+signal opened
+signal closed
+
+enum Motion {
+	SWING, ## 绕着门轴转动打开。
+	SLIDE, ## 沿着 Slide Offset 平移打开。
+}
+
+## 门板大小（宽、高、厚）。只对自动生成的门板有效。
+@export var size := Vector3(1.0, 2.1, 0.1):
+	set(value):
+		size = value
+		_rebuild()
+## 门板颜色。
+@export var color := Color(0.55, 0.42, 0.3):
+	set(value):
+		color = value
+		_rebuild()
+
+@export_group("Opening")
+## 打开方式：转动或滑动。
+@export var motion := Motion.SWING
+## 转动门打开的角度。
+@export_range(-180.0, 180.0, 1.0, "suffix:°") var swing_angle := 100.0
+## 勾选后，玩家亲手开门时门总是朝远离玩家的方向转开。
+@export var swing_away_from_player := true
+## 滑动门打开时移动多远，用门自己的坐标方向表示。比如 (0, 2, 0) 表示向上升 2 米。
+@export var slide_offset := Vector3(1.0, 0.0, 0.0)
+## 开门或关门要花几秒。
+@export var open_time := 0.8
+## 游戏开始时门就是开着的。
+@export var start_open := false
+## 打开多少秒后自动关上。0 表示不自动关。
+@export var close_after := 0.0
+
+@export_group("Use")
+## 玩家能不能看着门按 E 直接开关。关掉后只能用按钮、触发区或演出来控制。
+@export var player_can_use := true
+## 锁住的门打不开，直到调用 unlock()。
+@export var locked := false
+## 开关门时播放的声音（可以不填）。
+@export var move_sound: AudioStream
+## 玩家试着打开锁住的门时播放的声音（可以不填）。
+@export var locked_sound: AudioStream = preload("res://kit/sounds/locked.wav")
+
+var is_open := false
+
+var _closed_transform: Transform3D
+var _amount := 0.0 # 0 = closed, 1 = open
+var _direction := 1.0
+var _tween: Tween
+var _mesh: MeshInstance3D
+var _shape: CollisionShape3D
+var _audio: AudioStreamPlayer3D
+
+
+func _ready() -> void:
+	_rebuild()
+	if Engine.is_editor_hint():
+		return
+	sync_to_physics = true
+	_closed_transform = transform
+	_audio = KitUtil.add_internal(self, AudioStreamPlayer3D.new())
+	if start_open:
+		is_open = true
+		_set_amount(1.0)
+
+
+## Opens the door. Does nothing if it is locked.
+func open(from_player: Node3D = null) -> void:
+	if locked or is_open:
+		return
+	if motion == Motion.SWING and swing_away_from_player and from_player:
+		var local := to_local(from_player.global_position)
+		# A positive angle swings the slab toward -Z. Pick the sign that moves it away.
+		var away := -1.0 if local.z < 0.0 else 1.0
+		_direction = away * signf(swing_angle) if swing_angle != 0.0 else 1.0
+	elif not from_player:
+		_direction = 1.0
+	is_open = true
+	_animate_to(1.0)
+	opened.emit()
+	if close_after > 0.0:
+		await get_tree().create_timer(close_after, false).timeout
+		if is_open:
+			close()
+
+
+func close() -> void:
+	if not is_open:
+		return
+	is_open = false
+	_animate_to(0.0)
+	closed.emit()
+
+
+func toggle() -> void:
+	if is_open:
+		close()
+	else:
+		open()
+
+
+func lock() -> void:
+	locked = true
+
+
+func unlock() -> void:
+	locked = false
+
+
+# These three let buttons, triggers and scripted scenes control the door.
+func activate() -> void:
+	open()
+
+
+func deactivate() -> void:
+	close()
+
+
+func can_interact(_player: Node) -> bool:
+	return player_can_use
+
+
+func get_interact_prompt() -> String:
+	if locked:
+		return "锁住了"
+	return "关门" if is_open else "开门"
+
+
+func interact(player: Node) -> void:
+	if locked:
+		_play(locked_sound)
+		return
+	if is_open:
+		close()
+	else:
+		open(player)
+
+
+func _animate_to(target: float) -> void:
+	if _tween:
+		_tween.kill()
+	_play(move_sound)
+	var time := absf(target - _amount) * maxf(open_time, 0.01)
+	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_tween.tween_method(_set_amount, _amount, target, time)
+
+
+func _set_amount(t: float) -> void:
+	_amount = t
+	var offset := Transform3D.IDENTITY
+	if motion == Motion.SWING:
+		offset.basis = Basis(Vector3.UP, deg_to_rad(swing_angle * _direction * t))
+	else:
+		offset.origin = slide_offset * t
+	transform = _closed_transform * offset
+
+
+func _play(stream: AudioStream) -> void:
+	if stream and _audio:
+		_audio.stream = stream
+		_audio.play()
+
+
+func _rebuild() -> void:
+	if not is_inside_tree():
+		return
+	if KitUtil.has_custom_shape(self):
+		if _mesh:
+			_mesh.queue_free()
+			_shape.queue_free()
+			_mesh = null
+			_shape = null
+		return
+	if _mesh == null:
+		_mesh = KitUtil.add_internal(self, MeshInstance3D.new())
+		_shape = KitUtil.add_internal(self, CollisionShape3D.new())
+	var box := BoxMesh.new()
+	box.size = size
+	_mesh.mesh = box
+	_mesh.material_override = KitUtil.color_material(color)
+	var shape := BoxShape3D.new()
+	shape.size = size
+	_shape.shape = shape
+	# The hinge is the bottom-left corner, so the slab sits to the right of it.
+	var center := Vector3(size.x * 0.5, size.y * 0.5, 0.0)
+	_mesh.position = center
+	_shape.position = center
