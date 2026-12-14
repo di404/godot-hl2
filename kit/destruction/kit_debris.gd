@@ -14,7 +14,12 @@ static var max_debris := 160
 ## 碎片多少秒后消失。
 static var debris_lifetime := 12.0
 
+## 爆炸最多在地上留下多少块焦痕。超过时最早的会先消失。
+static var max_scorch_marks := 24
+
 static var _alive: Array[RigidBody3D] = []
+static var _scorches: Array[Decal] = []
+static var _scorch_texture: Texture2D
 
 const _SOUNDS := {
 	BreakMaterial.WOOD: preload("res://kit/sounds/break_wood.wav"),
@@ -271,6 +276,45 @@ static func explode(world: Node3D, center: Vector3, radius: float, force: float,
 		player.add_shake(near)
 	play_sound_at(world.get_tree().current_scene, _EXPLOSION_SOUND, center, 6.0)
 	_flash(world.get_tree().current_scene, center, radius)
+	_scorch(world, center, radius)
+
+
+# Leaves a burnt mark on the ground under an explosion.
+static func _scorch(world: Node3D, center: Vector3, radius: float) -> void:
+	var ray := PhysicsRayQueryParameters3D.create(center + Vector3.UP * 0.2, center + Vector3.DOWN * 2.0)
+	ray.collision_mask = KitUtil.LAYER_WORLD
+	var hit := world.get_world_3d().direct_space_state.intersect_ray(ray)
+	if hit.is_empty():
+		return
+	if _scorch_texture == null:
+		var gradient := Gradient.new()
+		gradient.set_color(0, Color(0.02, 0.02, 0.02, 0.9))
+		gradient.set_color(1, Color(0.05, 0.04, 0.03, 0.0))
+		gradient.add_point(0.55, Color(0.04, 0.035, 0.03, 0.6))
+		var texture := GradientTexture2D.new()
+		texture.gradient = gradient
+		texture.fill = GradientTexture2D.FILL_RADIAL
+		texture.fill_from = Vector2(0.5, 0.5)
+		texture.fill_to = Vector2(1.0, 0.5)
+		_scorch_texture = texture
+	var decal := Decal.new()
+	decal.texture_albedo = _scorch_texture
+	var width := radius * randf_range(0.8, 1.0)
+	decal.size = Vector3(width, 1.0, width)
+	decal.cull_mask = 1
+	world.get_tree().current_scene.add_child(decal)
+	var normal: Vector3 = hit.normal
+	var side := normal.cross(Vector3.FORWARD if absf(normal.z) < 0.9 else Vector3.RIGHT).normalized()
+	decal.global_transform = Transform3D(Basis(side, normal, side.cross(normal)), hit.position)
+	decal.rotate_object_local(Vector3.UP, randf() * TAU)
+	var alive: Array[Decal] = []
+	for d in _scorches:
+		if is_instance_valid(d):
+			alive.append(d)
+	alive.append(decal)
+	while alive.size() > max_scorch_marks:
+		alive.pop_front().queue_free()
+	_scorches = alive
 
 
 static func _flash(parent: Node, center: Vector3, radius: float) -> void:
