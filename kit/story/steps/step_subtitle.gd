@@ -15,7 +15,7 @@ extends SequenceStep
 @export var duration := 0.0
 ## 同时播放的配音或音效（可以不填）。
 @export var voice: AudioStream
-## 配音从哪里发出，比如说话的角色或者喇叭。不填的话，配音直接在耳边播放。
+## 说话的角色或喇叭。配音会从它身上发出；如果它是 Actor，说话时还会点头。不填的话，配音直接在耳边播放。
 @export var voice_from: Node3D
 
 
@@ -41,6 +41,8 @@ func run(sequence: Sequence) -> void:
 		audio.finished.connect(audio.queue_free)
 		if duration <= 0.0:
 			time = maxf(time, voice.get_length() + 0.3)
+	if voice_from and voice_from.has_method("talk"):
+		voice_from.talk(time)
 	var hud := sequence.get_hud()
 	if hud:
 		hud.show_subtitle(text, speaker, time)

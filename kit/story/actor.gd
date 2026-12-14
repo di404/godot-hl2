@@ -4,7 +4,7 @@ class_name Actor
 extends AnimatableBody3D
 ## 一个简单的人形替身，用来在剧情演出里当角色。它会挡住玩家，可以用 StepMove（勾选 Walk）让它走动，
 ## 也可以在 StepSubtitle 的 Voice From 里选它，让配音从它身上发出来。
-## 玩家走近时它会转头看着玩家，显得像个活人。
+## 玩家走近时它会转头看着玩家，说话时会轻轻点头，显得像个活人。
 ## 想换成自己的模型，把 MeshInstance3D 和 CollisionShape3D 作为子节点加进来，自带的样子就会消失。
 
 ## 身高（米）。
@@ -34,6 +34,9 @@ const _MAX_TILT := deg_to_rad(30.0)
 
 var _parts: Array[Node3D] = []
 var _head: Node3D
+var _look := Quaternion.IDENTITY # where the head points, before the talking nod
+var _talk_time := 0.0
+var _talk_phase := 0.0
 
 
 func _init() -> void:
@@ -111,8 +114,26 @@ func _physics_process(delta: float) -> void:
 			var pitch := atan2(local.y, Vector2(local.x, local.z).length())
 			if absf(yaw) < _MAX_TURN * 1.6: # does not look at someone right behind it
 				target = Basis.from_euler(Vector3(clampf(pitch, -_MAX_TILT, _MAX_TILT), clampf(yaw, -_MAX_TURN, _MAX_TURN), 0.0))
-	var from := _head.basis.get_rotation_quaternion()
-	_head.basis = Basis(from.slerp(target.get_rotation_quaternion(), minf(1.0, delta * 5.0)))
+	_look = _look.slerp(target.get_rotation_quaternion(), minf(1.0, delta * 5.0))
+	# While talking, the head nods and tilts a little, so you can tell who speaks.
+	var nod := Basis.IDENTITY
+	if _talk_time > 0.0:
+		_talk_time -= delta
+		_talk_phase += delta
+		var fade := minf(_talk_time * 4.0, 1.0)
+		nod = Basis.from_euler(Vector3(sin(_talk_phase * 9.0) * 0.07, 0.0, sin(_talk_phase * 3.3) * 0.04) * fade)
+	_head.basis = Basis(_look) * nod
+
+
+## Makes the actor nod along for a few seconds, as if it is talking.
+## StepSubtitle calls this when Voice From is this actor.
+func talk(seconds: float) -> void:
+	_talk_time = maxf(_talk_time, seconds)
+
+
+## True while the actor is talking.
+func is_talking() -> bool:
+	return _talk_time > 0.0
 
 
 func can_interact(_player: Node) -> bool:
@@ -130,10 +151,12 @@ func interact(_player: Node) -> void:
 	var hud := get_tree().get_first_node_in_group("hud")
 	var text := lines[_next_line % lines.size()]
 	_next_line += 1
+	var time := clampf(1.5 + text.length() * 0.12, 2.0, 6.0)
+	talk(time)
 	if hud:
-		hud.show_subtitle(text, speaker_name, clampf(1.5 + text.length() * 0.12, 2.0, 6.0))
+		hud.show_subtitle(text, speaker_name, time)
 
 
 ## True while the actor is turning its head toward the player.
 func is_looking_at_player() -> bool:
-	return _head != null and _head.basis.get_rotation_quaternion().get_angle() > 0.05
+	return _head != null and _look.get_angle() > 0.05
