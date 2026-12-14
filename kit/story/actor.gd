@@ -1,0 +1,112 @@
+@tool
+@icon("res://kit/icons/actor.svg")
+class_name Actor
+extends AnimatableBody3D
+## 一个简单的人形替身，用来在剧情演出里当角色。它会挡住玩家，可以用 StepMove（勾选 Walk）让它走动，
+## 也可以在 StepSubtitle 的 Voice From 里选它，让配音从它身上发出来。
+## 玩家走近时它会转头看着玩家，显得像个活人。
+## 想换成自己的模型，把 MeshInstance3D 和 CollisionShape3D 作为子节点加进来，自带的样子就会消失。
+
+## 身高（米）。
+@export_range(0.5, 3.0, 0.05, "suffix:m") var height := 1.75:
+	set(value):
+		height = value
+		_rebuild()
+## 身体的颜色，用来区分不同的角色。
+@export var color := Color(0.3, 0.5, 0.35):
+	set(value):
+		color = value
+		_rebuild()
+## 玩家走到这个距离以内时，它会转头看着玩家。设为 0 就不看。
+@export_range(0.0, 30.0, 0.5, "suffix:m") var look_at_player_within := 8.0
+
+const _RADIUS := 0.3
+const _MAX_TURN := deg_to_rad(75.0)
+const _MAX_TILT := deg_to_rad(30.0)
+
+var _parts: Array[Node3D] = []
+var _head: Node3D
+
+
+func _init() -> void:
+	collision_layer = KitUtil.LAYER_WORLD
+	collision_mask = 0
+
+
+func _ready() -> void:
+	_rebuild()
+
+
+func _rebuild() -> void:
+	if not is_inside_tree():
+		return
+	for part in _parts:
+		part.queue_free()
+	_parts.clear()
+	_head = null
+	if KitUtil.has_custom_shape(self):
+		return
+	var body_height := height - _RADIUS * 2.0
+	var body := MeshInstance3D.new()
+	var capsule := CapsuleMesh.new()
+	capsule.radius = _RADIUS
+	capsule.height = body_height
+	body.mesh = capsule
+	body.position.y = body_height * 0.5
+	body.material_override = KitUtil.color_material(color)
+	_keep(body)
+
+	var shape := CollisionShape3D.new()
+	var cap_shape := CapsuleShape3D.new()
+	cap_shape.radius = _RADIUS
+	cap_shape.height = height
+	shape.shape = cap_shape
+	shape.position.y = height * 0.5
+	_keep(shape)
+
+	# The head turns on its own, so it sits on a pivot at neck height.
+	_head = Node3D.new()
+	_head.position.y = body_height - _RADIUS * 0.3
+	_keep(_head)
+	var skull := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = _RADIUS * 0.9
+	sphere.height = _RADIUS * 1.8
+	skull.mesh = sphere
+	skull.position.y = _RADIUS * 0.9
+	skull.material_override = KitUtil.color_material(color.lightened(0.25))
+	_head.add_child(skull)
+	var eyes := MeshInstance3D.new()
+	var visor := BoxMesh.new()
+	visor.size = Vector3(_RADIUS * 1.3, _RADIUS * 0.3, _RADIUS * 0.4)
+	eyes.mesh = visor
+	eyes.position = Vector3(0, _RADIUS * 1.0, -_RADIUS * 0.75)
+	eyes.material_override = KitUtil.color_material(Color(0.08, 0.08, 0.1))
+	_head.add_child(eyes)
+
+
+func _keep(part: Node3D) -> void:
+	KitUtil.add_internal(self, part)
+	_parts.append(part)
+
+
+func _physics_process(delta: float) -> void:
+	if Engine.is_editor_hint() or _head == null:
+		return
+	var target := Basis.IDENTITY
+	var player := KitUtil.find_player(get_tree()) as Node3D
+	if player and look_at_player_within > 0.0:
+		var eye: Vector3 = player.global_position + Vector3.UP * 1.6
+		var local := global_basis.inverse() * (eye - _head.global_position)
+		if local.length() < look_at_player_within and local.length() > 0.2:
+			var yaw := atan2(-local.x, -local.z)
+			var pitch := atan2(local.y, Vector2(local.x, local.z).length())
+			if absf(yaw) < _MAX_TURN * 1.6: # does not look at someone right behind it
+				target = Basis.from_euler(Vector3(clampf(pitch, -_MAX_TILT, _MAX_TILT), clampf(yaw, -_MAX_TURN, _MAX_TURN), 0.0))
+	var from := _head.basis.get_rotation_quaternion()
+	_head.basis = Basis(from.slerp(target.get_rotation_quaternion(), minf(1.0, delta * 5.0)))
+
+
+## True while the actor is turning its head toward the player.
+func is_looking_at_player() -> bool:
+	return _head != null and _head.basis.get_rotation_quaternion().get_angle() > 0.05
