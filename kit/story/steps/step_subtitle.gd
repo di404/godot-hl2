@@ -15,6 +15,8 @@ extends SequenceStep
 @export var duration := 0.0
 ## 同时播放的配音或音效（可以不填）。
 @export var voice: AudioStream
+## 配音从哪里发出，比如说话的角色或者喇叭。不填的话，配音直接在耳边播放。
+@export var voice_from: Node3D
 
 
 func run(sequence: Sequence) -> void:
@@ -22,10 +24,20 @@ func run(sequence: Sequence) -> void:
 	if time <= 0.0:
 		time = clampf(1.2 + text.length() * 0.12, 2.0, 8.0)
 	if voice:
-		var audio := AudioStreamPlayer.new()
-		audio.stream = voice
-		add_child(audio)
-		audio.play()
+		var audio: Node
+		if voice_from:
+			var audio_3d := AudioStreamPlayer3D.new()
+			audio_3d.stream = voice
+			audio_3d.unit_size = 4.0 # stays clear across a room
+			voice_from.add_child(audio_3d)
+			audio_3d.play()
+			audio = audio_3d
+		else:
+			var audio_2d := AudioStreamPlayer.new()
+			audio_2d.stream = voice
+			add_child(audio_2d)
+			audio_2d.play()
+			audio = audio_2d
 		audio.finished.connect(audio.queue_free)
 		if duration <= 0.0:
 			time = maxf(time, voice.get_length() + 0.3)
