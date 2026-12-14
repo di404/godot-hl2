@@ -62,7 +62,8 @@ enum PropShape {
 @export var heal_sound: AudioStream = preload("res://kit/sounds/heal.wav")
 
 @export_group("Explosion")
-## 勾选后碎掉时会爆炸。记得同时勾选 Breakable。
+## 勾选后它就是爆炸物：被打一下先着火，过一会儿爆炸；一次伤害够大（扣光 Health）会立刻爆炸。
+## 爆炸物总是能被打坏的，不用另外勾选 Breakable。
 @export var explodes := false
 ## 爆炸影响的范围（米）。
 @export var explosion_radius := 5.0
@@ -70,6 +71,9 @@ enum PropShape {
 @export var explosion_force := 20.0
 ## 爆炸造成的伤害，离得越近伤害越大。
 @export var explosion_damage := 150.0
+## 被打了一下但还没坏时，会先着火，过这么多秒再爆炸，给玩家留出扔开它的时间。
+## 设为 0 就不会着火，只在坏掉的那一刻爆炸。
+@export var fuse_time := 3.0
 
 var _mesh: MeshInstance3D
 var _shape_node: CollisionShape3D
@@ -79,6 +83,8 @@ var _last_velocity := Vector3.ZERO
 var _sound_cooldown := 0.0
 var _hp := 0.0
 var _is_broken := false
+var _fuse := -1.0 # seconds left while burning, below 0 when not burning
+var _fire: Node3D
 
 
 func _init() -> void:
@@ -104,6 +110,13 @@ func _physics_process(delta: float) -> void:
 	_sound_cooldown = maxf(_sound_cooldown - delta, 0.0)
 	_last_speed = linear_velocity.length()
 	_last_velocity = linear_velocity
+	if _fuse >= 0.0:
+		_fuse -= delta
+		# The flame flickers and grows as the barrel is about to go off.
+		var light: OmniLight3D = _fire.get_node("Light")
+		light.light_energy = randf_range(1.0, 2.0) * (1.0 + (1.0 - _fuse / fuse_time))
+		if _fuse <= 0.0:
+			break_apart()
 
 
 func _on_body_entered(body: Node) -> void:
@@ -143,11 +156,29 @@ func on_player_touch(player: Node) -> void:
 
 ## Takes damage. Only breakable props care. Called by impacts, the player and explosions.
 func apply_damage(amount: float, _at := Vector3.INF, _direction := Vector3.ZERO, _from_explosion := true) -> void:
-	if not breakable or _is_broken or Engine.is_editor_hint():
+	if not (breakable or explodes) or _is_broken or Engine.is_editor_hint():
 		return
 	_hp -= amount
 	if _hp <= 0.0:
 		break_apart()
+	elif explodes and fuse_time > 0.0 and amount >= 1.0:
+		ignite()
+
+
+## Sets an explosive prop on fire. It explodes after Fuse Time.
+func ignite() -> void:
+	if _is_broken or _fuse >= 0.0 or not explodes:
+		return
+	if fuse_time <= 0.0:
+		break_apart()
+		return
+	_fuse = fuse_time
+	var top := size.y * 0.5 if shape != PropShape.SPHERE else size.x * 0.5
+	_fire = KitDebris.make_fire(self, Vector3(0, top, 0), size.x)
+
+
+func is_burning() -> bool:
+	return _fuse >= 0.0
 
 
 ## Breaks the prop right away (and explodes if it is explosive).
@@ -178,7 +209,7 @@ func break_apart() -> void:
 
 # Buttons, triggers and scripted scenes can break a breakable prop with Activate.
 func activate() -> void:
-	if breakable:
+	if breakable or explodes:
 		break_apart()
 
 

@@ -303,3 +303,62 @@ static func impact_puff(parent: Node, at: Vector3, material: BreakMaterial, stre
 	p.global_position = at
 	p.emitting = true
 	p.finished.connect(p.queue_free)
+
+
+## A small fire that sticks to `parent`: rising flames, a flickering light and a crackle.
+## Flames are left behind in the world, so a burning thing that moves trails fire.
+## Remove it with queue_free(). Used by burning explosive barrels.
+static func make_fire(parent: Node3D, offset: Vector3, width := 0.4) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Fire"
+	parent.add_child(root, false, Node.INTERNAL_MODE_BACK)
+	root.position = offset
+	var p := CPUParticles3D.new()
+	p.local_coords = false
+	p.amount = 40
+	p.lifetime = 0.6
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = width * 0.5
+	p.direction = Vector3.UP
+	p.spread = 15.0
+	p.gravity = Vector3(0, 2.5, 0)
+	p.initial_velocity_min = 0.4
+	p.initial_velocity_max = 1.0
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.2
+	var shrink := Curve.new()
+	shrink.add_point(Vector2(0, 1.0))
+	shrink.add_point(Vector2(1, 0.2))
+	p.scale_amount_curve = shrink
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1.0, 0.9, 0.5, 1.0))
+	ramp.add_point(0.4, Color(1.0, 0.45, 0.1, 0.9))
+	ramp.set_color(ramp.get_point_count() - 1, Color(0.3, 0.1, 0.05, 0.0))
+	p.color_ramp = ramp
+	var ball := SphereMesh.new()
+	ball.radius = 0.12
+	ball.height = 0.24
+	ball.radial_segments = 6
+	ball.rings = 3
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.vertex_color_use_as_albedo = true
+	ball.material = mat
+	p.mesh = ball
+	root.add_child(p)
+	var light := OmniLight3D.new()
+	light.name = "Light"
+	light.light_color = Color(1.0, 0.55, 0.2)
+	light.light_energy = 1.5
+	light.omni_range = 4.0
+	light.position = Vector3(0, 0.3, 0)
+	root.add_child(light)
+	var audio := AudioStreamPlayer3D.new()
+	audio.stream = preload("res://kit/sounds/fire.wav")
+	audio.volume_db = -4.0
+	audio.max_distance = 15.0
+	audio.autoplay = true
+	root.add_child(audio)
+	return root
