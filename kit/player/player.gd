@@ -129,6 +129,7 @@ var _shake := 0.0
 var _shake_time := 0.0
 var _step_audio: AudioStreamPlayer
 var _hands_audio: AudioStreamPlayer
+var _echo_check := 0.0
 var _waters: Array[Node] = []
 var _air := 15.0
 var _drown_timer := 0.0
@@ -294,6 +295,19 @@ func _process(delta: float) -> void:
 	head.position.x = sin(phase) * 0.02 * bob
 	_update_shake(delta)
 	_update_prompt()
+	_update_room_echo(delta)
+
+
+# Indoors, the player's own steps and hands echo a little, like everything else in the room.
+func _update_room_echo(delta: float) -> void:
+	_echo_check -= delta
+	if _echo_check > 0.0:
+		return
+	_echo_check = 0.25
+	var echo := IndoorArea.echo_at(get_tree(), global_position + Vector3.UP)
+	var bus: StringName = IndoorArea.NEAR_BUS if echo > 0.0 and AudioServer.get_bus_index(IndoorArea.NEAR_BUS) != -1 else &"Master"
+	_step_audio.bus = bus
+	_hands_audio.bus = bus
 
 
 ## Shakes the view, for example after a nearby explosion. amount goes from 0 to 1.

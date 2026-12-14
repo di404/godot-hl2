@@ -27,6 +27,9 @@ extends Node3D
 		_rebuild()
 
 const BUS := "Room"
+## Sounds that are not placed in the world (the player's own steps) use this bus
+## indoors: the sound itself plus a little echo.
+const NEAR_BUS := "RoomNear"
 
 var _probe: ReflectionProbe
 var _area: Area3D
@@ -34,7 +37,23 @@ var _shape: BoxShape3D
 
 
 func _ready() -> void:
+	add_to_group("indoor_area")
 	_rebuild()
+
+
+## True when the point is inside this room.
+func has_point(point: Vector3) -> bool:
+	var local := global_transform.affine_inverse() * point
+	var half := size * 0.5
+	return absf(local.x) <= half.x and absf(local.y) <= half.y and absf(local.z) <= half.z
+
+
+## The echo amount of the room the point is in, or -1 outside every room.
+static func echo_at(tree: SceneTree, point: Vector3) -> float:
+	for area in tree.get_nodes_in_group("indoor_area"):
+		if area.has_point(point):
+			return area.echo
+	return -1.0
 
 
 func _rebuild() -> void:
@@ -68,18 +87,23 @@ func _rebuild() -> void:
 		_ensure_bus()
 
 
-# The echo needs an audio bus with a reverb on it. Make one the first time.
+# The echo needs audio buses with a reverb on them. Make them the first time.
 static func _ensure_bus() -> void:
-	if AudioServer.get_bus_index(BUS) != -1:
+	_add_reverb_bus(BUS, 0.6, 0.0)
+	_add_reverb_bus(NEAR_BUS, 0.25, 1.0)
+
+
+static func _add_reverb_bus(bus_name: String, wet: float, dry: float) -> void:
+	if AudioServer.get_bus_index(bus_name) != -1:
 		return
 	var index := AudioServer.bus_count
 	AudioServer.add_bus(index)
-	AudioServer.set_bus_name(index, BUS)
+	AudioServer.set_bus_name(index, bus_name)
 	AudioServer.set_bus_send(index, "Master")
 	var reverb := AudioEffectReverb.new()
 	reverb.room_size = 0.6
 	reverb.damping = 0.5
 	reverb.spread = 0.8
-	reverb.wet = 0.6
-	reverb.dry = 0.0
+	reverb.wet = wet
+	reverb.dry = dry
 	AudioServer.add_bus_effect(index, reverb)
