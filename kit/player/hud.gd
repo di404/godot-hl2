@@ -147,6 +147,9 @@ func hide_subtitle() -> void:
 func fade(to_black: bool, duration := 1.0) -> void:
 	if _fade_tween:
 		_fade_tween.kill()
+	if duration <= 0.0:
+		_fade.color.a = 1.0 if to_black else 0.0
+		return
 	_fade_tween = create_tween()
 	_fade_tween.tween_property(_fade, "color:a", 1.0 if to_black else 0.0, maxf(duration, 0.01))
 	await _fade_tween.finished

@@ -6,8 +6,8 @@ extends SequenceStep
 
 ## 勾选是变黑，取消勾选是恢复。
 @export var to_black := true
-## 渐变要花几秒。
-@export var duration := 1.0
+## 渐变要花几秒。填 0 就立刻变黑或恢复，比如关卡一开始先黑屏。
+@export_range(0.0, 10.0, 0.1, "suffix:s") var duration := 1.0
 
 
 func run(sequence: Sequence) -> void:

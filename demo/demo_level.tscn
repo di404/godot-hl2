@@ -1,75 +1,70 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://kit/materials/grid_floor.tres" id="1_gyu38"]
-[ext_resource type="Material" path="res://kit/materials/grid_wall.tres" id="2_gjs44"]
-[ext_resource type="Material" path="res://kit/materials/grid_dark.tres" id="3_hp5p0"]
-[ext_resource type="Script" path="res://kit/interact/indoor_area.gd" id="4_khov3"]
-[ext_resource type="Script" path="res://kit/interact/physics_prop.gd" id="5_sd0g4"]
-[ext_resource type="PackedScene" path="res://kit/prefabs/supply_crate.tscn" id="6_dct8b"]
-[ext_resource type="PackedScene" path="res://kit/prefabs/health_kit.tscn" id="7_42fdr"]
-[ext_resource type="Script" path="res://kit/destruction/breakable_panel.gd" id="8_mwkoa"]
-[ext_resource type="Script" path="res://kit/interact/door.gd" id="9_srl48"]
-[ext_resource type="Script" path="res://kit/interact/valve.gd" id="10_wrj1d"]
-[ext_resource type="Script" path="res://kit/interact/seesaw.gd" id="11_ntips"]
-[ext_resource type="Script" path="res://kit/interact/ladder.gd" id="12_4pcre"]
-[ext_resource type="Script" path="res://kit/interact/push_button.gd" id="13_sqedi"]
-[ext_resource type="Script" path="res://kit/interact/lamp.gd" id="14_m4mjo"]
-[ext_resource type="Script" path="res://kit/interact/pressure_plate.gd" id="15_votw3"]
-[ext_resource type="Script" path="res://kit/interact/water.gd" id="16_4w77b"]
-[ext_resource type="Script" path="res://kit/story/actor.gd" id="17_fx6ms"]
-[ext_resource type="Script" path="res://kit/interact/checkpoint.gd" id="18_22vqh"]
-[ext_resource type="Script" path="res://kit/interact/trigger.gd" id="19_nfkbj"]
-[ext_resource type="Script" path="res://kit/interact/wall_sign.gd" id="20_vcuqb"]
-[ext_resource type="PackedScene" path="res://kit/player/player.tscn" id="21_o2dq6"]
-[ext_resource type="Script" path="res://kit/story/sequence.gd" id="23_jqaqg"]
-[ext_resource type="Script" path="res://kit/story/steps/step_lock_player.gd" id="24_klayr"]
-[ext_resource type="Script" path="res://kit/story/steps/step_look_at.gd" id="25_moeck"]
-[ext_resource type="Script" path="res://kit/story/steps/step_activate.gd" id="26_bbpms"]
-[ext_resource type="Script" path="res://kit/story/steps/step_subtitle.gd" id="27_g2r6f"]
-[ext_resource type="Script" path="res://kit/story/steps/step_play_sound.gd" id="28_kcb6r"]
-[ext_resource type="AudioStream" path="res://kit/sounds/explosion.wav" id="29_idujk"]
-[ext_resource type="Script" path="res://kit/story/steps/step_shake.gd" id="30_nxsh1"]
-[ext_resource type="Script" path="res://kit/story/steps/step_call.gd" id="31_55wia"]
-[ext_resource type="Script" path="res://kit/story/steps/step_wait.gd" id="32_pw2sk"]
-[ext_resource type="Script" path="res://kit/story/steps/step_move.gd" id="33_ti3gk"]
-[ext_resource type="Script" path="res://kit/story/steps/step_wait_for_player.gd" id="34_torni"]
-[ext_resource type="AudioStream" path="res://kit/sounds/ambient_wind.wav" id="35_rarbg"]
-[ext_resource type="AudioStream" path="res://kit/sounds/ambient_room.wav" id="36_afmtu"]
-[ext_resource type="AudioStream" path="res://kit/sounds/ambient_water.wav" id="37_gjgar"]
+[ext_resource type="Material" path="res://kit/materials/grid_floor.tres" id="1_gjs44"]
+[ext_resource type="Material" path="res://kit/materials/grid_wall.tres" id="2_hp5p0"]
+[ext_resource type="Material" path="res://kit/materials/grid_dark.tres" id="3_khov3"]
+[ext_resource type="Script" path="res://kit/interact/indoor_area.gd" id="4_sd0g4"]
+[ext_resource type="Script" path="res://kit/interact/physics_prop.gd" id="5_dct8b"]
+[ext_resource type="PackedScene" path="res://kit/prefabs/supply_crate.tscn" id="6_42fdr"]
+[ext_resource type="PackedScene" path="res://kit/prefabs/health_kit.tscn" id="7_mwkoa"]
+[ext_resource type="Script" path="res://kit/destruction/breakable_panel.gd" id="8_srl48"]
+[ext_resource type="Script" path="res://kit/interact/door.gd" id="9_wrj1d"]
+[ext_resource type="Script" path="res://kit/interact/valve.gd" id="10_ntips"]
+[ext_resource type="Script" path="res://kit/interact/seesaw.gd" id="11_4pcre"]
+[ext_resource type="Script" path="res://kit/interact/ladder.gd" id="12_sqedi"]
+[ext_resource type="Script" path="res://kit/interact/push_button.gd" id="13_m4mjo"]
+[ext_resource type="Script" path="res://kit/interact/lamp.gd" id="14_votw3"]
+[ext_resource type="Script" path="res://kit/interact/pressure_plate.gd" id="15_4w77b"]
+[ext_resource type="Script" path="res://kit/interact/water.gd" id="16_fx6ms"]
+[ext_resource type="Script" path="res://kit/story/actor.gd" id="17_22vqh"]
+[ext_resource type="Script" path="res://kit/interact/checkpoint.gd" id="18_nfkbj"]
+[ext_resource type="Script" path="res://kit/interact/trigger.gd" id="19_vcuqb"]
+[ext_resource type="Script" path="res://kit/interact/wall_sign.gd" id="20_o2dq6"]
+[ext_resource type="PackedScene" path="res://kit/player/player.tscn" id="21_lsihg"]
+[ext_resource type="Script" path="res://kit/story/sequence.gd" id="23_klayr"]
+[ext_resource type="Script" path="res://kit/story/steps/step_fade.gd" id="24_moeck"]
+[ext_resource type="Script" path="res://kit/story/steps/step_lock_player.gd" id="25_bbpms"]
+[ext_resource type="Script" path="res://kit/story/steps/step_look_at.gd" id="26_g2r6f"]
+[ext_resource type="Script" path="res://kit/story/steps/step_activate.gd" id="27_kcb6r"]
+[ext_resource type="Script" path="res://kit/story/steps/step_subtitle.gd" id="28_idujk"]
+[ext_resource type="Script" path="res://kit/story/steps/step_play_sound.gd" id="29_nxsh1"]
+[ext_resource type="AudioStream" path="res://kit/sounds/explosion.wav" id="30_55wia"]
+[ext_resource type="Script" path="res://kit/story/steps/step_shake.gd" id="31_pw2sk"]
+[ext_resource type="Script" path="res://kit/story/steps/step_call.gd" id="32_ti3gk"]
+[ext_resource type="Script" path="res://kit/story/steps/step_wait.gd" id="33_torni"]
+[ext_resource type="Script" path="res://kit/story/steps/step_move.gd" id="34_rarbg"]
+[ext_resource type="Script" path="res://kit/story/steps/step_wait_for_player.gd" id="35_afmtu"]
+[ext_resource type="AudioStream" path="res://kit/sounds/ambient_wind.wav" id="36_gjgar"]
+[ext_resource type="AudioStream" path="res://kit/sounds/ambient_room.wav" id="37_ekr5b"]
+[ext_resource type="AudioStream" path="res://kit/sounds/ambient_water.wav" id="38_nh3b5"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_ekr5b"]
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_c5tes"]
 sky_top_color = Color(0.35, 0.45, 0.6, 1)
 sky_horizon_color = Color(0.7, 0.68, 0.62, 1)
 ground_horizon_color = Color(0.7, 0.68, 0.62, 1)
 
-[sub_resource type="Sky" id="Sky_nh3b5"]
-sky_material = SubResource("ProceduralSkyMaterial_ekr5b")
+[sub_resource type="Sky" id="Sky_5p8oj"]
+sky_material = SubResource("ProceduralSkyMaterial_c5tes")
 
-[sub_resource type="Environment" id="Environment_c5tes"]
+[sub_resource type="Environment" id="Environment_urpcx"]
 background_mode = 2
-sky = SubResource("Sky_nh3b5")
+sky = SubResource("Sky_5p8oj")
 ambient_light_source = 3
 ambient_light_energy = 0.6
 tonemap_mode = 2
 ssao_enabled = true
 glow_enabled = true
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5p8oj"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2rvax"]
 albedo_color = Color(0.2, 0.21, 0.23, 1)
 roughness = 0.75
 
-[sub_resource type="BoxMesh" id="BoxMesh_urpcx"]
+[sub_resource type="BoxMesh" id="BoxMesh_y7h7q"]
 size = Vector3(1, 0.6, 0.3)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2rvax"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0y0ah"]
 albedo_color = Color(0.05, 0.05, 0.05, 1)
 roughness = 0.75
-
-[sub_resource type="BoxMesh" id="BoxMesh_y7h7q"]
-size = Vector3(0.8, 0.04, 0.02)
-
-[sub_resource type="BoxMesh" id="BoxMesh_0y0ah"]
-size = Vector3(0.8, 0.04, 0.02)
 
 [sub_resource type="BoxMesh" id="BoxMesh_1h3fn"]
 size = Vector3(0.8, 0.04, 0.02)
@@ -77,401 +72,407 @@ size = Vector3(0.8, 0.04, 0.02)
 [sub_resource type="BoxMesh" id="BoxMesh_7yjvu"]
 size = Vector3(0.8, 0.04, 0.02)
 
-[node name="DemoLevel" type="Node3D" unique_id=1703455308]
+[sub_resource type="BoxMesh" id="BoxMesh_r4sg0"]
+size = Vector3(0.8, 0.04, 0.02)
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=742625165]
-environment = SubResource("Environment_c5tes")
+[sub_resource type="BoxMesh" id="BoxMesh_cawqi"]
+size = Vector3(0.8, 0.04, 0.02)
 
-[node name="Sun" type="DirectionalLight3D" parent="." unique_id=376556436]
+[node name="DemoLevel" type="Node3D" unique_id=854744513]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=16228187]
+environment = SubResource("Environment_urpcx")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=825880685]
 transform = Transform3D(0.81915206, -0.46984634, 0.32898995, 0, 0.57357645, 0.81915206, -0.57357645, -0.6710101, 0.46984634, 0, 0, 0)
 light_color = Color(1, 0.95, 0.85, 1)
 light_energy = 1.2
 shadow_enabled = true
 
-[node name="Geometry" type="Node3D" parent="." unique_id=1923014321]
+[node name="Geometry" type="Node3D" parent="." unique_id=1081264297]
 
-[node name="HallFloor" type="CSGBox3D" parent="Geometry" unique_id=665719137]
+[node name="HallFloor" type="CSGBox3D" parent="Geometry" unique_id=658432824]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 use_collision = true
 size = Vector3(20, 1, 20)
-material = ExtResource("1_gyu38")
+material = ExtResource("1_gjs44")
 
-[node name="HallWallSouth" type="CSGBox3D" parent="Geometry" unique_id=612147212]
+[node name="HallWallSouth" type="CSGBox3D" parent="Geometry" unique_id=2135175811]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 10.25)
 use_collision = true
 size = Vector3(21, 6, 0.5)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="Opening1" type="CSGBox3D" parent="Geometry/HallWallSouth" unique_id=384238896]
+[node name="Opening1" type="CSGBox3D" parent="Geometry/HallWallSouth" unique_id=629470851]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, -1.8, 0)
 operation = 2
 size = Vector3(2, 2.4, 0.70000076)
 
-[node name="Opening2" type="CSGBox3D" parent="Geometry/HallWallSouth" unique_id=399651119]
+[node name="Opening2" type="CSGBox3D" parent="Geometry/HallWallSouth" unique_id=1443440448]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -1.9, 0)
 operation = 2
 size = Vector3(2, 2.2, 0.70000076)
 
-[node name="HallWallWest" type="CSGBox3D" parent="Geometry" unique_id=557442364]
+[node name="HallWallWest" type="CSGBox3D" parent="Geometry" unique_id=925269447]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 3, 0)
 use_collision = true
 size = Vector3(0.5, 6, 20)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="Opening1" type="CSGBox3D" parent="Geometry/HallWallWest" unique_id=1844219997]
+[node name="Opening1" type="CSGBox3D" parent="Geometry/HallWallWest" unique_id=1697917645]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.8, 4.3999996)
 operation = 2
 size = Vector3(0.70000076, 2.4, 1.5999999)
 
-[node name="HallWallEast" type="CSGBox3D" parent="Geometry" unique_id=709225653]
+[node name="HallWallEast" type="CSGBox3D" parent="Geometry" unique_id=759075715]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 3, 0)
 use_collision = true
 size = Vector3(0.5, 6, 20)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="Opening1" type="CSGBox3D" parent="Geometry/HallWallEast" unique_id=1222715160]
+[node name="Opening1" type="CSGBox3D" parent="Geometry/HallWallEast" unique_id=779086257]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.95, 0)
 operation = 2
 size = Vector3(0.70000076, 2.1, 1)
 
-[node name="HallWallNorth" type="CSGBox3D" parent="Geometry" unique_id=912217731]
+[node name="HallWallNorth" type="CSGBox3D" parent="Geometry" unique_id=1978610597]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -10.25)
 use_collision = true
 size = Vector3(21, 6, 0.5)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="Opening1" type="CSGBox3D" parent="Geometry/HallWallNorth" unique_id=588742919]
+[node name="Opening1" type="CSGBox3D" parent="Geometry/HallWallNorth" unique_id=1099880851]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.25, 0)
 operation = 2
 size = Vector3(4, 3.5, 0.70000076)
 
-[node name="Opening2" type="CSGBox3D" parent="Geometry/HallWallNorth" unique_id=724298590]
+[node name="Opening2" type="CSGBox3D" parent="Geometry/HallWallNorth" unique_id=1559860162]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, -1.25, 0)
 operation = 2
 size = Vector3(3, 1.5, 0.70000076)
 
-[node name="AlcoveFloor" type="CSGBox3D" parent="Geometry" unique_id=703584995]
+[node name="AlcoveFloor" type="CSGBox3D" parent="Geometry" unique_id=1169918362]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, -0.5, 11.5)
 use_collision = true
 size = Vector3(2, 1, 2)
-material = ExtResource("1_gyu38")
+material = ExtResource("1_gjs44")
 
-[node name="AlcoveBack" type="CSGBox3D" parent="Geometry" unique_id=1944096239]
+[node name="AlcoveBack" type="CSGBox3D" parent="Geometry" unique_id=1038138680]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 1.3, 12.75)
 use_collision = true
 size = Vector3(3, 2.6, 0.5)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="AlcoveLeft" type="CSGBox3D" parent="Geometry" unique_id=655059390]
+[node name="AlcoveLeft" type="CSGBox3D" parent="Geometry" unique_id=1097622316]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.75, 1.3, 11.5)
 use_collision = true
 size = Vector3(0.5, 2.6, 2)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="AlcoveRight" type="CSGBox3D" parent="Geometry" unique_id=1674970061]
+[node name="AlcoveRight" type="CSGBox3D" parent="Geometry" unique_id=1539853286]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.25, 1.3, 11.5)
 use_collision = true
 size = Vector3(0.5, 2.6, 2)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="AlcoveRoof" type="CSGBox3D" parent="Geometry" unique_id=781619560]
+[node name="AlcoveRoof" type="CSGBox3D" parent="Geometry" unique_id=48518407]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 2.5, 11.75)
 use_collision = true
 size = Vector3(3, 0.19999981, 2.5)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="Step0" type="CSGBox3D" parent="Geometry" unique_id=1715311092]
+[node name="Step0" type="CSGBox3D" parent="Geometry" unique_id=694231119]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.1, 5.8)
 use_collision = true
 size = Vector3(3, 0.2, 0.4000001)
-material = ExtResource("3_hp5p0")
+material = ExtResource("3_khov3")
 
-[node name="Step1" type="CSGBox3D" parent="Geometry" unique_id=1086494308]
+[node name="Step1" type="CSGBox3D" parent="Geometry" unique_id=1126025928]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.2, 5.3999996)
 use_collision = true
 size = Vector3(3, 0.4, 0.4000001)
-material = ExtResource("3_hp5p0")
+material = ExtResource("3_khov3")
 
-[node name="Step2" type="CSGBox3D" parent="Geometry" unique_id=1272039592]
+[node name="Step2" type="CSGBox3D" parent="Geometry" unique_id=1079233141]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.3, 5)
 use_collision = true
 size = Vector3(3, 0.6, 0.39999962)
-material = ExtResource("3_hp5p0")
+material = ExtResource("3_khov3")
 
-[node name="Step3" type="CSGBox3D" parent="Geometry" unique_id=374428669]
+[node name="Step3" type="CSGBox3D" parent="Geometry" unique_id=1778360720]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.4, 4.6000004)
 use_collision = true
 size = Vector3(3, 0.8, 0.4000001)
-material = ExtResource("3_hp5p0")
+material = ExtResource("3_khov3")
 
-[node name="Step4" type="CSGBox3D" parent="Geometry" unique_id=116110349]
+[node name="Step4" type="CSGBox3D" parent="Geometry" unique_id=1539344682]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.5, 4.2)
 use_collision = true
 size = Vector3(3, 1, 0.4000001)
-material = ExtResource("3_hp5p0")
+material = ExtResource("3_khov3")
 
-[node name="StairPlatform" type="CSGBox3D" parent="Geometry" unique_id=1285101936]
+[node name="StairPlatform" type="CSGBox3D" parent="Geometry" unique_id=1781391339]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.5, 2.5)
 use_collision = true
 size = Vector3(3, 1, 3)
-material = ExtResource("3_hp5p0")
+material = ExtResource("3_khov3")
 
-[node name="HighLedge" type="CSGBox3D" parent="Geometry" unique_id=238908299]
+[node name="HighLedge" type="CSGBox3D" parent="Geometry" unique_id=186788801]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 1.05, 8.75)
 use_collision = true
 size = Vector3(2.5, 2.1, 2.5)
-material = ExtResource("3_hp5p0")
+material = ExtResource("3_khov3")
 
-[node name="StoreFloor" type="CSGBox3D" parent="Geometry" unique_id=1417099627]
+[node name="StoreFloor" type="CSGBox3D" parent="Geometry" unique_id=871484517]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -0.5, 11.25)
 use_collision = true
 size = Vector3(2, 1, 2.5)
-material = ExtResource("1_gyu38")
+material = ExtResource("1_gjs44")
 
-[node name="StoreBack" type="CSGBox3D" parent="Geometry" unique_id=146635713]
+[node name="StoreBack" type="CSGBox3D" parent="Geometry" unique_id=327237220]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.3, 12.75)
 use_collision = true
 size = Vector3(3, 2.6, 0.5)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="StoreLeft" type="CSGBox3D" parent="Geometry" unique_id=1278928171]
+[node name="StoreLeft" type="CSGBox3D" parent="Geometry" unique_id=309809218]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 1.3, 11.5)
 use_collision = true
 size = Vector3(0.5, 2.6, 2)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="StoreRight" type="CSGBox3D" parent="Geometry" unique_id=132689051]
+[node name="StoreRight" type="CSGBox3D" parent="Geometry" unique_id=89145109]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.25, 1.3, 11.5)
 use_collision = true
 size = Vector3(0.5, 2.6, 2)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="StoreRoof" type="CSGBox3D" parent="Geometry" unique_id=608587745]
+[node name="StoreRoof" type="CSGBox3D" parent="Geometry" unique_id=1945183751]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2.5, 11.75)
 use_collision = true
 size = Vector3(3, 0.19999981, 2.5)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="Balcony" type="CSGBox3D" parent="Geometry" unique_id=1224542290]
+[node name="Balcony" type="CSGBox3D" parent="Geometry" unique_id=2002457334]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.5, -3.5)
 use_collision = true
 size = Vector3(4, 3, 5)
-material = ExtResource("3_hp5p0")
+material = ExtResource("3_khov3")
 
-[node name="SideFloor" type="CSGBox3D" parent="Geometry" unique_id=2109558719]
+[node name="SideFloor" type="CSGBox3D" parent="Geometry" unique_id=1633013399]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.25, -0.5, 0)
 use_collision = true
 size = Vector3(5.5, 1, 8)
-material = ExtResource("1_gyu38")
+material = ExtResource("1_gjs44")
 
-[node name="SideWallNorth" type="CSGBox3D" parent="Geometry" unique_id=347414008]
+[node name="SideWallNorth" type="CSGBox3D" parent="Geometry" unique_id=20835471]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 1.75, -4.25)
 use_collision = true
 size = Vector3(6, 3.5, 0.5)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="Opening1" type="CSGBox3D" parent="Geometry/SideWallNorth" unique_id=1207274047]
+[node name="Opening1" type="CSGBox3D" parent="Geometry/SideWallNorth" unique_id=1978698232]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, -0.70000005, 0)
 operation = 2
 size = Vector3(1.5, 2.1, 0.6999998)
 
-[node name="SideWallSouth" type="CSGBox3D" parent="Geometry" unique_id=1656205026]
+[node name="SideWallSouth" type="CSGBox3D" parent="Geometry" unique_id=1180483533]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 1.75, 4.25)
 use_collision = true
 size = Vector3(6, 3.5, 0.5)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="SideWallEast" type="CSGBox3D" parent="Geometry" unique_id=617798939]
+[node name="SideWallEast" type="CSGBox3D" parent="Geometry" unique_id=1183090244]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.25, 1.75, 0)
 use_collision = true
 size = Vector3(0.5, 3.5, 8)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="SideRoof" type="CSGBox3D" parent="Geometry" unique_id=692006555]
+[node name="SideRoof" type="CSGBox3D" parent="Geometry" unique_id=791121962]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 3.65, 0)
 use_collision = true
 size = Vector3(6, 0.29999995, 9)
-material = ExtResource("3_hp5p0")
+material = ExtResource("3_khov3")
 
-[node name="SideRoomInside" type="Node3D" parent="Geometry" unique_id=44494637]
+[node name="SideRoomInside" type="Node3D" parent="Geometry" unique_id=1963057768]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.25, 1.75, 0)
-script = ExtResource("4_khov3")
+script = ExtResource("4_sd0g4")
 size = Vector3(5.5, 3.5, 8)
 
-[node name="ClosetFloor" type="CSGBox3D" parent="Geometry" unique_id=572461845]
+[node name="ClosetFloor" type="CSGBox3D" parent="Geometry" unique_id=1799697039]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.25, -0.5, -5.5)
 use_collision = true
 size = Vector3(1.5, 1, 2)
-material = ExtResource("1_gyu38")
+material = ExtResource("1_gjs44")
 
-[node name="ClosetBack" type="CSGBox3D" parent="Geometry" unique_id=1962637007]
+[node name="ClosetBack" type="CSGBox3D" parent="Geometry" unique_id=1708282883]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.25, 1.2, -6.75)
 use_collision = true
 size = Vector3(2.5, 2.4, 0.5)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="ClosetLeft" type="CSGBox3D" parent="Geometry" unique_id=1006963721]
+[node name="ClosetLeft" type="CSGBox3D" parent="Geometry" unique_id=261513801]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.25, 1.2, -5.5)
 use_collision = true
 size = Vector3(0.5, 2.4, 2)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="ClosetRight" type="CSGBox3D" parent="Geometry" unique_id=824678369]
+[node name="ClosetRight" type="CSGBox3D" parent="Geometry" unique_id=860090992]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.25, 1.2, -5.5)
 use_collision = true
 size = Vector3(0.5, 2.4, 2)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="ClosetRoof" type="CSGBox3D" parent="Geometry" unique_id=2049587336]
+[node name="ClosetRoof" type="CSGBox3D" parent="Geometry" unique_id=1339252675]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.25, 2.25, -5.75)
 use_collision = true
 size = Vector3(2.5, 0.3000002, 2.5)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="PoolRoomFloor" type="CSGBox3D" parent="Geometry" unique_id=319420748]
+[node name="PoolRoomFloor" type="CSGBox3D" parent="Geometry" unique_id=1354953335]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, -1.75, 4.5)
 use_collision = true
 size = Vector3(11, 3.5, 9)
-material = ExtResource("1_gyu38")
+material = ExtResource("1_gjs44")
 
-[node name="Opening1" type="CSGBox3D" parent="Geometry/PoolRoomFloor" unique_id=1842313839]
+[node name="Opening1" type="CSGBox3D" parent="Geometry/PoolRoomFloor" unique_id=964642705]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.5, 0.5)
 operation = 2
 size = Vector3(6, 2.6999998, 6)
 
-[node name="PoolRoomWallNorth" type="CSGBox3D" parent="Geometry" unique_id=721240508]
+[node name="PoolRoomWallNorth" type="CSGBox3D" parent="Geometry" unique_id=711846562]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 1.75, -0.25)
 use_collision = true
 size = Vector3(11, 3.5, 0.5)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="PoolRoomWallSouth" type="CSGBox3D" parent="Geometry" unique_id=279568529]
+[node name="PoolRoomWallSouth" type="CSGBox3D" parent="Geometry" unique_id=1896981825]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 1.75, 9.25)
 use_collision = true
 size = Vector3(11, 3.5, 0.5)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="PoolRoomWallWest" type="CSGBox3D" parent="Geometry" unique_id=2107946759]
+[node name="PoolRoomWallWest" type="CSGBox3D" parent="Geometry" unique_id=801210433]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.25, 1.75, 4.5)
 use_collision = true
 size = Vector3(0.5, 3.5, 9)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="PoolRoomRoof" type="CSGBox3D" parent="Geometry" unique_id=1177083003]
+[node name="PoolRoomRoof" type="CSGBox3D" parent="Geometry" unique_id=1863686302]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 3.65, 4.5)
 use_collision = true
 size = Vector3(11, 0.29999995, 10)
-material = ExtResource("3_hp5p0")
+material = ExtResource("3_khov3")
 
-[node name="PoolRoomInside" type="Node3D" parent="Geometry" unique_id=1291013341]
+[node name="PoolRoomInside" type="Node3D" parent="Geometry" unique_id=193798800]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.75, 0.45000005, 4.5)
-script = ExtResource("4_khov3")
+script = ExtResource("4_sd0g4")
 size = Vector3(10.5, 6.1, 9)
 
-[node name="RoomBFloor" type="CSGBox3D" parent="Geometry" unique_id=529755960]
+[node name="RoomBFloor" type="CSGBox3D" parent="Geometry" unique_id=1522585563]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -17.25)
 use_collision = true
 size = Vector3(16, 1, 13.5)
-material = ExtResource("1_gyu38")
+material = ExtResource("1_gjs44")
 
-[node name="RoomBWallWest" type="CSGBox3D" parent="Geometry" unique_id=2146266155]
+[node name="RoomBWallWest" type="CSGBox3D" parent="Geometry" unique_id=977761329]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.25, 3, -17.25)
 use_collision = true
 size = Vector3(0.5, 6, 13.5)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="RoomBWallEast" type="CSGBox3D" parent="Geometry" unique_id=1919326928]
+[node name="RoomBWallEast" type="CSGBox3D" parent="Geometry" unique_id=784900240]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.25, 3, -17.25)
 use_collision = true
 size = Vector3(0.5, 6, 13.5)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="RoomBWallNorth" type="CSGBox3D" parent="Geometry" unique_id=1592635588]
+[node name="RoomBWallNorth" type="CSGBox3D" parent="Geometry" unique_id=12052575]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -24.25)
 use_collision = true
 size = Vector3(17, 6, 0.5)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="Opening1" type="CSGBox3D" parent="Geometry/RoomBWallNorth" unique_id=488983643]
+[node name="Opening1" type="CSGBox3D" parent="Geometry/RoomBWallNorth" unique_id=553407356]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, 0)
 operation = 2
 size = Vector3(2, 3, 0.70000076)
 
-[node name="RoomBRoof" type="CSGBox3D" parent="Geometry" unique_id=1963055876]
+[node name="RoomBRoof" type="CSGBox3D" parent="Geometry" unique_id=3463293]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.15, -17.5)
 use_collision = true
 size = Vector3(17, 0.3000002, 14)
-material = ExtResource("3_hp5p0")
+material = ExtResource("3_khov3")
 
-[node name="RoomBInside" type="Node3D" parent="Geometry" unique_id=1537692561]
+[node name="RoomBInside" type="Node3D" parent="Geometry" unique_id=459182779]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -17.25)
-script = ExtResource("4_khov3")
+script = ExtResource("4_sd0g4")
 size = Vector3(16, 6, 13.5)
 
-[node name="Partition" type="CSGBox3D" parent="Geometry" unique_id=692744638]
+[node name="Partition" type="CSGBox3D" parent="Geometry" unique_id=1473194991]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.5, -17)
 use_collision = true
 size = Vector3(5, 3, 0.40000153)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="Opening1" type="CSGBox3D" parent="Geometry/Partition" unique_id=2125031531]
+[node name="Opening1" type="CSGBox3D" parent="Geometry/Partition" unique_id=157010407]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1500001, -0.39999998, 0)
 operation = 2
 size = Vector3(1.6999998, 2.2, 0.5999985)
 
-[node name="ExitFloor" type="CSGBox3D" parent="Geometry" unique_id=84112246]
+[node name="ExitFloor" type="CSGBox3D" parent="Geometry" unique_id=1268816207]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -27.25)
 use_collision = true
 size = Vector3(6, 1, 5.5)
-material = ExtResource("1_gyu38")
+material = ExtResource("1_gjs44")
 
-[node name="ExitWallWest" type="CSGBox3D" parent="Geometry" unique_id=589884179]
+[node name="ExitWallWest" type="CSGBox3D" parent="Geometry" unique_id=1357600540]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 1.75, -27.25)
 use_collision = true
 size = Vector3(0.5, 3.5, 5.5)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="ExitWallEast" type="CSGBox3D" parent="Geometry" unique_id=910630515]
+[node name="ExitWallEast" type="CSGBox3D" parent="Geometry" unique_id=903977081]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 1.75, -27.25)
 use_collision = true
 size = Vector3(0.5, 3.5, 5.5)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="ExitWallNorth" type="CSGBox3D" parent="Geometry" unique_id=1188992998]
+[node name="ExitWallNorth" type="CSGBox3D" parent="Geometry" unique_id=985935404]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -30.25)
 use_collision = true
 size = Vector3(7, 3.5, 0.5)
-material = ExtResource("2_gjs44")
+material = ExtResource("2_hp5p0")
 
-[node name="ExitRoof" type="CSGBox3D" parent="Geometry" unique_id=273456471]
+[node name="ExitRoof" type="CSGBox3D" parent="Geometry" unique_id=572393835]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.65, -27.5)
 use_collision = true
 size = Vector3(7, 0.29999995, 6)
-material = ExtResource("3_hp5p0")
+material = ExtResource("3_khov3")
 
-[node name="ExitInside" type="Node3D" parent="Geometry" unique_id=1469960831]
+[node name="ExitInside" type="Node3D" parent="Geometry" unique_id=583290841]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -27.25)
-script = ExtResource("4_khov3")
+script = ExtResource("4_sd0g4")
 size = Vector3(6, 3.5, 5.5)
 
-[node name="Props" type="Node3D" parent="." unique_id=1437546567]
+[node name="Props" type="Node3D" parent="." unique_id=1875919597]
 
-[node name="GlowingBall" type="RigidBody3D" parent="Props" unique_id=485579408]
+[node name="GlowingBall" type="RigidBody3D" parent="Props" unique_id=251981210]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.3, 11.8)
 collision_layer = 4
 collision_mask = 7
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 shape = 1
 size = Vector3(0.4, 0.4, 0.4)
 color = Color(0.3, 0.9, 1, 1)
 material = 2
 
-[node name="ExplosiveBarrel" type="RigidBody3D" parent="Props" unique_id=1715808617]
+[node name="ExplosiveBarrel" type="RigidBody3D" parent="Props" unique_id=853015925]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.45, 8.6)
 collision_layer = 4
 collision_mask = 7
 mass = 15.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 shape = 2
 size = Vector3(0.55, 0.9, 0.55)
 color = Color(0.8, 0.12, 0.08, 1)
@@ -479,17 +480,17 @@ material = 3
 health = 15.0
 explodes = true
 
-[node name="HealthKit1" type="RigidBody3D" parent="Props" unique_id=1290393632]
+[node name="HealthKit1" type="RigidBody3D" parent="Props" unique_id=1366331285]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.1, 8.8)
 collision_layer = 4
 collision_mask = 7
 mass = 2.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.4, 0.2, 0.3)
 color = Color(0.92, 0.92, 0.9, 1)
 heal_amount = 25.0
 
-[node name="Cross0" type="Label3D" parent="Props/HealthKit1" unique_id=1138957798]
+[node name="Cross0" type="Label3D" parent="Props/HealthKit1" unique_id=73122543]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.101, 0)
 pixel_size = 0.004
 double_sided = false
@@ -498,7 +499,7 @@ text = "+"
 font_size = 96
 outline_size = 0
 
-[node name="Cross1" type="Label3D" parent="Props/HealthKit1" unique_id=262145820]
+[node name="Cross1" type="Label3D" parent="Props/HealthKit1" unique_id=1484217417]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.15100001)
 pixel_size = 0.004
 double_sided = false
@@ -507,17 +508,17 @@ text = "+"
 font_size = 96
 outline_size = 0
 
-[node name="HealthKit2" type="RigidBody3D" parent="Props" unique_id=1972688793]
+[node name="HealthKit2" type="RigidBody3D" parent="Props" unique_id=1369494289]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0.1, 9)
 collision_layer = 4
 collision_mask = 7
 mass = 2.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.4, 0.2, 0.3)
 color = Color(0.92, 0.92, 0.9, 1)
 heal_amount = 25.0
 
-[node name="Cross0" type="Label3D" parent="Props/HealthKit2" unique_id=1552867190]
+[node name="Cross0" type="Label3D" parent="Props/HealthKit2" unique_id=1804715761]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.101, 0)
 pixel_size = 0.004
 double_sided = false
@@ -526,7 +527,7 @@ text = "+"
 font_size = 96
 outline_size = 0
 
-[node name="Cross1" type="Label3D" parent="Props/HealthKit2" unique_id=13260652]
+[node name="Cross1" type="Label3D" parent="Props/HealthKit2" unique_id=1681521512]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.15100001)
 pixel_size = 0.004
 double_sided = false
@@ -535,183 +536,183 @@ text = "+"
 font_size = 96
 outline_size = 0
 
-[node name="Crate1" type="RigidBody3D" parent="Props" unique_id=1574028756]
+[node name="Crate1" type="RigidBody3D" parent="Props" unique_id=743952229]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.3, 4)
 collision_layer = 4
 collision_mask = 7
 mass = 8.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.6, 0.6, 0.6)
 color = Color(0.66, 0.48, 0.28, 1)
 breakable = true
 
-[node name="Crate2" type="RigidBody3D" parent="Props" unique_id=283014863]
+[node name="Crate2" type="RigidBody3D" parent="Props" unique_id=1365411860]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.3, 4)
 collision_layer = 4
 collision_mask = 7
 mass = 8.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.6, 0.6, 0.6)
 color = Color(0.66, 0.48, 0.28, 1)
 breakable = true
 
-[node name="Crate3" type="RigidBody3D" parent="Props" unique_id=71356931]
+[node name="Crate3" type="RigidBody3D" parent="Props" unique_id=1960216510]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.9, 4)
 collision_layer = 4
 collision_mask = 7
 mass = 8.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.6, 0.6, 0.6)
 color = Color(0.66, 0.48, 0.28, 1)
 breakable = true
 
-[node name="Crate4" type="RigidBody3D" parent="Props" unique_id=292811988]
+[node name="Crate4" type="RigidBody3D" parent="Props" unique_id=190824843]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.3, 5.2)
 collision_layer = 4
 collision_mask = 7
 mass = 8.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.6, 0.6, 0.6)
 color = Color(0.66, 0.48, 0.28, 1)
 breakable = true
 
-[node name="StackBottom0" type="RigidBody3D" parent="Props" unique_id=1752735459]
+[node name="StackBottom0" type="RigidBody3D" parent="Props" unique_id=313579757]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0.3, 2)
 collision_layer = 4
 collision_mask = 7
 mass = 8.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.6, 0.6, 0.6)
 color = Color(0.66, 0.48, 0.28, 1)
 breakable = true
 
-[node name="StackBottom1" type="RigidBody3D" parent="Props" unique_id=1792892966]
+[node name="StackBottom1" type="RigidBody3D" parent="Props" unique_id=1569546336]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.88, 0.3, 2)
 collision_layer = 4
 collision_mask = 7
 mass = 8.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.6, 0.6, 0.6)
 color = Color(0.66, 0.48, 0.28, 1)
 breakable = true
 
-[node name="StackBottom2" type="RigidBody3D" parent="Props" unique_id=2063432662]
+[node name="StackBottom2" type="RigidBody3D" parent="Props" unique_id=1343095661]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.26, 0.3, 2)
 collision_layer = 4
 collision_mask = 7
 mass = 8.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.6, 0.6, 0.6)
 color = Color(0.66, 0.48, 0.28, 1)
 breakable = true
 
-[node name="StackMiddle0" type="RigidBody3D" parent="Props" unique_id=1429788108]
+[node name="StackMiddle0" type="RigidBody3D" parent="Props" unique_id=1367818293]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.19, 0.9, 2)
 collision_layer = 4
 collision_mask = 7
 mass = 8.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.6, 0.6, 0.6)
 color = Color(0.66, 0.48, 0.28, 1)
 breakable = true
 
-[node name="StackMiddle1" type="RigidBody3D" parent="Props" unique_id=1256014534]
+[node name="StackMiddle1" type="RigidBody3D" parent="Props" unique_id=1431567309]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.57, 0.9, 2)
 collision_layer = 4
 collision_mask = 7
 mass = 8.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.6, 0.6, 0.6)
 color = Color(0.66, 0.48, 0.28, 1)
 breakable = true
 
-[node name="StackTop" type="RigidBody3D" parent="Props" unique_id=157226794]
+[node name="StackTop" type="RigidBody3D" parent="Props" unique_id=21010377]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.88, 1.5, 2)
 collision_layer = 4
 collision_mask = 7
 mass = 8.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.6, 0.6, 0.6)
 color = Color(0.66, 0.48, 0.28, 1)
 breakable = true
 
-[node name="SmallBox1" type="RigidBody3D" parent="Props" unique_id=1568016013]
+[node name="SmallBox1" type="RigidBody3D" parent="Props" unique_id=2042603112]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.2, 6)
 collision_layer = 4
 collision_mask = 7
 mass = 3.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.4, 0.4, 0.4)
 color = Color(0.35, 0.55, 0.75, 1)
 
-[node name="SmallBox2" type="RigidBody3D" parent="Props" unique_id=1528879655]
+[node name="SmallBox2" type="RigidBody3D" parent="Props" unique_id=1776895647]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0.2, 6.3)
 collision_layer = 4
 collision_mask = 7
 mass = 3.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.4, 0.4, 0.4)
 color = Color(0.35, 0.55, 0.75, 1)
 
-[node name="Ball1" type="RigidBody3D" parent="Props" unique_id=1900471490]
+[node name="Ball1" type="RigidBody3D" parent="Props" unique_id=771734048]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.2, 4)
 collision_layer = 4
 collision_mask = 7
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 shape = 1
 size = Vector3(0.35, 0.35, 0.35)
 color = Color(0.9, 0.8, 0.2, 1)
 material = 2
 
-[node name="Ball2" type="RigidBody3D" parent="Props" unique_id=522209447]
+[node name="Ball2" type="RigidBody3D" parent="Props" unique_id=1626500670]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.2, 4.4)
 collision_layer = 4
 collision_mask = 7
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 shape = 1
 size = Vector3(0.35, 0.35, 0.35)
 color = Color(0.3, 0.8, 0.4, 1)
 material = 2
 
-[node name="Barrel1" type="RigidBody3D" parent="Props" unique_id=525675731]
+[node name="Barrel1" type="RigidBody3D" parent="Props" unique_id=1224617405]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.45, 6.5)
 collision_layer = 4
 collision_mask = 7
 mass = 20.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 shape = 2
 size = Vector3(0.55, 0.9, 0.55)
 color = Color(0.35, 0.4, 0.42, 1)
 material = 3
 
-[node name="Barrel2" type="RigidBody3D" parent="Props" unique_id=135145172]
+[node name="Barrel2" type="RigidBody3D" parent="Props" unique_id=1422019412]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.7, 0.45, 6.9)
 collision_layer = 4
 collision_mask = 7
 mass = 20.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 shape = 2
 size = Vector3(0.55, 0.9, 0.55)
 color = Color(0.35, 0.4, 0.42, 1)
 material = 3
 
-[node name="HeavyCrate" type="RigidBody3D" parent="Props" unique_id=935773377]
+[node name="HeavyCrate" type="RigidBody3D" parent="Props" unique_id=1223680439]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.6, 1.5)
 collision_layer = 4
 collision_mask = 7
 mass = 120.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(1.2, 1.2, 1.2)
 color = Color(0.3, 0.33, 0.28, 1)
 can_pick_up = false
 material = 3
 
-[node name="Bottle0" type="RigidBody3D" parent="Props" unique_id=2054023365]
+[node name="Bottle0" type="RigidBody3D" parent="Props" unique_id=950941468]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 1.36, 1.2)
 collision_layer = 4
 collision_mask = 7
 mass = 0.5
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 shape = 2
 size = Vector3(0.11, 0.32, 0.11)
 color = Color(0.12, 0.34, 0.18, 1)
@@ -719,12 +720,12 @@ material = 1
 breakable = true
 health = 4.0
 
-[node name="Bottle1" type="RigidBody3D" parent="Props" unique_id=250596097]
+[node name="Bottle1" type="RigidBody3D" parent="Props" unique_id=1089382497]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 1.36, 1.75)
 collision_layer = 4
 collision_mask = 7
 mass = 0.5
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 shape = 2
 size = Vector3(0.11, 0.32, 0.11)
 color = Color(0.12, 0.34, 0.18, 1)
@@ -732,12 +733,12 @@ material = 1
 breakable = true
 health = 4.0
 
-[node name="Bottle2" type="RigidBody3D" parent="Props" unique_id=1171460975]
+[node name="Bottle2" type="RigidBody3D" parent="Props" unique_id=139977948]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 1.36, 1.35)
 collision_layer = 4
 collision_mask = 7
 mass = 0.5
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 shape = 2
 size = Vector3(0.11, 0.32, 0.11)
 color = Color(0.12, 0.34, 0.18, 1)
@@ -745,170 +746,170 @@ material = 1
 breakable = true
 health = 4.0
 
-[node name="LedgeCrate1" type="RigidBody3D" parent="Props" unique_id=2138931842]
+[node name="LedgeCrate1" type="RigidBody3D" parent="Props" unique_id=212527344]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.3, 8.8)
 collision_layer = 4
 collision_mask = 7
 mass = 8.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.6, 0.6, 0.6)
 color = Color(0.66, 0.48, 0.28, 1)
 breakable = true
 
-[node name="LedgeCrate2" type="RigidBody3D" parent="Props" unique_id=1845132987]
+[node name="LedgeCrate2" type="RigidBody3D" parent="Props" unique_id=533634624]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0.3, 7.9)
 collision_layer = 4
 collision_mask = 7
 mass = 8.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.6, 0.6, 0.6)
 color = Color(0.66, 0.48, 0.28, 1)
 breakable = true
 
-[node name="LedgeReward" type="RigidBody3D" parent="Props" unique_id=1479551229 instance=ExtResource("6_dct8b")]
+[node name="LedgeReward" type="RigidBody3D" parent="Props" unique_id=592025968 instance=ExtResource("6_42fdr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.9, 2.45, 8.9)
 collision_layer = 4
 collision_mask = 7
 mass = 8.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.6, 0.6, 0.6)
 color = Color(0.5, 0.52, 0.38, 1)
 breakable = true
-spawn_on_break = ExtResource("7_42fdr")
+spawn_on_break = ExtResource("7_mwkoa")
 
-[node name="StoreCrate" type="RigidBody3D" parent="Props" unique_id=314597573 instance=ExtResource("6_dct8b")]
+[node name="StoreCrate" type="RigidBody3D" parent="Props" unique_id=1556710536 instance=ExtResource("6_42fdr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.35, 11.8)
 collision_layer = 4
 collision_mask = 7
 mass = 8.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.6, 0.6, 0.6)
 color = Color(0.5, 0.52, 0.38, 1)
 breakable = true
-spawn_on_break = ExtResource("7_42fdr")
+spawn_on_break = ExtResource("7_mwkoa")
 
-[node name="StorePost" type="RigidBody3D" parent="Props" unique_id=1370350196]
+[node name="StorePost" type="RigidBody3D" parent="Props" unique_id=1991754016]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 0.65, 9.1)
 collision_layer = 4
 collision_mask = 7
 mass = 10.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.4, 1.3, 0.4)
 color = Color(0.42, 0.46, 0.5, 1)
 material = 3
 
-[node name="ClosetPrize" type="RigidBody3D" parent="Props" unique_id=499029031]
+[node name="ClosetPrize" type="RigidBody3D" parent="Props" unique_id=1902861378]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.25, 0.3, -5.6)
 collision_layer = 4
 collision_mask = 7
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 shape = 1
 size = Vector3(0.4, 0.4, 0.4)
 color = Color(1, 0.55, 0.9, 1)
 material = 2
 
-[node name="SideCrate1" type="RigidBody3D" parent="Props" unique_id=183303896]
+[node name="SideCrate1" type="RigidBody3D" parent="Props" unique_id=1357130991]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0.3, 3.2)
 collision_layer = 4
 collision_mask = 7
 mass = 8.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.6, 0.6, 0.6)
 color = Color(0.66, 0.48, 0.28, 1)
 breakable = true
 
-[node name="SideCrate2" type="RigidBody3D" parent="Props" unique_id=1121889222]
+[node name="SideCrate2" type="RigidBody3D" parent="Props" unique_id=1257572548]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.2, 0.3, 3.3)
 collision_layer = 4
 collision_mask = 7
 mass = 8.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.6, 0.6, 0.6)
 color = Color(0.66, 0.48, 0.28, 1)
 breakable = true
 
-[node name="SideCrate3" type="RigidBody3D" parent="Props" unique_id=246475744]
+[node name="SideCrate3" type="RigidBody3D" parent="Props" unique_id=1749892547]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.8, 0.9, 3.25)
 collision_layer = 4
 collision_mask = 7
 mass = 8.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.6, 0.6, 0.6)
 color = Color(0.66, 0.48, 0.28, 1)
 breakable = true
 
-[node name="FloatingCrate0" type="RigidBody3D" parent="Props" unique_id=865272722]
+[node name="FloatingCrate0" type="RigidBody3D" parent="Props" unique_id=441322927]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, -0.25, 3.5)
 collision_layer = 4
 collision_mask = 7
 mass = 8.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.6, 0.6, 0.6)
 color = Color(0.66, 0.48, 0.28, 1)
 breakable = true
 
-[node name="FloatingCrate1" type="RigidBody3D" parent="Props" unique_id=1981795054]
+[node name="FloatingCrate1" type="RigidBody3D" parent="Props" unique_id=1261970903]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.1, -0.25, 4.4)
 collision_layer = 4
 collision_mask = 7
 mass = 8.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.6, 0.6, 0.6)
 color = Color(0.66, 0.48, 0.28, 1)
 breakable = true
 
-[node name="FloatingCrate2" type="RigidBody3D" parent="Props" unique_id=947819505]
+[node name="FloatingCrate2" type="RigidBody3D" parent="Props" unique_id=1258263653]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.7, -0.25, 5.3)
 collision_layer = 4
 collision_mask = 7
 mass = 8.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.6, 0.6, 0.6)
 color = Color(0.66, 0.48, 0.28, 1)
 breakable = true
 
-[node name="FloatingBarrel" type="RigidBody3D" parent="Props" unique_id=1043465167]
+[node name="FloatingBarrel" type="RigidBody3D" parent="Props" unique_id=1056572729]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, -0.25, 6.8)
 collision_layer = 4
 collision_mask = 7
 mass = 20.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 shape = 2
 size = Vector3(0.55, 0.9, 0.55)
 color = Color(0.35, 0.4, 0.42, 1)
 material = 3
 
-[node name="FloatingPlank" type="RigidBody3D" parent="Props" unique_id=1230403490]
+[node name="FloatingPlank" type="RigidBody3D" parent="Props" unique_id=135014278]
 transform = Transform3D(0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, 0.34202015, -14.5, -0.2, 2.9)
 collision_layer = 4
 collision_mask = 7
 mass = 5.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.3, 0.05, 2.2)
 color = Color(0.62, 0.47, 0.3, 1)
 
-[node name="IronBlock" type="RigidBody3D" parent="Props" unique_id=1089419375]
+[node name="IronBlock" type="RigidBody3D" parent="Props" unique_id=1714977905]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0.2, 7.5)
 collision_layer = 4
 collision_mask = 7
 mass = 28.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.28, 0.28, 0.28)
 color = Color(0.32, 0.34, 0.36, 1)
 material = 3
 
-[node name="HiddenCrate" type="RigidBody3D" parent="Props" unique_id=1256168985]
+[node name="HiddenCrate" type="RigidBody3D" parent="Props" unique_id=1877209424]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.3, -20)
 collision_layer = 4
 collision_mask = 7
 mass = 8.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.6, 0.6, 0.6)
 color = Color(0.5, 0.52, 0.38, 1)
 breakable = true
-spawn_on_break = ExtResource("7_42fdr")
+spawn_on_break = ExtResource("7_mwkoa")
 
-[node name="Cross0" type="Label3D" parent="Props/HiddenCrate" unique_id=1394857760]
+[node name="Cross0" type="Label3D" parent="Props/HiddenCrate" unique_id=2083455182]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.301, 0)
 pixel_size = 0.008
 double_sided = false
@@ -917,7 +918,7 @@ text = "+"
 font_size = 96
 outline_size = 0
 
-[node name="Cross1" type="Label3D" parent="Props/HiddenCrate" unique_id=1103985119]
+[node name="Cross1" type="Label3D" parent="Props/HiddenCrate" unique_id=1957289480]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.301)
 pixel_size = 0.008
 double_sided = false
@@ -926,32 +927,32 @@ text = "+"
 font_size = 96
 outline_size = 0
 
-[node name="RoomBCrate1" type="RigidBody3D" parent="Props" unique_id=872178914]
+[node name="RoomBCrate1" type="RigidBody3D" parent="Props" unique_id=466587677]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.3, -14)
 collision_layer = 4
 collision_mask = 7
 mass = 8.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.6, 0.6, 0.6)
 color = Color(0.66, 0.48, 0.28, 1)
 breakable = true
 
-[node name="RoomBCrate2" type="RigidBody3D" parent="Props" unique_id=262395079]
+[node name="RoomBCrate2" type="RigidBody3D" parent="Props" unique_id=708957196]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 0.3, -14.4)
 collision_layer = 4
 collision_mask = 7
 mass = 8.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.6, 0.6, 0.6)
 color = Color(0.66, 0.48, 0.28, 1)
 breakable = true
 
-[node name="RoomBExplosive" type="RigidBody3D" parent="Props" unique_id=363057092]
+[node name="RoomBExplosive" type="RigidBody3D" parent="Props" unique_id=301361026]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0.45, -22.5)
 collision_layer = 4
 collision_mask = 7
 mass = 15.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 shape = 2
 size = Vector3(0.55, 0.9, 0.55)
 color = Color(0.8, 0.12, 0.08, 1)
@@ -959,17 +960,17 @@ material = 3
 health = 15.0
 explodes = true
 
-[node name="RoomBHealthKit" type="RigidBody3D" parent="Props" unique_id=1039816509]
+[node name="RoomBHealthKit" type="RigidBody3D" parent="Props" unique_id=2067742147]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 0.1, -12)
 collision_layer = 4
 collision_mask = 7
 mass = 2.0
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 size = Vector3(0.4, 0.2, 0.3)
 color = Color(0.92, 0.92, 0.9, 1)
 heal_amount = 25.0
 
-[node name="Cross0" type="Label3D" parent="Props/RoomBHealthKit" unique_id=129728782]
+[node name="Cross0" type="Label3D" parent="Props/RoomBHealthKit" unique_id=1798377285]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.101, 0)
 pixel_size = 0.004
 double_sided = false
@@ -978,7 +979,7 @@ text = "+"
 font_size = 96
 outline_size = 0
 
-[node name="Cross1" type="Label3D" parent="Props/RoomBHealthKit" unique_id=1463188270]
+[node name="Cross1" type="Label3D" parent="Props/RoomBHealthKit" unique_id=1305873060]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.15100001)
 pixel_size = 0.004
 double_sided = false
@@ -987,91 +988,91 @@ text = "+"
 font_size = 96
 outline_size = 0
 
-[node name="ExitBall0" type="RigidBody3D" parent="Props" unique_id=1150044094]
+[node name="ExitBall0" type="RigidBody3D" parent="Props" unique_id=1063557622]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.2, -27)
 collision_layer = 4
 collision_mask = 7
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 shape = 1
 size = Vector3(0.35, 0.35, 0.35)
 color = Color(0.9, 0.35999995, 0.35999995, 1)
 material = 2
 
-[node name="ExitBall1" type="RigidBody3D" parent="Props" unique_id=1895655115]
+[node name="ExitBall1" type="RigidBody3D" parent="Props" unique_id=752730043]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.2, -27)
 collision_layer = 4
 collision_mask = 7
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 shape = 1
 size = Vector3(0.35, 0.35, 0.35)
 color = Color(0.72720003, 0.9, 0.35999995, 1)
 material = 2
 
-[node name="ExitBall2" type="RigidBody3D" parent="Props" unique_id=479689182]
+[node name="ExitBall2" type="RigidBody3D" parent="Props" unique_id=259304307]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.2, -27)
 collision_layer = 4
 collision_mask = 7
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 shape = 1
 size = Vector3(0.35, 0.35, 0.35)
 color = Color(0.35999995, 0.9, 0.7055999, 1)
 material = 2
 
-[node name="ExitBall3" type="RigidBody3D" parent="Props" unique_id=1341143469]
+[node name="ExitBall3" type="RigidBody3D" parent="Props" unique_id=1976513690]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.2, -27)
 collision_layer = 4
 collision_mask = 7
-script = ExtResource("5_sd0g4")
+script = ExtResource("5_dct8b")
 shape = 1
 size = Vector3(0.35, 0.35, 0.35)
 color = Color(0.35999995, 0.38159996, 0.9, 1)
 material = 2
 
-[node name="Interactive" type="Node3D" parent="." unique_id=665895459]
+[node name="Interactive" type="Node3D" parent="." unique_id=360561083]
 
-[node name="CrackedWall" type="StaticBody3D" parent="Interactive" unique_id=1143733321]
+[node name="CrackedWall" type="StaticBody3D" parent="Interactive" unique_id=1194366416]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 1.2, 10.15)
-script = ExtResource("8_mwkoa")
+script = ExtResource("8_srl48")
 material = 2
 size = Vector3(2, 2.4, 0.3)
 color = Color(0.5, 0.47, 0.44, 1)
 only_explosions_break = true
 
-[node name="StoreShutter" type="AnimatableBody3D" parent="Interactive" unique_id=160068484]
+[node name="StoreShutter" type="AnimatableBody3D" parent="Interactive" unique_id=1219341369]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 10.25)
-script = ExtResource("9_srl48")
+script = ExtResource("9_wrj1d")
 size = Vector3(2, 2.2, 0.1)
 color = Color(0.4, 0.43, 0.46, 1)
 motion = 1
 slide_offset = Vector3(0, 2.15, 0)
 player_can_use = false
 
-[node name="StoreValve" type="StaticBody3D" parent="Interactive" unique_id=123486244 node_paths=PackedStringArray("targets")]
+[node name="StoreValve" type="StaticBody3D" parent="Interactive" unique_id=698710376 node_paths=PackedStringArray("targets")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.15, 9.99)
-script = ExtResource("10_wrj1d")
+script = ExtResource("10_ntips")
 targets = [NodePath("../StoreShutter")]
 springs_back = true
 spring_back_seconds = 10.0
 
-[node name="HallWindow" type="StaticBody3D" parent="Interactive" unique_id=867639350]
+[node name="HallWindow" type="StaticBody3D" parent="Interactive" unique_id=352563981]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.75, -10.25)
-script = ExtResource("8_mwkoa")
+script = ExtResource("8_srl48")
 size = Vector3(2.8, 1.4, 0.05)
 
-[node name="Seesaw" type="Node3D" parent="Interactive" unique_id=1887905252]
+[node name="Seesaw" type="Node3D" parent="Interactive" unique_id=1275271389]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, -5.5)
-script = ExtResource("11_ntips")
+script = ExtResource("11_4pcre")
 
-[node name="Ladder" type="Area3D" parent="Interactive" unique_id=1563739858]
+[node name="Ladder" type="Area3D" parent="Interactive" unique_id=1707062714]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -6, 0, -3.5)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
-script = ExtResource("12_4pcre")
+script = ExtResource("12_sqedi")
 
-[node name="Gate" type="AnimatableBody3D" parent="Interactive" unique_id=1698309436]
+[node name="Gate" type="AnimatableBody3D" parent="Interactive" unique_id=2009853401]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -10.25)
-script = ExtResource("9_srl48")
+script = ExtResource("9_wrj1d")
 size = Vector3(4, 3.5, 0.25)
 color = Color(0.38, 0.42, 0.46, 1)
 motion = 1
@@ -1079,122 +1080,122 @@ slide_offset = Vector3(0, 3.4, 0)
 open_time = 2.5
 player_can_use = false
 
-[node name="GateButton" type="StaticBody3D" parent="Interactive" unique_id=192743435 node_paths=PackedStringArray("targets")]
+[node name="GateButton" type="StaticBody3D" parent="Interactive" unique_id=55892672 node_paths=PackedStringArray("targets")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -9.99, 4.3, -3.5)
-script = ExtResource("13_sqedi")
+script = ExtResource("13_m4mjo")
 targets = [NodePath("../Gate")]
 prompt = "开关大门"
 
-[node name="SideDoor" type="AnimatableBody3D" parent="Interactive" unique_id=708609434]
+[node name="SideDoor" type="AnimatableBody3D" parent="Interactive" unique_id=1347039864]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 10.25, 0, -0.5)
-script = ExtResource("9_srl48")
+script = ExtResource("9_wrj1d")
 size = Vector3(1, 2.1, 0.08)
 
-[node name="SideRoomLamp" type="Node3D" parent="Interactive" unique_id=650823262]
+[node name="SideRoomLamp" type="Node3D" parent="Interactive" unique_id=2054163594]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 3, 0)
-script = ExtResource("14_m4mjo")
+script = ExtResource("14_votw3")
 on = false
 color = Color(1, 0.85, 0.6, 1)
 light_range = 7.0
 
-[node name="LampButton" type="StaticBody3D" parent="Interactive" unique_id=921707611 node_paths=PackedStringArray("targets")]
+[node name="LampButton" type="StaticBody3D" parent="Interactive" unique_id=258631697 node_paths=PackedStringArray("targets")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 15.99, 1.4, 0)
-script = ExtResource("13_sqedi")
+script = ExtResource("13_m4mjo")
 targets = [NodePath("../SideRoomLamp")]
 prompt = "开灯 / 关灯"
 color = Color(0.95, 0.75, 0.15, 1)
 
-[node name="ClosetShutter" type="AnimatableBody3D" parent="Interactive" unique_id=1978011918]
+[node name="ClosetShutter" type="AnimatableBody3D" parent="Interactive" unique_id=1595515531]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, -4.25)
-script = ExtResource("9_srl48")
+script = ExtResource("9_wrj1d")
 size = Vector3(1.5, 2.1, 0.1)
 color = Color(0.45, 0.4, 0.32, 1)
 motion = 1
 slide_offset = Vector3(0, 2, 0)
 player_can_use = false
 
-[node name="PressurePlate" type="StaticBody3D" parent="Interactive" unique_id=1804676435 node_paths=PackedStringArray("targets")]
+[node name="PressurePlate" type="StaticBody3D" parent="Interactive" unique_id=1371467889 node_paths=PackedStringArray("targets")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, 2.5)
-script = ExtResource("15_votw3")
+script = ExtResource("15_4w77b")
 count_player = false
 targets = [NodePath("../ClosetShutter")]
 
-[node name="PoolLamp" type="Node3D" parent="Interactive" unique_id=1442804332]
+[node name="PoolLamp" type="Node3D" parent="Interactive" unique_id=888089441]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 3.2, 4.5)
-script = ExtResource("14_m4mjo")
+script = ExtResource("14_votw3")
 color = Color(0.85, 0.95, 1, 1)
 light_range = 11.0
 
-[node name="Pool" type="Area3D" parent="Interactive" unique_id=744109214]
+[node name="Pool" type="Area3D" parent="Interactive" unique_id=105649757]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, -0.25, 5)
 collision_layer = 0
 collision_mask = 6
 monitorable = false
-script = ExtResource("16_4w77b")
+script = ExtResource("16_fx6ms")
 depth = 2.35
 
-[node name="PoolLadder" type="Area3D" parent="Interactive" unique_id=1593720808]
+[node name="PoolLadder" type="Area3D" parent="Interactive" unique_id=996072074]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13.05, -2.6, 5)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
-script = ExtResource("12_4pcre")
+script = ExtResource("12_sqedi")
 height = 2.6
 
-[node name="BoardedDoorway" type="StaticBody3D" parent="Interactive" unique_id=1960988837]
+[node name="BoardedDoorway" type="StaticBody3D" parent="Interactive" unique_id=1292519686]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.35, 1.1, -16.9)
-script = ExtResource("8_mwkoa")
+script = ExtResource("8_srl48")
 material = 0
 size = Vector3(1.7, 2.2, 0.08)
 
-[node name="Speaker" type="MeshInstance3D" parent="Interactive" unique_id=1247434258]
+[node name="Speaker" type="MeshInstance3D" parent="Interactive" unique_id=1271963372]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -23.85)
-material_override = SubResource("StandardMaterial3D_5p8oj")
-mesh = SubResource("BoxMesh_urpcx")
-
-[node name="Slot0" type="MeshInstance3D" parent="Interactive/Speaker" unique_id=1018001843]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0.155)
 material_override = SubResource("StandardMaterial3D_2rvax")
 mesh = SubResource("BoxMesh_y7h7q")
 
-[node name="Slot1" type="MeshInstance3D" parent="Interactive/Speaker" unique_id=1234075681]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, 0.155)
-material_override = SubResource("StandardMaterial3D_2rvax")
-mesh = SubResource("BoxMesh_0y0ah")
-
-[node name="Slot2" type="MeshInstance3D" parent="Interactive/Speaker" unique_id=2034155770]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.155)
-material_override = SubResource("StandardMaterial3D_2rvax")
+[node name="Slot0" type="MeshInstance3D" parent="Interactive/Speaker" unique_id=951345241]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0.155)
+material_override = SubResource("StandardMaterial3D_0y0ah")
 mesh = SubResource("BoxMesh_1h3fn")
 
-[node name="Slot3" type="MeshInstance3D" parent="Interactive/Speaker" unique_id=899373096]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.155)
-material_override = SubResource("StandardMaterial3D_2rvax")
+[node name="Slot1" type="MeshInstance3D" parent="Interactive/Speaker" unique_id=884544540]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, 0.155)
+material_override = SubResource("StandardMaterial3D_0y0ah")
 mesh = SubResource("BoxMesh_7yjvu")
 
-[node name="RoomBLamp" type="Node3D" parent="Interactive" unique_id=526537478]
+[node name="Slot2" type="MeshInstance3D" parent="Interactive/Speaker" unique_id=1890369635]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.155)
+material_override = SubResource("StandardMaterial3D_0y0ah")
+mesh = SubResource("BoxMesh_r4sg0")
+
+[node name="Slot3" type="MeshInstance3D" parent="Interactive/Speaker" unique_id=257540554]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.155)
+material_override = SubResource("StandardMaterial3D_0y0ah")
+mesh = SubResource("BoxMesh_cawqi")
+
+[node name="RoomBLamp" type="Node3D" parent="Interactive" unique_id=17364240]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -17)
-script = ExtResource("14_m4mjo")
+script = ExtResource("14_votw3")
 on = false
 color = Color(0.7, 0.85, 1, 1)
 brightness = 2.5
 light_range = 14.0
 hang_length = 2.0
 
-[node name="Helper" type="AnimatableBody3D" parent="Interactive" unique_id=949797246]
+[node name="Helper" type="AnimatableBody3D" parent="Interactive" unique_id=2024462688]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6, 0, -20)
 collision_mask = 0
-script = ExtResource("17_fx6ms")
+script = ExtResource("17_22vqh")
 speaker_name = "助手"
 lines = PackedStringArray("出口就在我身后。", "别看我，我也不知道那些桶为什么会爆炸。", "我们这里的东西都很结实。大部分吧。")
 hit_lines = PackedStringArray("嘿！", "别朝我扔东西！", "小心点！")
 
-[node name="HelperWalkTo" type="Marker3D" parent="Interactive" unique_id=879985005]
+[node name="HelperWalkTo" type="Marker3D" parent="Interactive" unique_id=1335579030]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.5, 0, -19)
 
-[node name="ExitDoor" type="AnimatableBody3D" parent="Interactive" unique_id=1715945445]
+[node name="ExitDoor" type="AnimatableBody3D" parent="Interactive" unique_id=815140600]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -24.25)
-script = ExtResource("9_srl48")
+script = ExtResource("9_wrj1d")
 size = Vector3(2, 3, 0.2)
 color = Color(0.38, 0.42, 0.46, 1)
 motion = 1
@@ -1202,244 +1203,257 @@ slide_offset = Vector3(1.95, 0, 0)
 open_time = 1.5
 player_can_use = false
 
-[node name="ExitLamp" type="Node3D" parent="Interactive" unique_id=1542272622]
+[node name="ExitLamp" type="Node3D" parent="Interactive" unique_id=1228620299]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -27)
-script = ExtResource("14_m4mjo")
+script = ExtResource("14_votw3")
 color = Color(1, 0.9, 0.75, 1)
 brightness = 1.5
 light_range = 6.0
 
-[node name="RoomBCheckpoint" type="Area3D" parent="Interactive" unique_id=2141584839]
+[node name="RoomBCheckpoint" type="Area3D" parent="Interactive" unique_id=34728345]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.5, -11.5)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
-script = ExtResource("18_22vqh")
+script = ExtResource("18_nfkbj")
 size = Vector3(4, 3, 1.5)
 
-[node name="RoomBTrigger" type="Area3D" parent="Interactive" unique_id=83803100 node_paths=PackedStringArray("targets")]
+[node name="RoomBTrigger" type="Area3D" parent="Interactive" unique_id=1112184097 node_paths=PackedStringArray("targets")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -12.5)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
-script = ExtResource("19_nfkbj")
+script = ExtResource("19_vcuqb")
 size = Vector3(4, 3, 1.5)
 targets = [NodePath("../../RoomBScene")]
 
-[node name="Signs" type="Node3D" parent="." unique_id=263926582]
+[node name="Signs" type="Node3D" parent="." unique_id=1667372081]
 
-[node name="SignBarrel" type="Node3D" parent="Signs" unique_id=55627876]
+[node name="SignBarrel" type="Node3D" parent="Signs" unique_id=492907558]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -4, 2, 9.99)
-script = ExtResource("20_vcuqb")
+script = ExtResource("20_o2dq6")
 text = "红桶被敲一下会着火，几秒后爆炸
 把它放到裂开的墙边，再敲它一下"
 
-[node name="SignWelcome" type="Node3D" parent="Signs" unique_id=1239944730]
+[node name="SignWelcome" type="Node3D" parent="Signs" unique_id=1486568514]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.2)
-script = ExtResource("20_vcuqb")
+script = ExtResource("20_o2dq6")
 text = "WASD 移动　Shift 跑　空格 跳　Ctrl 蹲　F 手电筒
 看着东西按 E：使用、拿起、放下
 拿着东西按左键扔出，滚轮转动它
 空手按左键推一下"
 on_post = true
 
-[node name="SignProps" type="Node3D" parent="Signs" unique_id=158952169]
+[node name="SignProps" type="Node3D" parent="Signs" unique_id=218291079]
 transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -3.6, 0, 3)
-script = ExtResource("20_vcuqb")
+script = ExtResource("20_o2dq6")
 text = "木箱可以拿起、扔出、砸碎
 大铁箱太重拿不动，只能推"
 on_post = true
 
-[node name="SignLedge" type="Node3D" parent="Signs" unique_id=2094258108]
+[node name="SignLedge" type="Node3D" parent="Signs" unique_id=126958753]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.99, 1.7, 5.6)
-script = ExtResource("20_vcuqb")
+script = ExtResource("20_o2dq6")
 text = "台子太高跳不上去？
 搬个箱子过来垫脚，再蹲着跳"
 
-[node name="SignValve" type="Node3D" parent="Signs" unique_id=261663183]
+[node name="SignValve" type="Node3D" parent="Signs" unique_id=2146531463]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.9, 2, 9.99)
-script = ExtResource("20_vcuqb")
+script = ExtResource("20_o2dq6")
 text = "按住 E 转阀门，铁门会升起来
 一松手门就落下，拿旁边的铁柱把它撑住"
 
-[node name="SignGlass" type="Node3D" parent="Signs" unique_id=217345681]
+[node name="SignGlass" type="Node3D" parent="Signs" unique_id=1205087201]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 2.9, -9.99)
-script = ExtResource("20_vcuqb")
+script = ExtResource("20_o2dq6")
 text = "玻璃一砸就碎"
 
-[node name="SignSeesaw" type="Node3D" parent="Signs" unique_id=2063859829]
+[node name="SignSeesaw" type="Node3D" parent="Signs" unique_id=635245788]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.99, 1.8, -5.5)
-script = ExtResource("20_vcuqb")
+script = ExtResource("20_o2dq6")
 text = "跷跷板会倒向重的那一边
 站上去，或者往另一头扔个箱子"
 
-[node name="SignLadder" type="Node3D" parent="Signs" unique_id=530497646]
+[node name="SignLadder" type="Node3D" parent="Signs" unique_id=857465478]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.99, 1.9, -1.6)
-script = ExtResource("20_vcuqb")
+script = ExtResource("20_o2dq6")
 text = "对着梯子往前走就能爬上去
 低头往前走是往下爬，空格跳开"
 
-[node name="SignGateButton" type="Node3D" parent="Signs" unique_id=243073467]
+[node name="SignGateButton" type="Node3D" parent="Signs" unique_id=153552107]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -9.99, 4.9, -3.5)
-script = ExtResource("20_vcuqb")
+script = ExtResource("20_o2dq6")
 text = "这个按钮开关大门"
 
-[node name="SignGate" type="Node3D" parent="Signs" unique_id=27904126]
+[node name="SignGate" type="Node3D" parent="Signs" unique_id=945688308]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 2, -9.99)
-script = ExtResource("20_vcuqb")
+script = ExtResource("20_o2dq6")
 text = "大门的开关在左边的平台上
 爬梯子上去"
 
-[node name="SignPlate" type="Node3D" parent="Signs" unique_id=329171472]
+[node name="SignPlate" type="Node3D" parent="Signs" unique_id=2088810798]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 15.99, 1.7, 2.5)
-script = ExtResource("20_vcuqb")
+script = ExtResource("20_o2dq6")
 text = "压力板上放够重的东西，柜门就会打开
 人站上去不算，试试搬三个箱子"
 
-[node name="SignSideRoom" type="Node3D" parent="Signs" unique_id=1768540187]
+[node name="SignSideRoom" type="Node3D" parent="Signs" unique_id=834408125]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.99, 2.3, 1.2)
-script = ExtResource("20_vcuqb")
+script = ExtResource("20_o2dq6")
 text = "门可以直接按 E 打开
 里面太暗的话，按 F 打开手电筒"
 
-[node name="SignPool" type="Node3D" parent="Signs" unique_id=2098082057]
+[node name="SignPool" type="Node3D" parent="Signs" unique_id=1527951410]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 1.9, 0.01)
-script = ExtResource("20_vcuqb")
+script = ExtResource("20_o2dq6")
 text = "木箱和铁桶会浮在水上，小铁块会沉下去
 空格往上游，蹲往下潜，在水面按空格可以跳上岸"
 
-[node name="SignPlanks" type="Node3D" parent="Signs" unique_id=473417578]
+[node name="SignPlanks" type="Node3D" parent="Signs" unique_id=1856801992]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.35, 2.55, -16.79)
-script = ExtResource("20_vcuqb")
+script = ExtResource("20_o2dq6")
 text = "木板要多推几下，或者拿箱子砸"
 
-[node name="SignEnd" type="Node3D" parent="Signs" unique_id=183729798]
+[node name="SignEnd" type="Node3D" parent="Signs" unique_id=79580533]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -29.99)
-script = ExtResource("20_vcuqb")
+script = ExtResource("20_o2dq6")
 text = "示例关卡到这里结束
 打开 demo/demo_level.tscn 看看它们是怎么摆的"
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=521260622 instance=ExtResource("21_o2dq6")]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=101658231 instance=ExtResource("21_lsihg")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6)
 
-[node name="RoomBScene" type="Node" parent="." unique_id=490124985]
-script = ExtResource("23_jqaqg")
+[node name="Intro" type="Node" parent="." unique_id=2141882975]
+script = ExtResource("23_klayr")
+autoplay = true
 
-[node name="LockPlayer" type="Node" parent="RoomBScene" unique_id=2004848604]
-script = ExtResource("24_klayr")
+[node name="StartBlack" type="Node" parent="Intro" unique_id=173987085]
+script = ExtResource("24_moeck")
+duration = 0.0
 
-[node name="LookAtSpeaker" type="Node" parent="RoomBScene" unique_id=1027538274 node_paths=PackedStringArray("target")]
-script = ExtResource("25_moeck")
+[node name="FadeIn" type="Node" parent="Intro" unique_id=2135922561]
+script = ExtResource("24_moeck")
+to_black = false
+duration = 1.5
+
+[node name="RoomBScene" type="Node" parent="." unique_id=190248748]
+script = ExtResource("23_klayr")
+
+[node name="LockPlayer" type="Node" parent="RoomBScene" unique_id=77804576]
+script = ExtResource("25_bbpms")
+
+[node name="LookAtSpeaker" type="Node" parent="RoomBScene" unique_id=1570412664 node_paths=PackedStringArray("target")]
+script = ExtResource("26_g2r6f")
 target = NodePath("../../Interactive/Speaker")
 duration = 1.0
 
-[node name="LightsOn" type="Node" parent="RoomBScene" unique_id=1089551932 node_paths=PackedStringArray("targets")]
-script = ExtResource("26_bbpms")
+[node name="LightsOn" type="Node" parent="RoomBScene" unique_id=32028894 node_paths=PackedStringArray("targets")]
+script = ExtResource("27_kcb6r")
 targets = [NodePath("../../Interactive/RoomBLamp")]
 
-[node name="Line1" type="Node" parent="RoomBScene" unique_id=461187542]
-script = ExtResource("27_g2r6f")
+[node name="Line1" type="Node" parent="RoomBScene" unique_id=680009004]
+script = ExtResource("28_idujk")
 speaker = "广播"
 text = "欢迎来到测试区。请保持冷静，不要乱扔东西。"
 duration = 3.0
 
-[node name="DistantBoom" type="Node" parent="RoomBScene" unique_id=1407533429]
-script = ExtResource("28_kcb6r")
-sound = ExtResource("29_idujk")
+[node name="DistantBoom" type="Node" parent="RoomBScene" unique_id=1609597321]
+script = ExtResource("29_nxsh1")
+sound = ExtResource("30_55wia")
 volume_db = -16.0
 wait_until_done = false
 
-[node name="Rumble" type="Node" parent="RoomBScene" unique_id=990118211]
-script = ExtResource("30_nxsh1")
+[node name="Rumble" type="Node" parent="RoomBScene" unique_id=1906272600]
+script = ExtResource("31_pw2sk")
 strength = 0.35
 wait_until_done = false
 
-[node name="LampSways" type="Node" parent="RoomBScene" unique_id=1441572805 node_paths=PackedStringArray("node")]
-script = ExtResource("31_55wia")
+[node name="LampSways" type="Node" parent="RoomBScene" unique_id=1612001690 node_paths=PackedStringArray("node")]
+script = ExtResource("32_ti3gk")
 node = NodePath("../../Interactive/RoomBLamp")
 method = "swing"
 arguments = [Vector3(1.6, 0, 0.9)]
 
-[node name="AfterBoom" type="Node" parent="RoomBScene" unique_id=1554128271]
-script = ExtResource("32_pw2sk")
+[node name="AfterBoom" type="Node" parent="RoomBScene" unique_id=364442031]
+script = ExtResource("33_torni")
 seconds = 1.2
 
-[node name="UnlockPlayer" type="Node" parent="RoomBScene" unique_id=1720666341]
-script = ExtResource("24_klayr")
+[node name="UnlockPlayer" type="Node" parent="RoomBScene" unique_id=1531322926]
+script = ExtResource("25_bbpms")
 lock = false
 
-[node name="HelperWalks" type="Node" parent="RoomBScene" unique_id=1102775937 node_paths=PackedStringArray("node", "to")]
-script = ExtResource("33_ti3gk")
+[node name="HelperWalks" type="Node" parent="RoomBScene" unique_id=1191720077 node_paths=PackedStringArray("node", "to")]
+script = ExtResource("34_rarbg")
 node = NodePath("../../Interactive/Helper")
 to = NodePath("../../Interactive/HelperWalkTo")
 duration = 3.5
 walk = true
 wait_until_done = false
 
-[node name="Line2" type="Node" parent="RoomBScene" unique_id=1438068428 node_paths=PackedStringArray("voice_from")]
-script = ExtResource("27_g2r6f")
+[node name="Line2" type="Node" parent="RoomBScene" unique_id=1550751946 node_paths=PackedStringArray("voice_from")]
+script = ExtResource("28_idujk")
 speaker = "助手"
 text = "别紧张，跟我来，出口在这边。"
 duration = 3.0
 voice_from = NodePath("../../Interactive/Helper")
 
-[node name="WaitForPlayer" type="Node" parent="RoomBScene" unique_id=922139532 node_paths=PackedStringArray("target")]
-script = ExtResource("34_torni")
+[node name="WaitForPlayer" type="Node" parent="RoomBScene" unique_id=1177471164 node_paths=PackedStringArray("target")]
+script = ExtResource("35_afmtu")
 target = NodePath("../../Interactive/Helper")
 distance = 3.5
 
-[node name="Line2b" type="Node" parent="RoomBScene" unique_id=466735177 node_paths=PackedStringArray("voice_from")]
-script = ExtResource("27_g2r6f")
+[node name="Line2b" type="Node" parent="RoomBScene" unique_id=1967616236 node_paths=PackedStringArray("voice_from")]
+script = ExtResource("28_idujk")
 speaker = "助手"
 text = "好，我来把门打开。"
 duration = 2.0
 voice_from = NodePath("../../Interactive/Helper")
 
-[node name="Wait" type="Node" parent="RoomBScene" unique_id=1205139514]
-script = ExtResource("32_pw2sk")
+[node name="Wait" type="Node" parent="RoomBScene" unique_id=1021083162]
+script = ExtResource("33_torni")
 seconds = 0.5
 
-[node name="OpenExit" type="Node" parent="RoomBScene" unique_id=826230928 node_paths=PackedStringArray("targets")]
-script = ExtResource("26_bbpms")
+[node name="OpenExit" type="Node" parent="RoomBScene" unique_id=306227857 node_paths=PackedStringArray("targets")]
+script = ExtResource("27_kcb6r")
 targets = [NodePath("../../Interactive/ExitDoor")]
 
-[node name="Line3" type="Node" parent="RoomBScene" unique_id=1987310443]
-script = ExtResource("27_g2r6f")
+[node name="Line3" type="Node" parent="RoomBScene" unique_id=1043580576]
+script = ExtResource("28_idujk")
 speaker = "广播"
 text = "出口已经打开。"
 duration = 2.5
 
-[node name="Ambience" type="Node3D" parent="." unique_id=527216810]
+[node name="Ambience" type="Node3D" parent="." unique_id=919986852]
 
-[node name="HallWind" type="AudioStreamPlayer" parent="Ambience" unique_id=1156876851]
-stream = ExtResource("35_rarbg")
+[node name="HallWind" type="AudioStreamPlayer" parent="Ambience" unique_id=886514060]
+stream = ExtResource("36_gjgar")
 volume_db = -22.0
 autoplay = true
 
-[node name="SideRoomHum" type="AudioStreamPlayer3D" parent="Ambience" unique_id=1754180077]
+[node name="SideRoomHum" type="AudioStreamPlayer3D" parent="Ambience" unique_id=739875930]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 2.5, 0)
-stream = ExtResource("36_afmtu")
+stream = ExtResource("37_ekr5b")
 volume_db = -8.0
 autoplay = true
 max_distance = 8.0
 
-[node name="RoomBHum" type="AudioStreamPlayer3D" parent="Ambience" unique_id=204520083]
+[node name="RoomBHum" type="AudioStreamPlayer3D" parent="Ambience" unique_id=73390736]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -17)
-stream = ExtResource("36_afmtu")
+stream = ExtResource("37_ekr5b")
 volume_db = -8.0
 autoplay = true
 max_distance = 12.0
 
-[node name="ExitHum" type="AudioStreamPlayer3D" parent="Ambience" unique_id=1915092910]
+[node name="ExitHum" type="AudioStreamPlayer3D" parent="Ambience" unique_id=1093832942]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -27)
-stream = ExtResource("36_afmtu")
+stream = ExtResource("37_ekr5b")
 volume_db = -8.0
 autoplay = true
 max_distance = 6.0
 
-[node name="PoolWater" type="AudioStreamPlayer3D" parent="Ambience" unique_id=614251179]
+[node name="PoolWater" type="AudioStreamPlayer3D" parent="Ambience" unique_id=1410408174]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 5)
-stream = ExtResource("37_gjgar")
+stream = ExtResource("38_nh3b5")
 volume_db = -8.0
 autoplay = true
 max_distance = 9.0
