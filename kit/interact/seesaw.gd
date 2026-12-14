@@ -83,6 +83,8 @@ func _rebuild() -> void:
 	plank.collision_mask = KitUtil.LAYER_WORLD | KitUtil.LAYER_PLAYER | KitUtil.LAYER_PROPS
 	plank.angular_damp = 1.0
 	plank.can_sleep = false
+	# Lets the player know this one is meant to swing under their feet.
+	plank.set_meta("kit_hinged", true)
 	_add_box(plank, Vector3(width, THICKNESS, length), color, Vector3.ZERO)
 	plank.position.y = pivot_height
 	KitUtil.add_internal(self, plank)

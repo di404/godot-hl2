@@ -154,6 +154,9 @@ func _ready() -> void:
 	_body_shape = _collision.shape.duplicate()
 	_collision.shape = _body_shape
 	_set_body_height(stand_height)
+	# Only ride along with level geometry such as lifts. Riding loose props
+	# would drag a crate along under our feet and fling it away.
+	platform_floor_layers = KitUtil.LAYER_WORLD
 	health = max_health
 	_air = air_time
 	_step_audio = AudioStreamPlayer.new()
@@ -400,6 +403,7 @@ func _on_landed(speed: float) -> void:
 
 
 func _after_move(wish_velocity: Vector3) -> void:
+	var last_floor := _floor_body
 	_floor_body = null
 	for i in get_slide_collision_count():
 		var hit := get_slide_collision(i)
@@ -409,20 +413,41 @@ func _after_move(wish_velocity: Vector3) -> void:
 		if hit.get_normal().y > 0.7:
 			_floor_body = body
 			if body is RigidBody3D and body != _held:
-				_press_down(body, hit)
+				_press_down(body, hit.get_position())
+			continue
+		# Never push what we stand on: touching its edge at foot level would
+		# shove it out from under us.
+		if body == last_floor:
 			continue
 		if body is RigidBody3D and body != _held:
 			_push_body(body, hit, wish_velocity)
+	# While snapped to the floor there is often no collision reported for it,
+	# so look straight down to find what we stand on.
+	if _floor_body == null and is_on_floor():
+		var query := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.1,
+				global_position + Vector3.DOWN * 0.2, collision_mask, [get_rid()])
+		var under := get_world_3d().direct_space_state.intersect_ray(query)
+		if not under.is_empty():
+			_floor_body = under.collider
+			if _floor_body is RigidBody3D and _floor_body != _held:
+				_press_down(_floor_body, under.position)
 
 
 # Standing on a physics object presses it down with the player's weight,
 # so seesaws tip and floating things sink a little.
-func _press_down(body: RigidBody3D, hit: KinematicCollision3D) -> void:
+func _press_down(body: RigidBody3D, at: Vector3) -> void:
 	if weight <= 0.0:
 		return
 	var step := get_physics_process_delta_time()
 	var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
-	body.apply_impulse(Vector3.DOWN * weight * gravity * step, hit.get_position() - body.global_position)
+	body.apply_impulse(Vector3.DOWN * weight * gravity * step, at - body.global_position)
+	# Walking on it drags it along by friction. Hold it back so crates
+	# stay put under our feet instead of sliding away.
+	if body.has_meta("kit_hinged"):
+		return
+	var hold := minf(1.0, 15.0 * step)
+	body.linear_velocity -= Vector3(body.linear_velocity.x, 0.0, body.linear_velocity.z) * hold
+	body.angular_velocity -= Vector3(body.angular_velocity.x, 0.0, body.angular_velocity.z) * hold
 
 
 # Walking into a physics object pushes it along at walking speed.
