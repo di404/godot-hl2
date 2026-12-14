@@ -61,6 +61,7 @@ var _closed_transform: Transform3D
 var _amount := 0.0 # 0 = closed, 1 = open
 var _direction := 1.0
 var _settling := false
+var _close_pending := false
 var _tween: Tween
 var _mesh: MeshInstance3D
 var _shape: CollisionShape3D
@@ -155,7 +156,11 @@ func interact(player: Node) -> void:
 # A shutter resting on a crate (or, when let down by a valve, on the player)
 # goes on down once the way is clear.
 func _keep_closing() -> void:
+	if _close_pending:
+		return
+	_close_pending = true
 	await get_tree().create_timer(0.3, false).timeout
+	_close_pending = false
 	if not is_open and _amount > 0.0 and not (_tween and _tween.is_running()):
 		_animate_to(0.0, false, true)
 
