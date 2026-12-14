@@ -192,17 +192,17 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[node name="HUD" type="CanvasLayer" unique_id=904515468]
+[node name="HUD" type="CanvasLayer" unique_id=227890500]
 script = ExtResource("1_ojjwx")
 
-[node name="Underwater" type="ColorRect" parent="." unique_id=795061744]
+[node name="Underwater" type="ColorRect" parent="." unique_id=702057042]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.1, 0.35, 0.45, 0.4)
 
-[node name="Crosshair" type="ColorRect" parent="." unique_id=375192318]
+[node name="Crosshair" type="ColorRect" parent="." unique_id=1429818290]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -215,7 +215,7 @@ offset_bottom = 2.0
 mouse_filter = 2
 color = Color(1, 1, 1, 0.85)
 
-[node name="Prompt" type="Label" parent="." unique_id=1763277353]
+[node name="Prompt" type="Label" parent="." unique_id=913743307]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -231,7 +231,7 @@ theme_override_constants/outline_size = 6
 text = "[E] 使用"
 horizontal_alignment = 1
 
-[node name="SubtitleBox" type="PanelContainer" parent="." unique_id=1886629644]
+[node name="SubtitleBox" type="PanelContainer" parent="." unique_id=2056155524]
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
@@ -245,7 +245,7 @@ grow_vertical = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_seiql")
 
-[node name="Subtitle" type="RichTextLabel" parent="SubtitleBox" unique_id=1002788752]
+[node name="Subtitle" type="RichTextLabel" parent="SubtitleBox" unique_id=724292829]
 layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/normal_font_size = 22
@@ -256,7 +256,7 @@ scroll_active = false
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Health" type="Label" parent="." unique_id=588758605]
+[node name="Health" type="Label" parent="." unique_id=1380188860]
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
@@ -271,7 +271,7 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
 theme_override_constants/outline_size = 8
 text = "生命 100"
 
-[node name="Air" type="Label" parent="." unique_id=1432537663]
+[node name="Air" type="Label" parent="." unique_id=1850625104]
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
@@ -286,14 +286,14 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
 theme_override_constants/outline_size = 8
 text = "氧气 100%"
 
-[node name="DamageFlash" type="ColorRect" parent="." unique_id=1461652187]
+[node name="DamageFlash" type="ColorRect" parent="." unique_id=1792590008]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.8, 0.05, 0, 0)
 
-[node name="Notice" type="Label" parent="." unique_id=428376988]
+[node name="Notice" type="Label" parent="." unique_id=162915084]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
@@ -307,26 +307,26 @@ theme_override_constants/outline_size = 6
 text = "已到达存档点"
 horizontal_alignment = 1
 
-[node name="Fade" type="ColorRect" parent="." unique_id=265198484]
+[node name="Fade" type="ColorRect" parent="." unique_id=1198649638]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0, 0, 0, 0)
 
-[node name="PauseMenu" type="Control" parent="." unique_id=504163566]
+[node name="PauseMenu" type="Control" parent="." unique_id=1398457066]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="Dim" type="ColorRect" parent="PauseMenu" unique_id=1913677242]
+[node name="Dim" type="ColorRect" parent="PauseMenu" unique_id=63509526]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0, 0, 0, 0.6)
 
-[node name="Panel" type="Panel" parent="PauseMenu" unique_id=373808136]
+[node name="Panel" type="Panel" parent="PauseMenu" unique_id=876745465]
 layout_mode = 0
 anchor_left = 0.5
 anchor_top = 0.5
@@ -338,7 +338,7 @@ offset_right = 210.0
 offset_bottom = 200.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_lci5i")
 
-[node name="Buttons" type="VBoxContainer" parent="PauseMenu" unique_id=126462094]
+[node name="Buttons" type="VBoxContainer" parent="PauseMenu" unique_id=1727738775]
 layout_mode = 0
 anchor_left = 0.5
 anchor_top = 0.5
@@ -350,24 +350,24 @@ offset_right = 175.0
 offset_bottom = 200.0
 theme_override_constants/separation = 14
 
-[node name="Title" type="Label" parent="PauseMenu/Buttons" unique_id=1944255958]
+[node name="Title" type="Label" parent="PauseMenu/Buttons" unique_id=1330213783]
 layout_mode = 2
 theme_override_font_sizes/font_size = 34
 text = "暂停"
 horizontal_alignment = 1
 
-[node name="Settings" type="GridContainer" parent="PauseMenu/Buttons" unique_id=1572850661]
+[node name="Settings" type="GridContainer" parent="PauseMenu/Buttons" unique_id=1615241615]
 layout_mode = 2
 theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 10
 columns = 2
 
-[node name="SensitivityLabel" type="Label" parent="PauseMenu/Buttons/Settings" unique_id=830131273]
+[node name="SensitivityLabel" type="Label" parent="PauseMenu/Buttons/Settings" unique_id=1949100701]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "鼠标灵敏度"
 
-[node name="Sensitivity" type="HSlider" parent="PauseMenu/Buttons/Settings" unique_id=1776202222]
+[node name="Sensitivity" type="HSlider" parent="PauseMenu/Buttons/Settings" unique_id=914831869]
 custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -380,12 +380,12 @@ max_value = 0.4
 step = 0.01
 value = 0.03
 
-[node name="VolumeLabel" type="Label" parent="PauseMenu/Buttons/Settings" unique_id=321342776]
+[node name="VolumeLabel" type="Label" parent="PauseMenu/Buttons/Settings" unique_id=1349773203]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "音量"
 
-[node name="Volume" type="HSlider" parent="PauseMenu/Buttons/Settings" unique_id=272574756]
+[node name="Volume" type="HSlider" parent="PauseMenu/Buttons/Settings" unique_id=387006719]
 custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -396,7 +396,7 @@ theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_rpmv2")
 max_value = 1.0
 step = 0.05
 
-[node name="InvertY" type="Button" parent="PauseMenu/Buttons" unique_id=758542462]
+[node name="InvertY" type="Button" parent="PauseMenu/Buttons" unique_id=631114777]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_rsuwk")
@@ -408,7 +408,7 @@ theme_override_font_sizes/font_size = 20
 toggle_mode = true
 text = "鼠标上下反转：关"
 
-[node name="Resume" type="Button" parent="PauseMenu/Buttons" unique_id=1842423416]
+[node name="Resume" type="Button" parent="PauseMenu/Buttons" unique_id=82937244]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_a5vb8")
@@ -419,7 +419,7 @@ theme_override_styles/focus = SubResource("StyleBoxFlat_mko7c")
 theme_override_font_sizes/font_size = 22
 text = "继续游戏"
 
-[node name="Restart" type="Button" parent="PauseMenu/Buttons" unique_id=1015230627]
+[node name="Restart" type="Button" parent="PauseMenu/Buttons" unique_id=1123168262]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_t8oga")
@@ -430,7 +430,7 @@ theme_override_styles/focus = SubResource("StyleBoxFlat_eq4hy")
 theme_override_font_sizes/font_size = 22
 text = "重新开始"
 
-[node name="Quit" type="Button" parent="PauseMenu/Buttons" unique_id=630578439]
+[node name="Quit" type="Button" parent="PauseMenu/Buttons" unique_id=663997879]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_irdli")
@@ -440,3 +440,19 @@ theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_7o2ab")
 theme_override_styles/focus = SubResource("StyleBoxFlat_q0r2w")
 theme_override_font_sizes/font_size = 22
 text = "退出游戏"
+
+[node name="Controls" type="Label" parent="PauseMenu" unique_id=1638688341]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -380.0
+offset_top = -100.0
+offset_right = 380.0
+offset_bottom = -40.0
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.75, 0.77, 0.8, 1)
+text = "WASD 移动　Shift 跑　空格 跳　Ctrl 蹲　F 手电筒
+E 使用、拿起、放下　左键 扔出、推一下　滚轮 转动拿着的东西"
+horizontal_alignment = 1
