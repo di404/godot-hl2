@@ -47,7 +47,8 @@ enum Motion {
 @export_group("Use")
 ## 玩家能不能看着门按 E 直接开关。关掉后只能用按钮、触发区或演出来控制。
 @export var player_can_use := true
-## 锁住的门打不开，直到调用 unlock()。
+## 锁住的门玩家打不开，按 E 只会听到锁住的声音。
+## 按钮、触发区和演出照样能打开它，打开以后它就不再锁着了。
 @export var locked := false
 ## 开关门时播放的声音（可以不填）。
 @export var move_sound: AudioStream = preload("res://kit/sounds/door.wav")
@@ -109,7 +110,7 @@ func toggle() -> void:
 	if is_open:
 		close()
 	else:
-		open()
+		activate()
 
 
 func lock() -> void:
@@ -121,7 +122,9 @@ func unlock() -> void:
 
 
 # These three let buttons, triggers and scripted scenes control the door.
+# A locked door that a button or scene opens stays unlocked afterwards.
 func activate() -> void:
+	locked = false
 	open()
 
 
