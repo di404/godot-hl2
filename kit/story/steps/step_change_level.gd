@@ -16,6 +16,10 @@ func run(sequence: Sequence) -> void:
 	if level.is_empty() or not ResourceLoader.exists(level):
 		push_warning("StepChangeLevel: can't find the level '%s'." % level)
 		return
+	# The player stands still while the screen goes dark.
+	var player := sequence.get_player()
+	if player and "input_locked" in player:
+		player.input_locked = true
 	var hud := sequence.get_hud()
 	if hud and fade_seconds > 0.0:
 		hud.fade_sound(true, fade_seconds)
