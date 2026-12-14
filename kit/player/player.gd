@@ -52,6 +52,8 @@ extends CharacterBody3D
 @export var shove_damage := 10.0
 ## 走路撞到物体时推它的力气。1 大约能慢慢推动 150 千克的东西。
 @export var push_strength := 1.0
+## 玩家的体重（千克）。站在物理物体上时会用这个重量往下压它，比如让跷跷板倾斜。
+@export var weight := 70.0
 
 ## 为 true 时玩家不能移动、转视角和使用东西。演出里的“锁定玩家”步骤会用到它。
 var input_locked := false
@@ -200,9 +202,21 @@ func _after_move(wish_velocity: Vector3) -> void:
 		var body := hit.get_collider()
 		if hit.get_normal().y > 0.7:
 			_floor_body = body
+			if body is RigidBody3D and body != _held:
+				_press_down(body, hit)
 			continue
 		if body is RigidBody3D and body != _held:
 			_push_body(body, hit, wish_velocity)
+
+
+# Standing on a physics object presses it down with the player's weight,
+# so seesaws tip and floating things sink a little.
+func _press_down(body: RigidBody3D, hit: KinematicCollision3D) -> void:
+	if weight <= 0.0:
+		return
+	var step := get_physics_process_delta_time()
+	var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
+	body.apply_impulse(Vector3.DOWN * weight * gravity * step, hit.get_position() - body.global_position)
 
 
 # Walking into a physics object pushes it along at walking speed.
