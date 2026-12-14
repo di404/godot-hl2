@@ -45,6 +45,8 @@ enum PropShape {
 		_rebuild()
 ## 撞到东西时播放的声音。不填就按材质自动选。
 @export var impact_sound: AudioStream
+## 在地上被推着滑动或滚动时持续发出的声音。不填就按材质自动选。
+@export var slide_sound: AudioStream
 
 @export_group("Breaking")
 ## 勾选后这个道具可以被打碎。
@@ -82,6 +84,8 @@ enum PropShape {
 var _mesh: MeshInstance3D
 var _shape_node: CollisionShape3D
 var _audio: AudioStreamPlayer3D
+var _slide_audio: AudioStreamPlayer3D
+var _slide_level := 0.0
 var _last_speed := 0.0
 var _last_velocity := Vector3.ZERO
 var _sound_cooldown := 0.0
@@ -110,6 +114,8 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	_audio = KitUtil.add_internal(self, AudioStreamPlayer3D.new())
 	_audio.stream = impact_sound if impact_sound else KitDebris.impact_sound(material)
+	_slide_audio = KitUtil.add_internal(self, AudioStreamPlayer3D.new())
+	_slide_audio.stream = slide_sound if slide_sound else KitDebris.slide_sound(material)
 
 
 func _physics_process(delta: float) -> void:
@@ -118,6 +124,7 @@ func _physics_process(delta: float) -> void:
 	_sound_cooldown = maxf(_sound_cooldown - delta, 0.0)
 	_last_speed = linear_velocity.length()
 	_last_velocity = linear_velocity
+	_update_slide_sound(delta)
 	if _fuse >= 0.0:
 		_fuse -= delta
 		# The flame flickers and grows as the barrel is about to go off.
@@ -125,6 +132,29 @@ func _physics_process(delta: float) -> void:
 		light.light_energy = randf_range(1.0, 2.0) * (1.0 + (1.0 - _fuse / fuse_time))
 		if _fuse <= 0.0:
 			break_apart()
+
+
+# Sliding or rolling along something makes a steady scraping sound,
+# louder the faster it goes. Small light things are quieter.
+func _update_slide_sound(delta: float) -> void:
+	if _slide_audio == null or _slide_audio.stream == null:
+		return
+	var target := 0.0
+	if not _carried and get_contact_count() > 0:
+		var along := Vector3(linear_velocity.x, 0.0, linear_velocity.z).length()
+		if along > 0.05:
+			target = clampf(0.2 + along / 2.5, 0.0, 1.0) * clampf(mass / 10.0, 0.3, 1.0)
+	_slide_level = move_toward(_slide_level, target, delta * 4.0)
+	if _slide_level < 0.02:
+		if _slide_audio.playing:
+			_slide_audio.stop()
+		return
+	_slide_audio.volume_db = linear_to_db(_slide_level * 0.7)
+	_slide_audio.pitch_scale = clampf(1.3 - mass * 0.015, 0.6, 1.3) * (0.85 + 0.3 * _slide_level)
+	if shape != PropShape.BOX:
+		_slide_audio.pitch_scale *= 0.55 # rolling rumbles lower than scraping
+	if not _slide_audio.playing:
+		_slide_audio.play(randf() * 1.5)
 
 
 func _on_body_entered(body: Node) -> void:

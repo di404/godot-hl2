@@ -28,6 +28,8 @@ const _IMPACT_SOUNDS := {
 	BreakMaterial.CONCRETE: preload("res://kit/sounds/impact.wav"),
 	BreakMaterial.METAL: preload("res://kit/sounds/impact_metal.wav"),
 }
+const _SLIDE_WOOD := preload("res://kit/sounds/scrape_wood.wav")
+const _SLIDE_METAL := preload("res://kit/sounds/scrape_metal.wav")
 const _EXPLOSION_SOUND := preload("res://kit/sounds/explosion.wav")
 
 
@@ -46,6 +48,11 @@ static func break_sound(material: BreakMaterial) -> AudioStream:
 ## The sound something of this material makes when it bumps into things.
 static func impact_sound(material: BreakMaterial) -> AudioStream:
 	return _IMPACT_SOUNDS[material]
+
+
+## The looping sound something of this material makes when it slides or rolls.
+static func slide_sound(material: BreakMaterial) -> AudioStream:
+	return _SLIDE_METAL if material == BreakMaterial.METAL else _SLIDE_WOOD
 
 
 ## Splits a box of the given size into pieces and throws them out.
