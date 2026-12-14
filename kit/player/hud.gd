@@ -1,6 +1,6 @@
 class_name PlayerHUD
 extends CanvasLayer
-## 玩家的屏幕界面：准星、交互提示、生命值、水下的氧气、受伤时的红屏、字幕、屏幕上方的通知、黑屏淡入淡出和暂停菜单。
+## 玩家的屏幕界面：准星（看着能用的东西时会变大）、交互提示、生命值、水下的氧气、受伤时的红屏、字幕、屏幕上方的通知、黑屏淡入淡出和暂停菜单。
 ## 按 Esc 打开暂停菜单，菜单里可以调鼠标灵敏度、音量和鼠标上下反转，这些设置会自动保存。
 ## 想改样式的话，直接打开 hud.tscn 修改里面的节点就行。
 
@@ -25,6 +25,7 @@ var _subtitle_id := 0
 var _fade_tween: Tween
 var _flash_tween: Tween
 var _notice_id := 0
+var _cross_tween: Tween
 
 
 func _ready() -> void:
@@ -85,8 +86,20 @@ func _apply_settings(save := true) -> void:
 
 
 ## Shows a short hint under the crosshair, like "[E] 开门". Empty text hides it.
+## The crosshair grows a little while there is something to use, so you notice it.
 func set_prompt(text: String) -> void:
+	if _prompt.text == text:
+		return
 	_prompt.text = text
+	var cross := get_node_or_null("Crosshair") as Control
+	if cross:
+		cross.pivot_offset = cross.size * 0.5
+		var usable := text != ""
+		if _cross_tween:
+			_cross_tween.kill()
+		_cross_tween = create_tween().set_parallel()
+		_cross_tween.tween_property(cross, "scale", Vector2.ONE * (2.0 if usable else 1.0), 0.12)
+		_cross_tween.tween_property(cross, "modulate", Color(1.0, 0.85, 0.5) if usable else Color.WHITE, 0.12)
 
 
 ## Shows a subtitle line. A newer line replaces an older one.
