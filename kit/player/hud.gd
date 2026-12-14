@@ -38,6 +38,7 @@ func _ready() -> void:
 	if _fade_in_seconds > 0.0 and not Engine.is_editor_hint():
 		_fade.color.a = 1.0
 		fade(false, _fade_in_seconds)
+		fade_sound(false, _fade_in_seconds)
 		_fade_in_seconds = 0.0
 	_damage_flash.color.a = 0.0
 	_notice.text = ""
@@ -153,6 +154,42 @@ func fade(to_black: bool, duration := 1.0) -> void:
 	_fade_tween = create_tween()
 	_fade_tween.tween_property(_fade, "color:a", 1.0 if to_black else 0.0, maxf(duration, 0.01))
 	await _fade_tween.finished
+
+
+## Fades all game sound out (silent = true) or back in. Used when changing level.
+func fade_sound(silent: bool, duration := 1.0) -> void:
+	var effect := _sound_fade_effect(true)
+	var from := db_to_linear(effect.volume_db)
+	var to := 0.0 if silent else 1.0
+	var tween := create_tween()
+	tween.tween_method(func(v: float) -> void: effect.volume_db = linear_to_db(maxf(v, 0.001)),
+			from, to, maxf(duration, 0.01))
+	await tween.finished
+	if not silent:
+		_sound_fade_effect(false)
+
+
+## Takes off any sound fade at once, so the game is never left silent.
+static func restore_sound() -> void:
+	_sound_fade_effect(false)
+
+
+# The volume control on the Master bus used by fade_sound. create = false takes it off.
+static func _sound_fade_effect(create: bool) -> AudioEffectAmplify:
+	var bus := AudioServer.get_bus_index("Master")
+	for i in AudioServer.get_bus_effect_count(bus):
+		var effect := AudioServer.get_bus_effect(bus, i)
+		if effect.resource_name == "LevelFade":
+			if not create:
+				AudioServer.remove_bus_effect(bus, i)
+				return null
+			return effect
+	if not create:
+		return null
+	var amplify := AudioEffectAmplify.new()
+	amplify.resource_name = "LevelFade"
+	AudioServer.add_bus_effect(bus, amplify)
+	return amplify
 
 
 ## Makes the next level start black and fade in over this many seconds.

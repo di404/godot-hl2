@@ -2,7 +2,7 @@
 @icon("res://kit/icons/step_change_level.svg")
 class_name StepChangeLevel
 extends SequenceStep
-## 换到下一个关卡：屏幕渐渐变黑，载入新关卡，再从黑屏里亮起来。
+## 换到下一个关卡：画面和声音渐渐淡出，载入新关卡，再从黑屏里亮起来。
 ## 通常放在关卡尽头：一个 Trigger 启动一段演出，演出的最后一步就是这个。
 ## 生命值和手里的东西不会带到下一关，新关卡里的玩家从满血开始。
 
@@ -18,8 +18,11 @@ func run(sequence: Sequence) -> void:
 		return
 	var hud := sequence.get_hud()
 	if hud and fade_seconds > 0.0:
+		hud.fade_sound(true, fade_seconds)
 		await hud.fade(true, fade_seconds)
 		PlayerHUD.fade_in_next_level(fade_seconds)
+	# In case the next level has no player to fade the sound back in.
+	get_tree().create_timer(fade_seconds * 2.0 + 1.0).timeout.connect(PlayerHUD.restore_sound)
 	get_tree().change_scene_to_file.call_deferred(level)
 
 

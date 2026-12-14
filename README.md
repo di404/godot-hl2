@@ -303,7 +303,7 @@ Targets 里可以放门、演出、触发区、灯，甚至任何节点，都不
 | `StepFade` | 让屏幕变黑或从黑屏恢复。Duration 填 0 就立刻切换，示例关卡开头的 `Intro` 就是先黑屏、再用 1.5 秒亮起来。 |
 | `StepNotice` | 在屏幕上方显示一句提示。 |
 | `StepShake` | 让镜头震动一阵，比如远处爆炸或地面摇晃。Strength 是强度，Duration 是持续几秒。 |
-| `StepChangeLevel` | 换到下一个关卡：屏幕变黑，载入 Level 里选的关卡，再亮起来。放在关卡尽头那段演出的最后。 |
+| `StepChangeLevel` | 换到下一个关卡：画面和声音一起淡出，载入 Level 里选的关卡，再淡入回来。放在关卡尽头那段演出的最后。 |
 | `StepPlaySound` | 播放一段声音，可以指定从哪里发出。 |
 | `StepPlayAnimation` | 让 AnimationPlayer 播放动画，适合比较复杂的表演。 |
 | `StepCall` | 调用某个节点上的方法，给会写代码的人用。 |
