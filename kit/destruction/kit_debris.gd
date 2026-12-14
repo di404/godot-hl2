@@ -20,6 +20,7 @@ static var max_scorch_marks := 24
 static var _alive: Array[RigidBody3D] = []
 static var _scorches: Array[Decal] = []
 static var _scorch_texture: Texture2D
+static var _next_clatter_ms := 0
 
 const _SOUNDS := {
 	BreakMaterial.WOOD: preload("res://kit/sounds/break_wood.wav"),
@@ -88,7 +89,7 @@ static func shatter_box(world_parent: Node, xform: Transform3D, size: Vector3, m
 				var vel := base_velocity + Vector3(randf_range(-1, 1), randf_range(0, 1.5), randf_range(-1, 1))
 				if push_from != Vector3.INF:
 					vel += (pos - push_from).normalized() * randf_range(1.0, 3.0)
-				spawn_piece(world_parent, Transform3D(xform.basis, pos), piece_size, color, density, vel)
+				spawn_piece(world_parent, Transform3D(xform.basis, pos), piece_size, color, density, vel, material)
 
 
 static func _shatter_crate(world_parent: Node, xform: Transform3D, size: Vector3, color: Color,
@@ -122,7 +123,7 @@ static func _shatter_crate(world_parent: Node, xform: Transform3D, size: Vector3
 					if push_from != Vector3.INF:
 						vel += (pos - push_from).normalized() * randf_range(1.0, 3.0)
 					var tint := color.darkened(randf_range(0.0, 0.15))
-					spawn_piece(world_parent, Transform3D(xform.basis, pos), part_piece, tint, 0.6, vel)
+					spawn_piece(world_parent, Transform3D(xform.basis, pos), part_piece, tint, 0.6, vel, BreakMaterial.WOOD)
 
 
 ## Boards nailed across a doorway: each board snaps into two or three pieces.
@@ -141,12 +142,13 @@ static func shatter_planks(world_parent: Node, xform: Transform3D, size: Vector3
 			if push_from != Vector3.INF:
 				vel += (pos - push_from).normalized() * randf_range(1.5, 3.5)
 			spawn_piece(world_parent, Transform3D(xform.basis, pos), Vector3(length * 0.95, plank_h * 0.85, size.z),
-					color.darkened(randf_range(0.0, 0.15)), 0.6, vel)
+					color.darkened(randf_range(0.0, 0.15)), 0.6, vel, BreakMaterial.WOOD)
 
 
 ## Spawns one loose piece of debris.
+## Makes one loose piece of debris. With a material (not -1), it clatters when it lands.
 static func spawn_piece(world_parent: Node, xform: Transform3D, size: Vector3, color: Color,
-		density: float, velocity: Vector3) -> RigidBody3D:
+		density: float, velocity: Vector3, material: int = -1) -> RigidBody3D:
 	var body := RigidBody3D.new()
 	body.collision_layer = KitUtil.LAYER_PROPS
 	body.collision_mask = KitUtil.LAYER_WORLD | KitUtil.LAYER_PROPS
@@ -162,12 +164,30 @@ static func spawn_piece(world_parent: Node, xform: Transform3D, size: Vector3, c
 	box_shape.size = size
 	shape.shape = box_shape
 	body.add_child(shape)
+	if material >= 0:
+		body.contact_monitor = true
+		body.max_contacts_reported = 1
+		body.body_entered.connect(_clatter.bind(body, material))
 	world_parent.add_child(body)
 	body.global_transform = xform
 	body.linear_velocity = velocity
 	body.angular_velocity = Vector3(randf_range(-6, 6), randf_range(-6, 6), randf_range(-6, 6))
 	_track(body, mesh)
 	return body
+
+
+# Pieces landing make small knocks, but only a few at a time, so a big break
+# sounds like a clatter and not like a wall of noise.
+static func _clatter(_other: Node, body: RigidBody3D, material: int) -> void:
+	var speed := body.linear_velocity.length()
+	if speed < 1.2:
+		return
+	var now := Time.get_ticks_msec()
+	if now < _next_clatter_ms:
+		return
+	_next_clatter_ms = now + 70
+	var volume := linear_to_db(clampf(speed / 6.0, 0.1, 0.6) * clampf(body.mass * 2.0, 0.3, 1.0))
+	play_sound_at(body.get_parent(), impact_sound(material), body.global_position, volume)
 
 
 static func _track(body: RigidBody3D, mesh: MeshInstance3D) -> void:
