@@ -1,4 +1,5 @@
 @tool
+@icon("res://kit/icons/water.svg")
 class_name Water
 extends Area3D
 ## 一片水。东西掉进来会浮起来或沉下去，玩家可以在里面游泳。

@@ -1,4 +1,5 @@
 @tool
+@icon("res://kit/icons/step_play_animation.svg")
 class_name StepPlayAnimation
 extends SequenceStep
 ## 让一个 AnimationPlayer 播放动画。适合做比较复杂的动作，比如角色表演、机关运转。

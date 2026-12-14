@@ -1,4 +1,5 @@
 @tool
+@icon("res://kit/icons/trigger.svg")
 class_name Trigger
 extends Area3D
 ## 触发区域。玩家走进这个盒子时触发。

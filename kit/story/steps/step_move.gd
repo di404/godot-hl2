@@ -1,4 +1,5 @@
 @tool
+@icon("res://kit/icons/step_move.svg")
 class_name StepMove
 extends SequenceStep
 ## 把一个物体平滑地移动到另一个位置，比如让角色走过来、让箱子升起、让车开走。

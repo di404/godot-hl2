@@ -1,4 +1,5 @@
 @tool
+@icon("res://kit/icons/step_fade.svg")
 class_name StepFade
 extends SequenceStep
 ## 让屏幕渐渐变黑，或者从黑屏渐渐恢复。

@@ -1,4 +1,5 @@
 @tool
+@icon("res://kit/icons/physics_prop.svg")
 class_name PhysicsProp
 extends RigidBody3D
 ## 物理道具：箱子、桶、球之类的东西。玩家可以推它、拿起它、扔出去。

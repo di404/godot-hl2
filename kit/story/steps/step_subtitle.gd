@@ -1,4 +1,5 @@
 @tool
+@icon("res://kit/icons/step_subtitle.svg")
 class_name StepSubtitle
 extends SequenceStep
 ## 在屏幕下方显示一句字幕，可以同时播放一段配音。

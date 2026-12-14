@@ -1,4 +1,5 @@
 @tool
+@icon("res://kit/icons/pressure_plate.svg")
 class_name PressurePlate
 extends StaticBody3D
 ## 压力板。上面压着的东西够重时就会被压下去，东西拿走后又会弹起来。

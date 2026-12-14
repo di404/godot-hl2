@@ -1,4 +1,5 @@
 @tool
+@icon("res://kit/icons/step_activate.svg")
 class_name StepActivate
 extends SequenceStep
 ## 让一些节点打开、关闭或切换，就像按下按钮一样。

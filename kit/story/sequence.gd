@@ -1,4 +1,5 @@
 @tool
+@icon("res://kit/icons/sequence.svg")
 class_name Sequence
 extends Node
 ## 演出序列：把一段剧情演出拆成一个个“步骤”，从上到下依次执行。

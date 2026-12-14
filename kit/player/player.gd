@@ -1,3 +1,4 @@
+@icon("res://kit/icons/player.svg")
 class_name Player
 extends CharacterBody3D
 ## 第一人称玩家。把 res://kit/player/player.tscn 拖进关卡就能直接玩。

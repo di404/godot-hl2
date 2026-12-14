@@ -1,4 +1,5 @@
 @tool
+@icon("res://kit/icons/seesaw.svg")
 class_name Seesaw
 extends Node3D
 ## 跷跷板。一块木板架在支点上，哪边重就往哪边倒。

@@ -1,4 +1,5 @@
 @tool
+@icon("res://kit/icons/step_play_sound.svg")
 class_name StepPlaySound
 extends SequenceStep
 ## 播放一段声音或音乐。

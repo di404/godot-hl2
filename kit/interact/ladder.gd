@@ -1,4 +1,5 @@
 @tool
+@icon("res://kit/icons/ladder.svg")
 class_name Ladder
 extends Area3D
 ## 梯子。玩家贴着它往前走就会爬上去。

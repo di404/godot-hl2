@@ -1,4 +1,5 @@
 @tool
+@icon("res://kit/icons/door.svg")
 class_name Door
 extends AnimatableBody3D
 ## 门。可以转动打开，也可以滑动打开（比如卷帘门、电梯门、升降平台）。

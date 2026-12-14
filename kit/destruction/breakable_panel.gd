@@ -1,4 +1,5 @@
 @tool
+@icon("res://kit/icons/breakable_panel.svg")
 class_name BreakablePanel
 extends StaticBody3D
 ## 可以打碎的板子：玻璃窗、钉在门口的木板、薄墙。

@@ -1,4 +1,5 @@
 @tool
+@icon("res://kit/icons/push_button.svg")
 class_name PushButton
 extends StaticBody3D
 ## 按钮。玩家看着它按 E 就会按下。

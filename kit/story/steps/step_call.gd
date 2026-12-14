@@ -1,4 +1,5 @@
 @tool
+@icon("res://kit/icons/step_call.svg")
 class_name StepCall
 extends SequenceStep
 ## 调用某个节点上的一个方法。给会写代码的人用，可以让演出做任何事情。

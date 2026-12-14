@@ -1,4 +1,5 @@
 @tool
+@icon("res://kit/icons/checkpoint.svg")
 class_name Checkpoint
 extends Area3D
 ## 存档点。玩家走进这个区域后，死掉或掉出地图时就会从这里重新开始。

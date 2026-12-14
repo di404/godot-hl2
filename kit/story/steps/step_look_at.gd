@@ -1,4 +1,5 @@
 @tool
+@icon("res://kit/icons/step_look_at.svg")
 class_name StepLookAt
 extends SequenceStep
 ## 让玩家的视角平滑地转向某个物体，用来引导玩家看重要的东西。
