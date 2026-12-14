@@ -6,9 +6,15 @@ extends SequenceStep
 ## 目标位置用一个 Marker3D 标出来最方便。
 
 ## 要移动的物体。
-@export var node: Node3D
+@export var node: Node3D:
+	set(value):
+		node = value
+		update_configuration_warnings()
 ## 要移动到哪里。通常用一个 Marker3D。
-@export var to: Node3D
+@export var to: Node3D:
+	set(value):
+		to = value
+		update_configuration_warnings()
 ## 移动要花几秒。
 @export var duration := 2.0
 ## 同时把朝向也转成和目标一样。
@@ -69,3 +75,10 @@ func _walk() -> void:
 		tween.tween_method(func(t: float) -> void:
 			node.global_basis = Basis(face_q.slerp(target_q, t)).scaled(scale), 0.0, 1.0, TURN_TIME)
 	await tween.finished
+
+
+func _step_warnings() -> PackedStringArray:
+	var w := PackedStringArray()
+	if node == null or to == null:
+		w.append("请设置 Node（要移动的东西）和 To（移动到哪里，通常是一个 Marker3D）。")
+	return w

@@ -13,7 +13,10 @@ signal pressed
 
 ## 按下时要通知的节点。可以是门、演出、灯，或者任何有 activate/deactivate/toggle 方法的节点。
 ## 没有这些方法的节点会被显示或隐藏。
-@export var targets: Array[Node] = []
+@export var targets: Array[Node] = []:
+	set(value):
+		targets = value
+		update_configuration_warnings()
 ## 要做的动作。Toggle 是开关切换，Activate 是打开，Deactivate 是关闭。
 @export var action: KitUtil.Action = KitUtil.Action.TOGGLE
 ## 勾选后按钮只能按一次。
@@ -121,3 +124,9 @@ func _rebuild() -> void:
 	shape.size = Vector3(plate, plate, 0.1)
 	_shape.shape = shape
 	_shape.position = Vector3(0, 0, -0.05)
+
+
+func _get_configuration_warnings() -> PackedStringArray:
+	if targets.is_empty() and get_signal_connection_list("pressed").is_empty():
+		return ["Targets 是空的：在这里添加按钮要控制的东西，比如门、灯或演出。"]
+	return []

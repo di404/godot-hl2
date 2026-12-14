@@ -16,7 +16,10 @@ signal triggered
 		size = value
 		_rebuild()
 ## 触发时要通知的节点，比如一段演出、一扇门、一盏灯。
-@export var targets: Array[Node] = []
+@export var targets: Array[Node] = []:
+	set(value):
+		targets = value
+		update_configuration_warnings()
 ## 要做的动作。Activate 是打开或开始，Deactivate 是关闭或停止，Toggle 是切换。
 @export var action: KitUtil.Action = KitUtil.Action.ACTIVATE
 ## 勾选后只触发一次。取消勾选的话，玩家每次走进来都会触发。
@@ -86,3 +89,9 @@ func _rebuild() -> void:
 	elif _preview:
 		_preview.queue_free()
 		_preview = null
+
+
+func _get_configuration_warnings() -> PackedStringArray:
+	if targets.is_empty() and get_signal_connection_list("triggered").is_empty():
+		return ["Targets 是空的：在这里添加玩家走进来时要控制的东西，比如一段演出。（如果你在代码里连接了 triggered 信号，可以忽略这条提示。）"]
+	return []

@@ -16,8 +16,15 @@ func run(_sequence: Sequence) -> void:
 
 
 func _get_configuration_warnings() -> PackedStringArray:
+	var warnings := PackedStringArray()
 	if not get_parent() is Sequence:
-		return ["这个步骤要放在 Sequence 节点下面才会执行。"]
+		warnings.append("这个步骤要放在 Sequence 节点下面才会执行。")
+	warnings.append_array(_step_warnings())
+	return warnings
+
+
+## Override this in a step to point out settings that are missing.
+func _step_warnings() -> PackedStringArray:
 	return []
 
 

@@ -21,7 +21,10 @@ signal released
 ## 玩家站上去算不算。玩家按 70 千克计算。
 @export var count_player := true
 ## 压下时要通知的节点。
-@export var targets: Array[Node] = []
+@export var targets: Array[Node] = []:
+	set(value):
+		targets = value
+		update_configuration_warnings()
 ## 压下时的动作。
 @export var on_press: KitUtil.Action = KitUtil.Action.ACTIVATE
 ## 弹起时的动作。
@@ -128,3 +131,9 @@ func _rebuild() -> void:
 	box.size = Vector3(size.x + 0.1, 0.05, size.y + 0.1)
 	_shape.shape = box
 	_shape.position.y = 0.025
+
+
+func _get_configuration_warnings() -> PackedStringArray:
+	if targets.is_empty() and get_signal_connection_list("pressed").is_empty():
+		return ["Targets 是空的：在这里添加压力板要控制的东西，比如门。"]
+	return []

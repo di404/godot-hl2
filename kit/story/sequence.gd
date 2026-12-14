@@ -23,6 +23,18 @@ var _has_played := false
 var _stop_requested := false
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_CHILD_ORDER_CHANGED and Engine.is_editor_hint():
+		update_configuration_warnings()
+
+
+func _get_configuration_warnings() -> PackedStringArray:
+	for child in get_children():
+		if child is SequenceStep:
+			return []
+	return ["还没有步骤：在这个节点下面添加步骤节点（名字以 Step 开头），比如 StepSubtitle。"]
+
+
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
