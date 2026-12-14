@@ -608,6 +608,29 @@ func is_head_under_water() -> bool:
 	return _head_under
 
 
+# Under water every sound is dull, as if heard through the water.
+func _set_muffled(on: bool) -> void:
+	var bus := AudioServer.get_bus_index("Master")
+	var index := -1
+	for i in AudioServer.get_bus_effect_count(bus):
+		if AudioServer.get_bus_effect(bus, i).resource_name == "Underwater":
+			index = i
+	if index == -1:
+		if not on:
+			return
+		var filter := AudioEffectLowPassFilter.new()
+		filter.resource_name = "Underwater"
+		filter.cutoff_hz = 700.0
+		index = AudioServer.get_bus_effect_count(bus)
+		AudioServer.add_bus_effect(bus, filter, index)
+	AudioServer.set_bus_effect_enabled(bus, index, on)
+
+
+func _exit_tree() -> void:
+	if _head_under:
+		_set_muffled(false)
+
+
 func _swim_move(input: Vector2, delta: float) -> void:
 	var surface := global_position.y + get_water_depth()
 	var float_y := surface - FLOAT_DEPTH
@@ -655,12 +678,15 @@ func _play_swim(volume_db: float) -> void:
 
 # Holding your breath: after air_time seconds under water the player starts to drown.
 func _update_air(delta: float) -> void:
+	var was_under := _head_under
 	_head_under = false
 	var eyes := camera.global_position
 	for water in _waters:
 		if is_instance_valid(water) and water.is_point_under(eyes):
 			_head_under = true
 			break
+	if _head_under != was_under:
+		_set_muffled(_head_under)
 	if _head_under and not _dead:
 		_air -= delta
 		if _air <= 0.0:
