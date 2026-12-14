@@ -38,6 +38,8 @@ func _ready() -> void:
 	_pause_menu.visible = false
 	_underwater.visible = false
 	_air.visible = false
+	if has_node("PauseMenu/Controls"):
+		$PauseMenu/Controls.text = controls_text()
 	# The HUD keeps working while the game is paused, so the pause menu can be used.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	$PauseMenu/Buttons/Resume.pressed.connect(set_paused.bind(false))
@@ -49,6 +51,16 @@ func _ready() -> void:
 	_sensitivity.value_changed.connect(func(_v: float) -> void: _apply_settings())
 	_volume.value_changed.connect(func(_v: float) -> void: _apply_settings())
 	_invert_y.toggled.connect(func(_on: bool) -> void: _apply_settings())
+
+
+## The list of keys shown under the pause menu. It is read from the input map,
+## so it stays right when the keys are changed in the project settings.
+static func controls_text() -> String:
+	var k := func(action: String) -> String: return KitUtil.key_name(action)
+	var move: String = k.call("move_forward") + k.call("move_left") + k.call("move_back") + k.call("move_right")
+	return "%s 移动　%s 跑　%s 跳　%s 蹲　%s 手电筒\n%s 使用、拿起、放下　%s 扔出、推一下　%s 转动拿着的东西" % [
+		move, k.call("sprint"), k.call("jump"), k.call("crouch"), k.call("flashlight"),
+		k.call("interact"), k.call("primary"), k.call("turn_held")]
 
 
 func _player() -> Node:

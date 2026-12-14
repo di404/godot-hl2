@@ -112,6 +112,8 @@ static func key_name(action_name: String) -> String:
 			var code: Key = event.keycode
 			if code == KEY_NONE:
 				code = event.physical_keycode
+			if code == KEY_SPACE:
+				return "空格"
 			return OS.get_keycode_string(code)
 		if event is InputEventMouseButton:
 			match event.button_index:
