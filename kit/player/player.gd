@@ -68,6 +68,8 @@ extends CharacterBody3D
 @export_group("Feel")
 ## 走路时视角上下轻微晃动的幅度。0 是完全不晃。
 @export_range(0.0, 2.0) var view_bob := 1.0
+## 勾选后，离爆炸很近时声音会闷住几秒再慢慢恢复，像耳朵被震到一样。
+@export var explosions_muffle_hearing := true
 ## 脚步声。走路时会轮流随机播放。
 @export var footstep_sounds: Array[AudioStream] = [
 	preload("res://kit/sounds/step1.wav"), preload("res://kit/sounds/step2.wav"),
@@ -104,6 +106,7 @@ var input_locked := false
 var _body_shape: CylinderShape3D
 var _pitch := 0.0
 var _crouching := false
+var _stun := 0.0 # seconds of muffled hearing left after a blast
 var _head_offset := 0.0 # smooths the camera when stepping up or down stairs
 var _spawn_transform: Transform3D
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
@@ -449,7 +452,7 @@ func _on_landed(speed: float) -> void:
 		_step_audio.play()
 	# Water deeper than the knees breaks the fall.
 	if speed > fall_damage_speed and get_water_depth() < 0.6:
-		apply_damage((speed - fall_damage_speed) * 9.0)
+		apply_damage((speed - fall_damage_speed) * 9.0, global_position, Vector3.DOWN, false)
 
 
 func _after_move(wish_velocity: Vector3) -> void:
@@ -636,7 +639,19 @@ func is_head_under_water() -> bool:
 
 
 # Under water every sound is dull, as if heard through the water.
-func _set_muffled(on: bool) -> void:
+# Under water, or for a few seconds after a blast, everything sounds dull.
+func _update_muffle() -> void:
+	var cutoff := 20000.0
+	if _head_under:
+		cutoff = 700.0
+	if _stun > 0.0:
+		# Fully muffled at first, then hearing comes back over the last 1.5 seconds.
+		var k := clampf(_stun / 1.5, 0.0, 1.0)
+		cutoff = minf(cutoff, 400.0 * pow(20000.0 / 400.0, 1.0 - k))
+	_set_muffled(cutoff < 19000.0, cutoff)
+
+
+func _set_muffled(on: bool, cutoff := 700.0) -> void:
 	var bus := AudioServer.get_bus_index("Master")
 	var index := -1
 	for i in AudioServer.get_bus_effect_count(bus):
@@ -647,14 +662,14 @@ func _set_muffled(on: bool) -> void:
 			return
 		var filter := AudioEffectLowPassFilter.new()
 		filter.resource_name = "Underwater"
-		filter.cutoff_hz = 700.0
 		index = AudioServer.get_bus_effect_count(bus)
 		AudioServer.add_bus_effect(bus, filter, index)
+	(AudioServer.get_bus_effect(bus, index) as AudioEffectLowPassFilter).cutoff_hz = cutoff
 	AudioServer.set_bus_effect_enabled(bus, index, on)
 
 
 func _exit_tree() -> void:
-	if _head_under:
+	if _head_under or _stun > 0.0:
 		_set_muffled(false)
 
 
@@ -712,15 +727,16 @@ func _update_air(delta: float) -> void:
 		if is_instance_valid(water) and water.is_point_under(eyes):
 			_head_under = true
 			break
-	if _head_under != was_under:
-		_set_muffled(_head_under)
+	if _head_under != was_under or _stun > 0.0:
+		_stun = maxf(_stun - delta, 0.0)
+		_update_muffle()
 	if _head_under and not _dead:
 		_air -= delta
 		if _air <= 0.0:
 			_drown_timer -= delta
 			if _drown_timer <= 0.0:
 				_drown_timer = 1.5
-				apply_damage(10.0)
+				apply_damage(10.0, global_position, Vector3.ZERO, false)
 	else:
 		_air = minf(_air + delta * 5.0, air_time)
 		_drown_timer = 0.0
@@ -1056,13 +1072,16 @@ func respawn() -> void:
 	_water_jump = 0.0
 	_air_fall_speed = 0.0
 	_was_on_floor = true
+	if _stun > 0.0:
+		_stun = 0.0
+		_update_muffle()
 	health = max_health
 	if hud:
 		hud.set_health(health, max_health)
 
 
 ## Hurts the player. Explosions, heavy flying props and hard landings call this.
-func apply_damage(amount: float, _at := Vector3.INF, direction := Vector3.ZERO, _from_explosion := true) -> void:
+func apply_damage(amount: float, _at := Vector3.INF, direction := Vector3.ZERO, from_explosion := true) -> void:
 	if _dead or amount <= 0.0:
 		return
 	health -= amount
@@ -1071,6 +1090,9 @@ func apply_damage(amount: float, _at := Vector3.INF, direction := Vector3.ZERO, 
 	var side := signf(direction.dot(global_basis.x)) if direction.length() > 0.01 else (1.0 if randf() < 0.5 else -1.0)
 	_punch += Vector2(0.07, -side * 0.05) * strength
 	_play_hands(hurt_sound, linear_to_db(0.4 + 0.6 * strength) - 2.0)
+	if from_explosion and explosions_muffle_hearing and amount >= 10.0:
+		_stun = maxf(_stun, lerpf(1.8, 3.5, strength))
+		_update_muffle()
 	if hud:
 		hud.set_health(health, max_health)
 		hud.flash_damage(clampf(amount / 40.0, 0.0, 1.0))
