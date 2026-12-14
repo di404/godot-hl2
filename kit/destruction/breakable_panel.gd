@@ -79,7 +79,7 @@ func break_apart(from_point := Vector3.INF) -> void:
 	if is_broken:
 		return
 	is_broken = true
-	var parent := get_tree().current_scene
+	var parent := KitUtil.level_of(self)
 	KitDebris.play_sound_at(parent, KitDebris.break_sound(material), global_position)
 	# With a custom mesh, Size still decides how much debris comes out.
 	if material == KitDebris.BreakMaterial.WOOD:

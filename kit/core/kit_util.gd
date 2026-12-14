@@ -104,6 +104,20 @@ static func find_player(tree: SceneTree) -> Node:
 
 
 ## Returns the key name bound to an input action, like "E".
+## Where to put short-lived things like debris, sounds and marks: the level the node is in.
+## Usually that is the current scene. If the level was added some other way,
+## it is the node's topmost parent under the root, so they still go away with the level.
+static func level_of(node: Node) -> Node:
+	var tree := node.get_tree()
+	var scene := tree.current_scene
+	if scene and (scene == node or scene.is_ancestor_of(node)):
+		return scene
+	var top := node
+	while top.get_parent() and top.get_parent() != tree.root:
+		top = top.get_parent()
+	return top
+
+
 static func key_name(action_name: String) -> String:
 	if not InputMap.has_action(action_name):
 		return "?"

@@ -135,7 +135,7 @@ func _finish() -> void:
 	if _audio:
 		_audio.stop()
 	if done_sound:
-		KitDebris.play_sound_at(get_tree().current_scene, done_sound, global_position, -2.0)
+		KitDebris.play_sound_at(KitUtil.level_of(self), done_sound, global_position, -2.0)
 	var others: Array[Node] = []
 	for target in targets:
 		if is_instance_valid(target) and not target.has_method("set_open_amount"):

@@ -956,8 +956,8 @@ func _shove() -> void:
 	var mat = _material_of(target)
 	if mat != null:
 		stream = KitDebris.impact_sound(mat)
-		KitDebris.impact_puff(get_tree().current_scene, hit.position, mat, 4.0)
-	KitDebris.play_sound_at(get_tree().current_scene, stream, hit.position, -4.0)
+		KitDebris.impact_puff(KitUtil.level_of(self), hit.position, mat, 4.0)
+	KitDebris.play_sound_at(KitUtil.level_of(self), stream, hit.position, -4.0)
 	_land_dip = maxf(_land_dip, 0.03)
 	if target is RigidBody3D:
 		target.apply_impulse(dir * shove_force, hit.position - target.global_position)

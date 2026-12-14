@@ -237,7 +237,7 @@ func break_apart() -> void:
 	if _is_broken:
 		return
 	_is_broken = true
-	var world := get_tree().current_scene
+	var world := KitUtil.level_of(self)
 	var xform := global_transform
 	KitDebris.play_sound_at(world, KitDebris.break_sound(material), xform.origin)
 	if explodes:

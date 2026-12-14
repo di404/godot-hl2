@@ -294,8 +294,8 @@ static func explode(world: Node3D, center: Vector3, radius: float, force: float,
 	if player and player.has_method("add_shake"):
 		var near := clampf(1.0 - player.global_position.distance_to(center) / (radius * 3.0), 0.0, 1.0)
 		player.add_shake(near)
-	play_sound_at(world.get_tree().current_scene, _EXPLOSION_SOUND, center, 6.0)
-	_flash(world.get_tree().current_scene, center, radius)
+	play_sound_at(KitUtil.level_of(world), _EXPLOSION_SOUND, center, 6.0)
+	_flash(KitUtil.level_of(world), center, radius)
 	_scorch(world, center, radius)
 
 
@@ -322,7 +322,7 @@ static func _scorch(world: Node3D, center: Vector3, radius: float) -> void:
 	var width := radius * randf_range(0.8, 1.0)
 	decal.size = Vector3(width, 1.0, width)
 	decal.cull_mask = 1
-	world.get_tree().current_scene.add_child(decal)
+	KitUtil.level_of(world).add_child(decal)
 	var normal: Vector3 = hit.normal
 	var side := normal.cross(Vector3.FORWARD if absf(normal.z) < 0.9 else Vector3.RIGHT).normalized()
 	decal.global_transform = Transform3D(Basis(side, normal, side.cross(normal)), hit.position)
