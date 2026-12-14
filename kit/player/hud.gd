@@ -26,6 +26,8 @@ var _fade_tween: Tween
 var _flash_tween: Tween
 var _notice_id := 0
 var _cross_tween: Tween
+# Set by StepChangeLevel: the next level's HUD starts black and fades in.
+static var _fade_in_seconds := 0.0
 
 
 func _ready() -> void:
@@ -33,6 +35,10 @@ func _ready() -> void:
 	_prompt.text = ""
 	_subtitle_box.visible = false
 	_fade.color.a = 0.0
+	if _fade_in_seconds > 0.0 and not Engine.is_editor_hint():
+		_fade.color.a = 1.0
+		fade(false, _fade_in_seconds)
+		_fade_in_seconds = 0.0
 	_damage_flash.color.a = 0.0
 	_notice.text = ""
 	_pause_menu.visible = false
@@ -144,6 +150,11 @@ func fade(to_black: bool, duration := 1.0) -> void:
 	_fade_tween = create_tween()
 	_fade_tween.tween_property(_fade, "color:a", 1.0 if to_black else 0.0, maxf(duration, 0.01))
 	await _fade_tween.finished
+
+
+## Makes the next level start black and fade in over this many seconds.
+static func fade_in_next_level(seconds: float) -> void:
+	_fade_in_seconds = seconds
 
 
 ## Shows the player's health. It turns red when health is low.
