@@ -92,10 +92,7 @@ func open(from_player: Node3D = null) -> void:
 	is_open = true
 	_animate_to(1.0)
 	opened.emit()
-	if close_after > 0.0:
-		await get_tree().create_timer(close_after, false).timeout
-		if is_open:
-			close()
+	_close_later()
 
 
 func close() -> void:
@@ -163,13 +160,51 @@ func _animate_to(target: float) -> void:
 
 
 func _set_amount(t: float) -> void:
-	_amount = t
 	var offset := Transform3D.IDENTITY
 	if motion == Motion.SWING:
 		offset.basis = Basis(Vector3.UP, deg_to_rad(swing_angle * _direction * t))
 	else:
 		offset.origin = slide_offset * t
-	transform = _closed_transform * offset
+	var next := _closed_transform * offset
+	# A door never moves through the player. Closing on them, it swings back
+	# open; opening into them, it stops where it is.
+	if not Engine.is_editor_hint() and t != _amount and is_inside_tree() and _hits_player(next):
+		if _tween:
+			_tween.kill()
+		if t < _amount:
+			is_open = true
+			_animate_to(1.0)
+			_close_later()
+		return
+	_amount = t
+	transform = next
+
+
+func _hits_player(local_xform: Transform3D) -> bool:
+	var parent_xform := (get_parent() as Node3D).global_transform if get_parent() is Node3D else Transform3D.IDENTITY
+	var space := get_world_3d().direct_space_state
+	for child in get_children(true):
+		if not child is CollisionShape3D or child.shape == null:
+			continue
+		var query := PhysicsShapeQueryParameters3D.new()
+		query.shape = child.shape
+		query.transform = parent_xform * local_xform * child.transform
+		query.collision_mask = KitUtil.LAYER_PLAYER
+		query.exclude = [get_rid()]
+		for hit in space.intersect_shape(query, 4):
+			# Someone standing on it (a lift) rides along instead of blocking it.
+			if hit.collider.get("_floor_body") == self:
+				continue
+			return true
+	return false
+
+
+func _close_later() -> void:
+	if close_after <= 0.0:
+		return
+	await get_tree().create_timer(close_after, false).timeout
+	if is_open:
+		close()
 
 
 func _play(stream: AudioStream) -> void:
