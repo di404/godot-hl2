@@ -42,6 +42,10 @@ func _ready() -> void:
 		play.call_deferred()
 
 
+## Set by StepLockPlayer while this sequence holds the player still.
+var locked_player := false
+
+
 ## Plays every enabled step from top to bottom.
 func play() -> void:
 	if is_playing or (play_once and _has_played):
@@ -59,6 +63,13 @@ func play() -> void:
 			await step.run(self)
 		else:
 			step.run(self)
+	# A scene that locked the player always lets go of them at the end,
+	# even if nobody added a step to unlock them.
+	if locked_player:
+		locked_player = false
+		var player := get_player()
+		if player:
+			player.input_locked = false
 	is_playing = false
 	finished.emit()
 
