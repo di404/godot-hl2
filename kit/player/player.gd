@@ -81,6 +81,8 @@ extends CharacterBody3D
 @export var pick_up_sound: AudioStream = preload("res://kit/sounds/pickup.wav")
 ## 扔出东西时的声音。
 @export var throw_sound: AudioStream = preload("res://kit/sounds/throw.wav")
+## 按 E 时面前没有能用、能拿的东西，就发出这个声音。
+@export var use_nothing_sound: AudioStream = preload("res://kit/sounds/use_nothing.wav")
 ## 游泳划水的声音。
 @export var swim_sound: AudioStream = preload("res://kit/sounds/swim.wav")
 ## 开关手电筒时的声音。
@@ -836,14 +838,19 @@ func _use() -> void:
 		return
 	var hit := get_aim()
 	if hit.is_empty():
+		_play_hands(use_nothing_sound, -14.0)
 		return
 	var usable := find_usable(hit.collider)
 	if usable:
 		if not usable.has_method("can_interact") or usable.can_interact(self):
 			usable.interact(self)
+		else:
+			_play_hands(use_nothing_sound, -14.0)
 		return
 	if can_carry(hit.collider):
 		pick_up(hit.collider)
+	else:
+		_play_hands(use_nothing_sound, -14.0)
 
 
 func pick_up(body: RigidBody3D) -> void:
