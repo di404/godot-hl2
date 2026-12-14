@@ -14,6 +14,7 @@ static var _material_cache := {}
 
 ## Sends an action to every target.
 ## Targets with activate()/deactivate()/toggle() methods get those called.
+## Sound players play or stop, particles start or stop, an AnimationPlayer plays or pauses.
 ## Any other Node3D, CanvasItem or light just gets shown or hidden,
 ## so a button can switch a lamp on and off with no code at all.
 static func send(targets: Array, action: Action) -> void:
@@ -27,6 +28,35 @@ static func send(targets: Array, action: Action) -> void:
 			Action.DEACTIVATE: method = "deactivate"
 		if target.has_method(method):
 			target.call(method)
+		elif target is AudioStreamPlayer or target is AudioStreamPlayer3D:
+			# Sounds play and stop.
+			var on: bool = not target.playing if action == Action.TOGGLE else action == Action.ACTIVATE
+			if on:
+				target.play()
+			else:
+				target.stop()
+		elif target is GPUParticles3D or target is CPUParticles3D:
+			# Particles start and stop. One-shot particles fire again.
+			var on: bool = not target.emitting if action == Action.TOGGLE else action == Action.ACTIVATE
+			if on and target.one_shot:
+				target.restart()
+			target.emitting = on
+		elif target is AnimationPlayer:
+			# Plays the animation set as Autoplay, or the first one.
+			var on: bool = not target.is_playing() if action == Action.TOGGLE else action == Action.ACTIVATE
+			if not on:
+				target.pause()
+			elif target.current_animation != "":
+				target.play()
+			else:
+				var anim: String = target.autoplay
+				if anim == "":
+					for name in target.get_animation_list():
+						if name != "RESET":
+							anim = name
+							break
+				if anim != "":
+					target.play(anim)
 		elif "visible" in target:
 			match action:
 				Action.TOGGLE: target.visible = not target.visible
