@@ -1,7 +1,7 @@
 class_name PlayerHUD
 extends CanvasLayer
 ## 玩家的屏幕界面：准星、交互提示、生命值、水下的氧气、受伤时的红屏、字幕、屏幕上方的通知、黑屏淡入淡出和暂停菜单。
-## 按 Esc 打开暂停菜单。
+## 按 Esc 打开暂停菜单，菜单里可以调鼠标灵敏度、音量和鼠标上下反转，这些设置会自动保存。
 ## 想改样式的话，直接打开 hud.tscn 修改里面的节点就行。
 
 @onready var _prompt: Label = $Prompt
@@ -14,6 +14,12 @@ extends CanvasLayer
 @onready var _pause_menu: Control = $PauseMenu
 @onready var _underwater: ColorRect = $Underwater
 @onready var _air: Label = $Air
+@onready var _sensitivity: HSlider = $PauseMenu/Buttons/Settings/Sensitivity
+@onready var _volume: HSlider = $PauseMenu/Buttons/Settings/Volume
+@onready var _invert_y: Button = $PauseMenu/Buttons/InvertY
+
+# Settings chosen in the pause menu are saved here and kept between plays.
+const SETTINGS_PATH := "user://settings.cfg"
 
 var _subtitle_id := 0
 var _fade_tween: Tween
@@ -38,6 +44,44 @@ func _ready() -> void:
 		set_paused(false)
 		get_tree().reload_current_scene())
 	$PauseMenu/Buttons/Quit.pressed.connect(func() -> void: get_tree().quit())
+	_load_settings()
+	_sensitivity.value_changed.connect(func(_v: float) -> void: _apply_settings())
+	_volume.value_changed.connect(func(_v: float) -> void: _apply_settings())
+	_invert_y.toggled.connect(func(_on: bool) -> void: _apply_settings())
+
+
+func _player() -> Node:
+	var parent := get_parent()
+	return parent if parent and "mouse_sensitivity" in parent else null
+
+
+func _load_settings() -> void:
+	var player := _player()
+	var config := ConfigFile.new()
+	var saved := FileAccess.file_exists(SETTINGS_PATH) and config.load(SETTINGS_PATH) == OK
+	var default_sensitivity: float = player.mouse_sensitivity if player else 0.12
+	var default_invert: bool = player.invert_y if player else false
+	_sensitivity.set_value_no_signal(config.get_value("controls", "mouse_sensitivity", default_sensitivity) if saved else default_sensitivity)
+	_invert_y.set_pressed_no_signal(config.get_value("controls", "invert_y", default_invert) if saved else default_invert)
+	_volume.set_value_no_signal(config.get_value("audio", "volume", 1.0) if saved else 1.0)
+	_apply_settings(false)
+
+
+func _apply_settings(save := true) -> void:
+	var player := _player()
+	_invert_y.text = "鼠标上下反转：开" if _invert_y.button_pressed else "鼠标上下反转：关"
+	if player:
+		player.mouse_sensitivity = _sensitivity.value
+		player.invert_y = _invert_y.button_pressed
+	var bus := AudioServer.get_bus_index("Master")
+	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(_volume.value, 0.0001)))
+	AudioServer.set_bus_mute(bus, _volume.value <= 0.0)
+	if save:
+		var config := ConfigFile.new()
+		config.set_value("controls", "mouse_sensitivity", _sensitivity.value)
+		config.set_value("controls", "invert_y", _invert_y.button_pressed)
+		config.set_value("audio", "volume", _volume.value)
+		config.save(SETTINGS_PATH)
 
 
 ## Shows a short hint under the crosshair, like "[E] 开门". Empty text hides it.
