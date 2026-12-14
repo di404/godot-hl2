@@ -60,6 +60,7 @@ var is_open := false
 var _closed_transform: Transform3D
 var _amount := 0.0 # 0 = closed, 1 = open
 var _direction := 1.0
+var _settling := false
 var _tween: Tween
 var _mesh: MeshInstance3D
 var _shape: CollisionShape3D
@@ -151,16 +152,20 @@ func interact(player: Node) -> void:
 		open(player)
 
 
-# A shutter resting on a crate goes on down once the crate is moved away.
+# A shutter resting on a crate (or, when let down by a valve, on the player)
+# goes on down once the way is clear.
 func _keep_closing() -> void:
 	await get_tree().create_timer(0.3, false).timeout
 	if not is_open and _amount > 0.0 and not (_tween and _tween.is_running()):
-		_animate_to(0.0, false)
+		_animate_to(0.0, false, true)
 
 
-func _animate_to(target: float, with_sound := true) -> void:
+# settle: coming down to rest, so it stops on whatever is under it instead of
+# bouncing back open.
+func _animate_to(target: float, with_sound := true, settle := false) -> void:
 	if _tween:
 		_tween.kill()
+	_settling = settle
 	if with_sound:
 		_play(move_sound)
 	var time := absf(target - _amount) * maxf(open_time, 0.01)
@@ -182,8 +187,8 @@ func set_open_amount(fraction: float) -> void:
 	if fraction != _amount:
 		var blocker := _blocker(next, fraction < _amount)
 		if blocker != null:
-			if blocker is RigidBody3D and fraction < _amount:
-				_keep_closing() # resting on a crate; goes on down once it is moved
+			if fraction < _amount:
+				_keep_closing() # resting on a crate or the player; goes on down once the way is clear
 			return
 	_amount = fraction
 	transform = next
@@ -220,7 +225,7 @@ func _set_amount(t: float) -> void:
 			if _tween:
 				_tween.kill()
 			# A shutter coming down on a crate rests on it, so a crate can hold it open.
-			if t < _amount and not blocker is RigidBody3D:
+			if t < _amount and not blocker is RigidBody3D and not _settling:
 				is_open = true
 				_animate_to(1.0)
 				_close_later()
