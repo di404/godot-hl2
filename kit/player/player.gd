@@ -104,7 +104,7 @@ var input_locked := false
 var _body_shape: CylinderShape3D
 var _pitch := 0.0
 var _crouching := false
-var _head_offset := 0.0 # smooths the camera when stepping up stairs
+var _head_offset := 0.0 # smooths the camera when stepping up or down stairs
 var _spawn_transform: Transform3D
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 
@@ -293,7 +293,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	_head_offset = move_toward(_head_offset, 0.0, delta * 3.0)
+	_head_offset = move_toward(_head_offset, 0.0, delta * maxf(3.0, absf(_head_offset) * 14.0))
 	_land_dip = move_toward(_land_dip, 0.0, delta * 0.6)
 	# View bob follows the footsteps: one dip per step, and a small sway left and right.
 	var moving := is_on_floor() and not is_on_ladder() and Vector2(velocity.x, velocity.z).length() > 1.0
@@ -379,7 +379,13 @@ func _walk_move(input: Vector2, delta: float) -> void:
 		_air_fall_speed = maxf(-velocity.y, 0.0)
 	if on_floor and _try_step_up(delta):
 		return
+	var height_before := global_position.y
 	move_and_slide()
+	if on_floor and is_on_floor():
+		# Walking down a step snaps the body down; let the camera follow smoothly.
+		var drop := height_before - global_position.y
+		if drop > 0.08:
+			_head_offset = minf(_head_offset + drop, step_height)
 	_after_move(wish_dir * speed)
 
 
