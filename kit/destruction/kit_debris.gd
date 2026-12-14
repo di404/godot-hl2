@@ -242,3 +242,64 @@ static func _flash(parent: Node, center: Vector3, radius: float) -> void:
 		tween.tween_property(puff, "position", puff.position + Vector3(0, rng.randf_range(1.0, 2.2), 0), life)
 		tween.tween_property(smoke, "albedo_color:a", 0.0, life).set_ease(Tween.EASE_IN)
 	tween.chain().tween_callback(root.queue_free)
+
+
+## A small burst where something hit hard: sparks for metal, dust for wood and concrete.
+## strength is roughly the impact speed in m/s.
+static func impact_puff(parent: Node, at: Vector3, material: BreakMaterial, strength: float) -> void:
+	if material == BreakMaterial.GLASS:
+		return
+	var sparks := material == BreakMaterial.METAL
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.emitting = false
+	p.explosiveness = 1.0
+	p.amount = int(clampf(strength * 3.0, 10.0, 30.0))
+	p.lifetime = 0.45 if sparks else 0.9
+	p.spread = 70.0 if sparks else 180.0
+	p.direction = Vector3.UP
+	p.initial_velocity_min = strength * (0.5 if sparks else 0.1)
+	p.initial_velocity_max = strength * (1.0 if sparks else 0.3)
+	p.gravity = Vector3(0, -9.8, 0) if sparks else Vector3(0, 0.3, 0)
+	p.damping_min = 0.0 if sparks else 2.0
+	p.damping_max = 0.0 if sparks else 3.0
+	p.scale_amount_min = 0.5
+	p.scale_amount_max = 1.0
+	if not sparks:
+		var grow := Curve.new()
+		grow.add_point(Vector2(0, 0.4))
+		grow.add_point(Vector2(1, 1.6))
+		p.scale_amount_curve = grow
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 1))
+	fade.set_color(1, Color(1, 1, 1, 0))
+	p.color_ramp = fade
+	var mesh: PrimitiveMesh
+	if sparks:
+		# Sparks are thin streaks that point the way they fly.
+		var streak := BoxMesh.new()
+		streak.size = Vector3(0.012, 0.12, 0.012)
+		mesh = streak
+		p.particle_flag_align_y = true
+	else:
+		var ball := SphereMesh.new()
+		ball.radius = 0.07
+		ball.height = 0.14
+		ball.radial_segments = 6
+		ball.rings = 3
+		mesh = ball
+	var mat := StandardMaterial3D.new()
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.vertex_color_use_as_albedo = true
+	if sparks:
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = Color(1.0, 0.8, 0.4)
+	else:
+		var tint := default_color(material).lerp(Color(0.6, 0.58, 0.55), 0.6)
+		mat.albedo_color = Color(tint.r, tint.g, tint.b, 0.5)
+	mesh.material = mat
+	p.mesh = mesh
+	parent.add_child(p)
+	p.global_position = at
+	p.emitting = true
+	p.finished.connect(p.queue_free)

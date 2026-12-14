@@ -74,6 +74,7 @@ var _mesh: MeshInstance3D
 var _shape_node: CollisionShape3D
 var _audio: AudioStreamPlayer3D
 var _last_speed := 0.0
+var _last_velocity := Vector3.ZERO
 var _sound_cooldown := 0.0
 var _hp := 0.0
 var _is_broken := false
@@ -101,6 +102,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_sound_cooldown = maxf(_sound_cooldown - delta, 0.0)
 	_last_speed = linear_velocity.length()
+	_last_velocity = linear_velocity
 
 
 func _on_body_entered(body: Node) -> void:
@@ -119,6 +121,9 @@ func _on_body_entered(body: Node) -> void:
 	if _sound_cooldown > 0.0 or _audio == null or _audio.stream == null:
 		return
 	_sound_cooldown = 0.15
+	if speed > 4.0:
+		var reach := size.length() * 0.35 if size.length() > 0.0 else 0.25
+		KitDebris.impact_puff(get_parent(), global_position + _last_velocity.normalized() * reach, material, speed)
 	# Louder and lower for faster hits and heavier props.
 	_audio.volume_db = linear_to_db(clampf(speed / 8.0, 0.15, 1.0))
 	_audio.pitch_scale = clampf(1.4 - mass * 0.02, 0.6, 1.4) * randf_range(0.9, 1.1)
