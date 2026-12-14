@@ -1,8 +1,6 @@
 [gd_scene format=3]
 
-[node name="IndoorArea" type="ReflectionProbe" unique_id=1337068689]
-size = Vector3(6, 3, 6)
-interior = true
-ambient_mode = 2
-ambient_color = Color(0.35, 0.38, 0.45, 1)
-ambient_color_energy = 0.25
+[ext_resource type="Script" path="res://kit/interact/indoor_area.gd" id="1_ochdu"]
+
+[node name="IndoorArea" type="Node3D" unique_id=1538292453]
+script = ExtResource("1_ochdu")
