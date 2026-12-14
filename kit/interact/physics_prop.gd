@@ -81,6 +81,7 @@ enum PropShape {
 ## 设为 0 就不会着火，只在坏掉的那一刻爆炸。
 @export var fuse_time := 3.0
 
+static var _shiny_cache := {}
 var _mesh: MeshInstance3D
 var _shape_node: CollisionShape3D
 var _audio: AudioStreamPlayer3D
@@ -293,11 +294,14 @@ func _rebuild() -> void:
 			s.radius = size.x * 0.5
 			_shape_node.shape = s
 		PropShape.CYLINDER:
-			var m := CylinderMesh.new()
-			m.top_radius = size.x * 0.5
-			m.bottom_radius = size.x * 0.5
-			m.height = size.y
-			_mesh.mesh = m
+			if material == KitDebris.BreakMaterial.GLASS:
+				_mesh.mesh = _bottle_mesh(size.x * 0.5, size.y) # a glass cylinder looks like a bottle
+			else:
+				var m := CylinderMesh.new()
+				m.top_radius = size.x * 0.5
+				m.bottom_radius = size.x * 0.5
+				m.height = size.y
+				_mesh.mesh = m
 			var s := CylinderShape3D.new()
 			s.radius = size.x * 0.5
 			s.height = size.y
@@ -305,4 +309,49 @@ func _rebuild() -> void:
 	if shape == PropShape.BOX and material == KitDebris.BreakMaterial.WOOD and minf(size.x, minf(size.y, size.z)) >= 0.3:
 		_mesh.material_override = KitUtil.crate_material(color, size) # looks like a wooden crate
 	else:
-		_mesh.material_override = KitUtil.color_material(color)
+		_mesh.material_override = _surface_material()
+
+
+# Plain color, a bit shiny for metal and glass.
+func _surface_material() -> StandardMaterial3D:
+	var base := KitUtil.color_material(color)
+	if color.a < 1.0 or material not in [KitDebris.BreakMaterial.METAL, KitDebris.BreakMaterial.GLASS]:
+		return base
+	var key := "%s/%d" % [color.to_html(), material]
+	if _shiny_cache.has(key):
+		return _shiny_cache[key]
+	var mat: StandardMaterial3D = base.duplicate()
+	if material == KitDebris.BreakMaterial.METAL:
+		mat.metallic = 0.55
+		mat.roughness = 0.45
+	else:
+		mat.roughness = 0.08
+		mat.metallic_specular = 1.0
+		mat.rim_enabled = true
+		mat.rim = 0.4
+	_shiny_cache[key] = mat
+	return mat
+
+
+# A round bottle: a body, a shoulder and a neck, as tall and wide as a cylinder of this size.
+static func _bottle_mesh(radius: float, height: float) -> ArrayMesh:
+	var h := height * 0.5
+	var profile := [Vector2(0, -h), Vector2(radius, -h), Vector2(radius, height * 0.12),
+			Vector2(radius * 0.42, height * 0.3), Vector2(radius * 0.36, h), Vector2(0, h)]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var sides := 14
+	for i in profile.size() - 1:
+		var a: Vector2 = profile[i]
+		var b: Vector2 = profile[i + 1]
+		for j in sides:
+			var t0 := TAU * j / sides
+			var t1 := TAU * (j + 1) / sides
+			var a0 := Vector3(cos(t0) * a.x, a.y, sin(t0) * a.x)
+			var a1 := Vector3(cos(t1) * a.x, a.y, sin(t1) * a.x)
+			var b0 := Vector3(cos(t0) * b.x, b.y, sin(t0) * b.x)
+			var b1 := Vector3(cos(t1) * b.x, b.y, sin(t1) * b.x)
+			for v in [a0, b0, b1, a0, b1, a1]:
+				st.add_vertex(v)
+	st.generate_normals()
+	return st.commit()
