@@ -6,7 +6,8 @@ extends Node3D
 ##
 ## 和直接放一个 OmniLight3D 相比，它关着的时候灯泡还在，只是暗着；打开时会先闪几下再亮稳，
 ## 像老旧的灯管一样，演出里“灯亮起来”会更有感觉。
-## 想换成自己的灯具模型，把 MeshInstance3D 作为子节点加进来，自带的灯泡就会消失。
+## 自带的灯具是一盏搪瓷灯罩的吊灯（在 Blender 里做的模型）。
+## 想换成自己的灯具模型，把 MeshInstance3D 作为子节点加进来，自带的灯具就会消失。
 ## 把 Hang Length 设成大于 0，灯就会用一根电线吊在节点下面，被东西碰到时会晃来晃去。
 
 ## 灯现在是不是亮着。
@@ -38,7 +39,7 @@ extends Node3D
 @export var flicker_when_turned_on := true
 ## 大于 0 时，灯用这么长的电线吊着：节点放在天花板上，灯泡在它下面这么远的地方。
 ## 扔东西砸它、推它或者附近爆炸，它都会晃起来，影子也跟着晃。设成 0 就是固定不动的灯。
-## 吊着的灯总是用自带的灯泡，自己加进来的模型会留在天花板上，可以当灯座。
+## 吊着的灯总是用自带的灯具，自己加进来的模型会留在天花板上，可以当灯座。
 @export_range(0.0, 10.0, 0.05, "suffix:m") var hang_length := 0.0:
 	set(value):
 		hang_length = value
@@ -47,6 +48,10 @@ extends Node3D
 @export var switch_sound: AudioStream = preload("res://kit/sounds/lamp.wav")
 
 var _light: OmniLight3D
+const MODEL := preload("res://kit/models/lamp.gltf")
+# How far above the bulb's middle the cord starts, in the Blender file.
+const CORD_TOP := 0.2
+
 var _bulb: MeshInstance3D
 var _bulb_material: StandardMaterial3D
 var _parts: Node3D
@@ -81,26 +86,29 @@ func _rebuild() -> void:
 	_bulb = null
 	_bulb_material = null
 	if _bob or not _has_custom_mesh():
+		var fixture := MODEL.instantiate()
+		holder.add_child(fixture)
+		_bulb = KitUtil.find_part(fixture, "Bulb") as MeshInstance3D
+		# The bulb glows with the light's color, so it gets a material of its own.
 		_bulb_material = StandardMaterial3D.new()
-		_bulb = MeshInstance3D.new()
-		var sphere := SphereMesh.new()
-		sphere.radius = 0.12
-		sphere.height = 0.24
-		_bulb.mesh = sphere
-		_bulb.material_override = _bulb_material
-		# The bulb itself should not block its own light.
-		_bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		holder.add_child(_bulb)
-		var cap := MeshInstance3D.new()
-		var cap_mesh := CylinderMesh.new()
-		cap_mesh.top_radius = 0.05
-		cap_mesh.bottom_radius = 0.08
-		cap_mesh.height = 0.12
-		cap.mesh = cap_mesh
-		cap.position.y = 0.14
-		cap.material_override = KitUtil.color_material(Color(0.2, 0.2, 0.22))
-		cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		holder.add_child(cap)
+		_bulb_material.roughness = 0.2
+		for part: MeshInstance3D in fixture.find_children("*", "MeshInstance3D", true, false):
+			# The bulb and its socket should not block the bulb's own light.
+			if part.name in ["Bulb", "BulbBase", "Socket", "Collar", "Cord"]:
+				part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if _bulb:
+			_bulb.material_override = _bulb_material
+		var cord := KitUtil.find_part(fixture, "Cord") as MeshInstance3D
+		if cord and _bob:
+			# A hanging lamp's cord is stretched from the ceiling to the lamp every frame.
+			KitUtil.take_part(cord)
+			_parts.add_child(cord)
+			_cord = cord
+			_update_cord()
+		elif cord:
+			# A fixed lamp keeps a short piece of cord above it.
+			cord.scale = Vector3(1, 0.5, 1)
+			cord.position = Vector3(0, CORD_TOP + 0.25, 0)
 	_apply(on)
 
 
@@ -128,17 +136,6 @@ func _make_hanging() -> Node3D:
 	var pin := PinJoint3D.new()
 	_parts.add_child(pin)
 	pin.node_b = pin.get_path_to(_bob)
-	_cord = MeshInstance3D.new()
-	var cord_mesh := CylinderMesh.new()
-	cord_mesh.top_radius = 0.008
-	cord_mesh.bottom_radius = 0.008
-	cord_mesh.height = 1.0
-	cord_mesh.radial_segments = 6
-	_cord.mesh = cord_mesh
-	_cord.material_override = KitUtil.color_material(Color(0.08, 0.08, 0.08))
-	_cord.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_parts.add_child(_cord)
-	_update_cord()
 	return _bob
 
 
@@ -150,7 +147,7 @@ func _process(_delta: float) -> void:
 # Stretches the cord from the ceiling to the top of the bulb.
 func _update_cord() -> void:
 	var top := global_position
-	var bottom := _bob.global_position + _bob.global_basis.y * 0.2
+	var bottom := _bob.global_position + _bob.global_basis.y * CORD_TOP
 	var length := maxf(top.distance_to(bottom), 0.01)
 	var up := (top - bottom) / length
 	var side := up.cross(Vector3.FORWARD)

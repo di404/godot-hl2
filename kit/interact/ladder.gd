@@ -20,18 +20,22 @@ extends Area3D
 		_rebuild()
 ## 爬梯子的速度（米/秒）。
 @export var climb_speed := 3.0
-## 显示自动生成的梯子模型。如果你用自己的模型，取消勾选就行，爬梯子的功能不受影响。
+## 显示梯子模型。模板会用 Blender 里做好的扶手、横档、脚垫和墙卡拼出一架和 Height、Width 一样大的梯子。
+## 如果你用自己的模型，取消勾选就行，爬梯子的功能不受影响。
 @export var show_mesh := true:
 	set(value):
 		show_mesh = value
 		_rebuild()
-## 梯子模型的颜色。
+## 梯子扶手的颜色。
 @export var color := Color(0.62, 0.6, 0.55):
 	set(value):
 		color = value
 		_rebuild()
 
-var _mesh: MeshInstance3D
+const MODEL := preload("res://kit/models/ladder.gltf")
+const RUNG_WIDTH := 0.6 # the rung's length in the Blender file
+
+var _visual: Node3D
 var _shape: CollisionShape3D
 
 
@@ -78,27 +82,41 @@ func _rebuild() -> void:
 	_shape.shape = box
 	_shape.position = Vector3(0.0, (height + 0.15) * 0.5, -0.3)
 
+	if _visual:
+		_visual.queue_free()
+		_visual = null
 	if not show_mesh:
-		if _mesh:
-			_mesh.queue_free()
-			_mesh = null
 		return
-	if _mesh == null:
-		_mesh = KitUtil.add_internal(self, MeshInstance3D.new())
-	_mesh.mesh = _build_mesh()
-	_mesh.material_override = KitUtil.color_material(color)
+	_visual = KitUtil.add_internal(self, Node3D.new())
+	_build_visual()
 
 
-func _build_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	var rail := BoxMesh.new()
-	rail.size = Vector3(0.05, height, 0.05)
+# The Blender file holds one of each part: a 1 m rail, a rung, a rubber foot and a wall bracket.
+# The ladder is put together from copies of them.
+func _build_visual() -> void:
+	var parts := MODEL.instantiate()
+	var rail := KitUtil.find_part(parts, "Rail") as MeshInstance3D
+	var rung := KitUtil.find_part(parts, "Rung") as MeshInstance3D
+	var foot := KitUtil.find_part(parts, "Foot") as MeshInstance3D
+	var bracket := KitUtil.find_part(parts, "Bracket") as MeshInstance3D
 	for side in [-0.5, 0.5]:
-		st.append_from(rail, 0, Transform3D(Basis(), Vector3(side * width, height * 0.5, -0.04)))
-	var rung := BoxMesh.new()
-	rung.size = Vector3(width, 0.035, 0.035)
+		var x: float = side * width
+		_copy(rail, Transform3D(Basis.from_scale(Vector3(1, height, 1)), Vector3(x, 0.0, -0.04)))
+		_copy(foot, Transform3D(Basis(), Vector3(x, 0.0, -0.04)))
+		if height > 1.0:
+			_copy(bracket, Transform3D(Basis(), Vector3(x, height - 0.2, -0.04)))
 	var y := 0.3
 	while y < height - 0.05:
-		st.append_from(rung, 0, Transform3D(Basis(), Vector3(0.0, y, -0.04)))
+		_copy(rung, Transform3D(Basis.from_scale(Vector3(width / RUNG_WIDTH, 1, 1)), Vector3(0.0, y, -0.04)))
 		y += 0.3
-	return st.commit()
+	parts.free()
+	KitUtil.paint(_visual, color)
+
+
+func _copy(part: MeshInstance3D, xform: Transform3D) -> void:
+	if part == null:
+		return
+	var copy := MeshInstance3D.new()
+	copy.mesh = part.mesh
+	copy.transform = xform
+	_visual.add_child(copy)

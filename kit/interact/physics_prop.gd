@@ -4,9 +4,10 @@ class_name PhysicsProp
 extends RigidBody3D
 ## 物理道具：箱子、桶、球之类的东西。玩家可以推它、拿起它、扔出去。
 ##
-## 选一个形状，调好大小、颜色和质量（Mass）就行，模型和碰撞会自动生成。
-## 比玩家能拿起的上限（默认 30 千克）更重的道具只能推。
-## 想换成真正的模型，把 .glb 或 .gltf 文件拖到 Model 栏里就行：模型会自动缩放到 Size 的大小，
+## 选一个形状，调好大小、颜色和质量（Mass）就行，模型和碰撞会自动配好。
+## 没有指定模型时，会按形状和材质从模板自带的模型里挑一个：木箱、金属货箱、小铁箱、铁块、木板、
+## 钢柱、皮球、铁桶或玻璃瓶。比玩家能拿起的上限（默认 30 千克）更重的道具只能推。
+## 想换成自己的模型，把 .glb 或 .gltf 文件拖到 Model 栏里就行：模型会自动缩放到 Size 的大小，
 ## 碰撞形状照样按 Shape 和 Size 生成。
 ## 也可以把自己的 MeshInstance3D 和 CollisionShape3D 作为子节点加进来，自动生成的形状就会消失。
 ## 勾选 Breakable 后，它摔得太狠、被砸或被炸时会碎成碎片，还可以在碎掉时掉出别的东西。
@@ -31,13 +32,14 @@ enum PropShape {
 	set(value):
 		size = value
 		_rebuild()
-## 道具的模型（可以不填）。把 .glb 或 .gltf 文件拖到这里，它会被缩放到正好装满 Size，
-## 替换掉自动生成的方块、球或圆柱。碰撞形状还是按 Shape 和 Size 生成，所以 Size 最好和模型的比例差不多。
+## 道具的模型（可以不填）。把 .glb 或 .gltf 文件拖到这里，它会被缩放到正好装满 Size。
+## 不填时按形状和材质用模板自带的模型。碰撞形状还是按 Shape 和 Size 生成，所以 Size 最好和模型的比例差不多。
 @export var model: PackedScene:
 	set(value):
 		model = value
 		_rebuild()
-## 道具的颜色。有模型时只用来给碎片上色，最好选和模型差不多的颜色。
+## 道具的颜色。模板自带模型里刷了漆的部分（比如皮球、小铁箱、金属货箱）会染成这个颜色，
+## 木头和金属零件保持原样。碎片也用这个颜色，最好选和模型差不多的颜色。
 @export var color := Color(0.75, 0.55, 0.3):
 	set(value):
 		color = value
@@ -45,7 +47,6 @@ enum PropShape {
 ## 玩家能不能把它拿起来。取消勾选后只能推。
 @export var can_pick_up := true
 ## 道具是什么做的：木头、玻璃、石头还是金属。决定撞到东西时的声音，以及碎掉时的声音和碎片样子。
-## 木头做的箱子会自动画上木板花纹，看起来就像木箱。
 @export var material := KitDebris.BreakMaterial.WOOD:
 	set(value):
 		material = value
@@ -88,8 +89,6 @@ enum PropShape {
 ## 设为 0 就不会着火，只在坏掉的那一刻爆炸。
 @export var fuse_time := 3.0
 
-static var _shiny_cache := {}
-var _mesh: MeshInstance3D
 var _model_node: Node3D
 var _shape_node: CollisionShape3D
 var _audio: AudioStreamPlayer3D
@@ -279,133 +278,54 @@ func _rebuild() -> void:
 		_model_node.queue_free()
 		_model_node = null
 	if KitUtil.has_custom_shape(self):
-		if _mesh:
-			_mesh.queue_free()
+		if _shape_node:
 			_shape_node.queue_free()
-			_mesh = null
 			_shape_node = null
 		return
-	if _mesh == null:
-		_mesh = KitUtil.add_internal(self, MeshInstance3D.new())
+	if _shape_node == null:
 		_shape_node = KitUtil.add_internal(self, CollisionShape3D.new())
+	var target := size
 	match shape:
 		PropShape.BOX:
-			var m := BoxMesh.new()
-			m.size = size
-			_mesh.mesh = m
 			var s := BoxShape3D.new()
 			s.size = size
 			_shape_node.shape = s
 		PropShape.SPHERE:
-			var m := SphereMesh.new()
-			m.radius = size.x * 0.5
-			m.height = size.x
-			_mesh.mesh = m
 			var s := SphereShape3D.new()
 			s.radius = size.x * 0.5
 			_shape_node.shape = s
+			target = Vector3.ONE * size.x
 		PropShape.CYLINDER:
-			if material == KitDebris.BreakMaterial.GLASS:
-				_mesh.mesh = _bottle_mesh(size.x * 0.5, size.y) # a glass cylinder looks like a bottle
-			else:
-				var m := CylinderMesh.new()
-				m.top_radius = size.x * 0.5
-				m.bottom_radius = size.x * 0.5
-				m.height = size.y
-				_mesh.mesh = m
 			var s := CylinderShape3D.new()
 			s.radius = size.x * 0.5
 			s.height = size.y
 			_shape_node.shape = s
-	if model:
-		_mesh.mesh = null
-		_model_node = KitUtil.add_internal(self, model.instantiate())
-		_fit_model(_model_node)
-		return
-	if shape == PropShape.BOX and material == KitDebris.BreakMaterial.WOOD and minf(size.x, minf(size.y, size.z)) >= 0.3:
-		_mesh.material_override = KitUtil.crate_material(color, size) # looks like a wooden crate
-	else:
-		_mesh.material_override = _surface_material()
+			target = Vector3(size.x, size.y, size.x)
+	_model_node = KitUtil.add_model(self, model if model else _default_model())
+	KitUtil.fit_model(_model_node, target)
+	KitUtil.paint(_model_node, color)
 
 
-# Scales and moves the model so its bounding box exactly fills the prop's size.
-func _fit_model(node: Node3D) -> void:
-	var box := _local_bounds(node, Transform3D.IDENTITY)
-	if box.size.x <= 0.0 or box.size.y <= 0.0 or box.size.z <= 0.0:
-		return
-	var target := size
-	if shape == PropShape.SPHERE:
-		target = Vector3.ONE * size.x
-	elif shape == PropShape.CYLINDER:
-		target = Vector3(size.x, size.y, size.x)
-	var s := target / box.size
-	node.scale = s
-	node.position = -(box.position + box.size * 0.5) * s
-
-
-# The bounding box of every mesh under a node, in that node's own space.
-static func _local_bounds(node: Node, xform: Transform3D) -> AABB:
-	var box := AABB()
-	var found := false
-	for child in node.get_children():
-		if not child is Node3D:
-			continue
-		var t: Transform3D = xform * child.transform
-		var b := AABB()
-		var has := false
-		if child is VisualInstance3D:
-			b = t * child.get_aabb()
-			has = true
-		var inner := _local_bounds(child, t)
-		if inner.size != Vector3.ZERO:
-			b = b.merge(inner) if has else inner
-			has = true
-		if has:
-			box = box.merge(b) if found else b
-			found = true
-	return box
-
-
-# Plain color, a bit shiny for metal and glass.
-func _surface_material() -> StandardMaterial3D:
-	var base := KitUtil.color_material(color)
-	if color.a < 1.0 or material not in [KitDebris.BreakMaterial.METAL, KitDebris.BreakMaterial.GLASS]:
-		return base
-	var key := "%s/%d" % [color.to_html(), material]
-	if _shiny_cache.has(key):
-		return _shiny_cache[key]
-	var mat: StandardMaterial3D = base.duplicate()
+# The kit's own model that best fits the shape, size and material.
+func _default_model() -> PackedScene:
+	match shape:
+		PropShape.SPHERE:
+			return preload("res://kit/models/ball.gltf")
+		PropShape.CYLINDER:
+			if material == KitDebris.BreakMaterial.GLASS:
+				return preload("res://kit/models/bottle/bottle.gltf")
+			return preload("res://kit/models/metal_barrel/metal_barrel.gltf")
+	var longest := maxf(size.x, maxf(size.y, size.z))
+	var shortest := minf(size.x, minf(size.y, size.z))
+	if shortest > 0.0 and longest / shortest > 3.0:
+		# Long and thin: a steel post or a wooden plank.
+		if material == KitDebris.BreakMaterial.METAL:
+			return preload("res://kit/models/post.gltf")
+		return preload("res://kit/models/plank.gltf")
 	if material == KitDebris.BreakMaterial.METAL:
-		mat.metallic = 0.55
-		mat.roughness = 0.45
-	else:
-		mat.roughness = 0.08
-		mat.metallic_specular = 1.0
-		mat.rim_enabled = true
-		mat.rim = 0.4
-	_shiny_cache[key] = mat
-	return mat
-
-
-# A round bottle: a body, a shoulder and a neck, as tall and wide as a cylinder of this size.
-static func _bottle_mesh(radius: float, height: float) -> ArrayMesh:
-	var h := height * 0.5
-	var profile := [Vector2(0, -h), Vector2(radius, -h), Vector2(radius, height * 0.12),
-			Vector2(radius * 0.42, height * 0.3), Vector2(radius * 0.36, h), Vector2(0, h)]
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var sides := 14
-	for i in profile.size() - 1:
-		var a: Vector2 = profile[i]
-		var b: Vector2 = profile[i + 1]
-		for j in sides:
-			var t0 := TAU * j / sides
-			var t1 := TAU * (j + 1) / sides
-			var a0 := Vector3(cos(t0) * a.x, a.y, sin(t0) * a.x)
-			var a1 := Vector3(cos(t1) * a.x, a.y, sin(t1) * a.x)
-			var b0 := Vector3(cos(t0) * b.x, b.y, sin(t0) * b.x)
-			var b1 := Vector3(cos(t1) * b.x, b.y, sin(t1) * b.x)
-			for v in [a0, b0, b1, a0, b1, a1]:
-				st.add_vertex(v)
-	st.generate_normals()
-	return st.commit()
+		if shortest < 0.35:
+			return preload("res://kit/models/iron_weight.gltf")
+		return preload("res://kit/models/metal_crate.gltf")
+	if material == KitDebris.BreakMaterial.WOOD:
+		return preload("res://kit/models/crate.gltf")
+	return preload("res://kit/models/small_box.gltf")

@@ -1,12 +1,38 @@
 # 素材出处和许可
 
-`kit/models` 里的模型和 `kit/sounds` 里的音效全部是 **CC0 1.0（公有领域）** 素材：可以免费用在商业项目里，可以随便修改，也不要求署名。下面还是把每个文件的作者和出处都列出来，方便以后查。
+这个模板里的模型分两种：一种是为这个模板在 Blender 里做的原创模型，另一种是别人发布的 **CC0 1.0（公有领域）** 素材。音效、贴图和粒子图片也全部是 CC0 素材。CC0 素材可以免费用在商业项目里，可以随便修改，也不要求署名，下面还是把每个文件的作者和出处都列出来，方便以后查。
 
-每一条的许可都在素材自己的页面上核对过（Poly Haven 和 Freesound 是逐个页面核对的，Kenney 的音效包里自带写明 CC0 的 License.txt）。下载时 kenney.nl、polyhaven.com 和 freesound.org 本身打不开，所以文件是从 GitHub 上别的开源项目里收录的原始副本取来的，这些项目也都附带了原始的许可说明。"取自"一列写的就是这个 GitHub 项目。
+每一条的许可都在素材自己的页面上核对过（Poly Haven、Freesound 和 Quaternius 是逐个页面核对的，Kenney 的素材包里自带写明 CC0 的 License.txt，ambientCG 的全部素材都是 CC0）。下载时 kenney.nl、polyhaven.com、ambientcg.com 和 freesound.org 本身打不开，所以文件是从 GitHub 上别的开源项目里收录的原始副本取来的，这些项目也都附带了原始的许可说明。"取自"一列写的就是这个 GitHub 项目。
 
-代码、示例关卡、程序生成的外形（木箱、木板、球、门、按钮、梯子、阀门、灯、人形替身）都是这个模板原创的，不在这份清单里。
+## 在 Blender 里做的模型（kit/models）
 
-## 模型（kit/models）
+下面这些模型是为这个模板原创的，每个都有一个 Blender 脚本和保存好的 `.blend` 源文件，放在 `art/blender` 里。在仓库根目录运行 `sh art/blender/build_all.sh` 就能全部重新生成。破墙和混凝土碎片的裂块是用 Blender 自带的 Cell Fracture 插件切出来的。它们用到的贴图在下面"贴图"一节。
+
+| 文件 | 用在哪里 |
+| --- | --- |
+| `push_button.gltf` | 按钮 `PushButton` |
+| `door_wood.gltf`、`door_metal.gltf`、`gate.gltf`、`shutter.gltf` | 门 `Door`（木门、铁门、大铁门、卷帘门） |
+| `ladder.gltf` | 梯子 `Ladder`（扶手、横档按高度和宽度重新排列） |
+| `valve.gltf` | 阀门 `Valve` |
+| `lamp.gltf` | 灯 `Lamp` |
+| `wall_sign.gltf` | 指示牌 `WallSign`（按九宫格拉伸到任意大小） |
+| `pressure_plate.gltf` | 压力板 `PressurePlate` |
+| `seesaw.gltf` | 跷跷板 `Seesaw` |
+| `window_glass.gltf`、`boards.gltf`、`cracked_wall.gltf`、`metal_sheet.gltf` | 可破坏墙板 `BreakablePanel`（玻璃、木板、混凝土、铁皮） |
+| `crate.gltf`、`small_box.gltf`、`metal_crate.gltf`、`iron_weight.gltf`、`post.gltf`、`ball.gltf`、`plank.gltf` | `PhysicsProp` 没有指定模型时按形状和材质自动选用 |
+| `debris.gltf` | 东西碎掉时飞出的碎块 |
+| `speaker.gltf` | 示例关卡里的广播喇叭 |
+
+## 角色（kit/models/character）
+
+`Actor` 节点默认用的角色。人体模型和动作都来自 [Quaternius](https://quaternius.com)，许可 CC0 1.0。原始模型只穿着短裤，所以在 Blender 里给它做了工装衬衫、裤子、靴子和安全帽（`art/blender/character.py`）：衣服是从人体表面裁出来再加厚的，带着原来的蒙皮权重，所以会跟着所有动作一起动。
+
+| 内容 | 原始素材 | 作者 | 许可 | 改动 |
+| --- | --- | --- | --- | --- |
+| 人体 | [Universal Base Characters](https://quaternius.com/packs/universalbasecharacters.html) 里的 Superhero_Male | Quaternius | CC0 1.0 | 加了衣服、靴子和安全帽，去掉被衣服盖住的皮肤，贴图缩到 1024 像素 |
+| 动作 Idle、Walk、Talk、Hit | [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html)（Standard 版）里的 Idle_Loop、Walk_Loop、Idle_Talking_Loop、Hit_Chest | Quaternius | CC0 1.0 | 只改了动作名 |
+
+## 现成的模型（kit/models）
 
 模型来自 [Poly Haven](https://polyhaven.com)，都是 1k 贴图版本。
 
@@ -17,6 +43,27 @@
 | `health_kit` | 医疗包 `health_kit.tscn` | [medical_box](https://polyhaven.com/a/medical_box) | Ulan Cabanilla | CC0 1.0 | 同上 | 只改了文件名 |
 | `supply_box` | 补给箱 `supply_crate.tscn` | [cardboard_box_01](https://polyhaven.com/a/cardboard_box_01) | Rahul Chaudhary | CC0 1.0 | 同上 | 只改了文件名 |
 | `bottle` | 玻璃瓶 `bottle.tscn` | [wine_bottles_01](https://polyhaven.com/a/wine_bottles_01) | Rico Cilliers（模型）、Jurita Burger（标签设计） | CC0 1.0 | 同上 | 原素材是四个酒瓶，只留下了绿色的香槟瓶；贴图缩到 512 像素；Godot 不支持 glTF 的透射材质，所以把玻璃和酒改成了半透明 |
+
+## 贴图（art/textures）
+
+Blender 模型用的贴图，导出时会复制一份到 `kit/models/textures`。都是 1k 或 2k 的版本，缩成了 1024 像素的 JPG，文件名改成了用途。
+
+| 文件 | 原始素材 | 作者 | 许可 | 取自 |
+| --- | --- | --- | --- | --- |
+| `concrete_*` | [Concrete034](https://ambientcg.com/view?id=Concrete034) | ambientCG | CC0 1.0 | [petroulacl/fps-asset-kit](https://github.com/petroulacl/fps-asset-kit) |
+| `concrete_rough_*` | [Concrete048](https://ambientcg.com/view?id=Concrete048) | ambientCG | CC0 1.0 | 同上 |
+| `metal_brushed_*` | [Metal055A](https://ambientcg.com/view?id=Metal055A) | ambientCG | CC0 1.0 | 同上 |
+| `metal_dark_*` | [Metal063](https://ambientcg.com/view?id=Metal063) | ambientCG | CC0 1.0 | 同上 |
+| `metal_polished_*` | [Metal049A](https://ambientcg.com/view?id=Metal049A) | ambientCG | CC0 1.0 | 同上 |
+| `plaster_*` | [Plaster001](https://ambientcg.com/view?id=Plaster001) | ambientCG | CC0 1.0 | 同上 |
+| `wood_stained_*` | [Wood092](https://ambientcg.com/view?id=Wood092) | ambientCG | CC0 1.0 | 同上 |
+| `diamond_plate_*` | [Metal Plate](https://polyhaven.com/a/metal_plate) | Poly Haven | CC0 1.0 | [kns98/LightingComposer](https://github.com/kns98/LightingComposer) |
+| `leather_*` | [Brown Leather](https://polyhaven.com/a/brown_leather) | Poly Haven | CC0 1.0 | 同上 |
+| `wood_planks_*` | [Wood Planks](https://polyhaven.com/a/wood_planks) | Poly Haven | CC0 1.0 | 同上 |
+
+## 粒子图片（kit/effects）
+
+爆炸、火、烟、火花、灰尘、水花和焦痕用的图片，来自 Kenney 的 [Particle Pack](https://kenney.nl/assets/particle-pack)，许可 CC0 1.0，原始许可文件放在 `kit/effects/KENNEY_PARTICLE_PACK_LICENSE.txt`。取自 [devloglogan/MultiplayerFPSTutorial](https://github.com/devloglogan/MultiplayerFPSTutorial)。文件名和原包里一样，没有改动。
 
 ## 音效（kit/sounds）
 
@@ -43,11 +90,6 @@
 | `locked.wav` | metalLatch | RPG Audio | 同上 |
 | `door.wav` | doorOpen_1 | RPG Audio | 同上 |
 | `valve.wav` | creak1、creak2、creak3 接在一起 | RPG Audio | 同上 |
-| `use_nothing.wav` | error_006 | [Interface Sounds](https://kenney.nl/assets/interface-sounds) | [Balanced0/Outpost-Zero](https://github.com/Balanced0/Outpost-Zero) |
-| `flashlight.wav` | switch_002 | Interface Sounds | 同上 |
-| `lamp.wav` | switch_003 | Interface Sounds | 同上 |
-| `heal.wav` | confirmation_002 | Interface Sounds | 同上 |
-| `ambient_room.wav`（循环） | spaceEngineLow_000，加了低通滤波，变成低沉的嗡嗡声 | [Sci-fi Sounds](https://kenney.nl/assets/sci-fi-sounds) | [jnhyatt/space-shooter](https://github.com/jnhyatt/space-shooter) |
 
 ### Freesound 录音
 
@@ -64,4 +106,9 @@
 | `ambient_wind.wav`（循环） | [706471](https://freesound.org/people/bruno.auzet/sounds/706471/) strong wind on coastal path | bruno.auzet | 同上 |
 | `ambient_water.wav`（循环） | [260263](https://freesound.org/people/richardemoore/sounds/260263/) WavesOnTheShore | richardemoore | 同上 |
 | `scrape_wood.wav`（循环） | [481861](https://freesound.org/people/craigsmith/sounds/481861/) Drag Wood Box on Wood Floor | craigsmith | [vittorioromeo/quakevr](https://github.com/vittorioromeo/quakevr) |
+| `use_nothing.wav` | [617019](https://freesound.org/people/dynamique/sounds/617019/) Rustle of rough fabric（截了一小段） | dynamique | [huynguyen03dev/godot-ai-playground](https://github.com/huynguyen03dev/godot-ai-playground) |
+| `flashlight.wav` | [502506](https://freesound.org/people/Rudmer_Rotteveel/sounds/502506/) Small_Flashlight_Click_on_Fast | Rudmer_Rotteveel | 同上 |
+| `ambient_room.wav`（循环） | [451064](https://freesound.org/people/kyles/sounds/451064/) room tone medium basement industrial | kyles | 同上 |
+| `lamp.wav` | [556765](https://freesound.org/people/jashngooyen/sounds/556765/) Desk Lamp Switch On | jashngooyen | [devilsir/devilsir.github.io](https://github.com/devilsir/devilsir.github.io) |
+| `heal.wav` | [252263](https://freesound.org/people/Reitanna/sounds/252263/) velcro（撕开医疗包的魔术贴） | Reitanna | [originalbeam/tiki-tiki-amogus-fps](https://github.com/originalbeam/tiki-tiki-amogus-fps) |
 | `scrape_metal.wav`（循环） | [844755](https://freesound.org/people/MeanRaccoon/sounds/844755/) steel plate dragging on wooden floor | MeanRaccoon | 同上 |

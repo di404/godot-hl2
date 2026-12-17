@@ -4,7 +4,8 @@ class_name BreakablePanel
 extends StaticBody3D
 ## 可以打碎的板子：玻璃窗、钉在门口的木板、薄墙。
 ##
-## 选好材质和大小就能用。东西砸上去、玩家用左键敲、或者旁边有东西爆炸，
+## 选好材质和大小就能用。每种材质都有一个在 Blender 里做好的模型：夹丝玻璃、钉在一起的旧木板、
+## 带裂缝的水泥墙和带加强筋的铁皮，会拉伸到 Size 的大小。东西砸上去、玩家用左键敲、或者旁边有东西爆炸，
 ## 都会让它受到伤害，血量（Health）用完就碎掉，变成满地的碎片。
 ## 玻璃很容易碎，木板要多砸几下，水泥墙一般要靠爆炸。
 ## 碎掉时 Break Targets 里的节点会收到动作，也会发出 broken 信号，
@@ -23,7 +24,8 @@ signal broken
 	set(value):
 		size = value
 		_rebuild()
-## 颜色。留空（完全透明的黑色）时使用材质的默认颜色。
+## 颜色。留空（完全透明的黑色）时使用模型本来的颜色。填了颜色时，玻璃和铁皮会染成这个颜色，
+## 碎片也用这个颜色。
 @export var color := Color(0, 0, 0, 0):
 	set(value):
 		color = value
@@ -41,7 +43,7 @@ signal broken
 
 var is_broken := false
 var _health := 0.0
-var _mesh: MeshInstance3D
+var _model: Node3D
 var _shape: CollisionShape3D
 
 
@@ -103,74 +105,31 @@ func toggle() -> void:
 func _rebuild() -> void:
 	if not is_inside_tree():
 		return
+	if _model:
+		_model.queue_free()
+		_model = null
 	if KitUtil.has_custom_shape(self):
-		if _mesh:
-			_mesh.queue_free()
+		if _shape:
 			_shape.queue_free()
-			_mesh = null
 			_shape = null
 		return
-	if _mesh == null:
-		_mesh = KitUtil.add_internal(self, MeshInstance3D.new())
+	if _shape == null:
 		_shape = KitUtil.add_internal(self, CollisionShape3D.new())
-	_mesh.material_override = KitUtil.color_material(get_color())
-	if material == KitDebris.BreakMaterial.WOOD:
-		_mesh.mesh = _plank_mesh()
-	elif material == KitDebris.BreakMaterial.CONCRETE:
-		_mesh.mesh = _cracked_mesh()
-		_mesh.material_override = null
-	else:
-		var box := BoxMesh.new()
-		box.size = size
-		_mesh.mesh = box
 	var shape := BoxShape3D.new()
 	shape.size = size
 	_shape.shape = shape
+	_model = KitUtil.add_model(self, _model_scene())
+	KitUtil.fit_model(_model, size)
+	if color.a > 0.0:
+		KitUtil.paint(_model, color)
 
 
-# Wooden panels look like boards nailed across with small gaps.
-func _plank_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7 # same look every time
-	var count := maxi(1, roundi(size.y / 0.22))
-	var plank_h := size.y / count
-	for i in count:
-		var plank := BoxMesh.new()
-		plank.size = Vector3(size.x * rng.randf_range(0.97, 1.0), plank_h * 0.85, size.z)
-		var y := -size.y * 0.5 + plank_h * (i + 0.5)
-		st.append_from(plank, 0, Transform3D(Basis(Vector3.FORWARD, rng.randf_range(-0.03, 0.03)), Vector3(0, y, 0)))
-	return st.commit()
-
-
-# Concrete panels look cracked: uneven chunks with dark cracks between them,
-# so players can tell the wall is weak.
-func _cracked_mesh() -> ArrayMesh:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 11
-	var mesh := ArrayMesh.new()
-	var back := BoxMesh.new()
-	back.size = Vector3(size.x, size.y, size.z * 0.6)
-	var st := SurfaceTool.new()
-	st.append_from(back, 0, Transform3D())
-	st.commit(mesh)
-	mesh.surface_set_material(0, KitUtil.color_material(get_color().darkened(0.7)))
-
-	var chunks := SurfaceTool.new()
-	var cols := maxi(1, roundi(size.x / 0.45))
-	var rows := maxi(1, roundi(size.y / 0.45))
-	var cell := Vector2(size.x / cols, size.y / rows)
-	for x in cols:
-		for y in rows:
-			var gap := 0.02
-			var chunk := BoxMesh.new()
-			chunk.size = Vector3(cell.x - gap * rng.randf_range(1.0, 2.5), cell.y - gap * rng.randf_range(1.0, 2.5),
-					size.z * rng.randf_range(0.85, 1.0))
-			var center := Vector3(-size.x * 0.5 + cell.x * (x + 0.5), -size.y * 0.5 + cell.y * (y + 0.5), 0)
-			center += Vector3(rng.randf_range(-0.01, 0.01), rng.randf_range(-0.01, 0.01), 0)
-			var tilt := Basis.from_euler(Vector3(rng.randf_range(-0.04, 0.04), rng.randf_range(-0.04, 0.04),
-					rng.randf_range(-0.05, 0.05)))
-			chunks.append_from(chunk, 0, Transform3D(tilt, center))
-	chunks.commit(mesh)
-	mesh.surface_set_material(1, KitUtil.color_material(get_color()))
-	return mesh
+func _model_scene() -> PackedScene:
+	match material:
+		KitDebris.BreakMaterial.WOOD:
+			return preload("res://kit/models/boards.gltf")
+		KitDebris.BreakMaterial.CONCRETE:
+			return preload("res://kit/models/cracked_wall.gltf")
+		KitDebris.BreakMaterial.METAL:
+			return preload("res://kit/models/metal_sheet.gltf")
+	return preload("res://kit/models/window_glass.gltf")

@@ -4,9 +4,10 @@ class_name Door
 extends AnimatableBody3D
 ## 门。可以转动打开，也可以滑动打开（比如卷帘门、电梯门、升降平台）。
 ##
-## 节点的原点就是门轴，在门的左下角。默认会自动生成一块门板，
-## 大小用 Size 调整。如果你想用自己的模型，把 MeshInstance3D 和 CollisionShape3D
-## 作为子节点加进来，自动门板就会消失。
+## 节点的原点就是门轴，在门的左下角。门的模型默认按打开方式挑选：转动的是木门，
+## 向上滑开的是卷帘门，其他滑动门是铁门。模型会拉伸到 Size 的大小，也可以在 Model 栏里换成别的模型。
+## 如果你想完全用自己的模型和碰撞，把 MeshInstance3D 和 CollisionShape3D 作为子节点加进来，
+## 自带的门就会消失。
 ## 玩家看着门按 E 可以开关（可以关闭这个功能），按钮、触发区和演出步骤也可以控制它。
 
 signal opened
@@ -17,12 +18,18 @@ enum Motion {
 	SLIDE, ## 沿着 Slide Offset 平移打开。
 }
 
-## 门板大小（宽、高、厚）。只对自动生成的门板有效。
+## 门的大小（宽、高、厚）。模型会拉伸到这个大小，碰撞也按它生成。
 @export var size := Vector3(1.0, 2.1, 0.1):
 	set(value):
 		size = value
 		_rebuild()
-## 门板颜色。
+## 门的模型（可以不填）。不填时按打开方式用模板自带的木门、铁门或卷帘门。
+## 模型的原点要在门的左下角，门板朝 X 和 Y 方向展开，厚度方向在 Z 上居中。
+@export var model: PackedScene:
+	set(value):
+		model = value
+		_rebuild()
+## 门上刷漆部分的颜色（铁门和卷帘门）。木门保持木头本色。
 @export var color := Color(0.55, 0.42, 0.3):
 	set(value):
 		color = value
@@ -30,13 +37,19 @@ enum Motion {
 
 @export_group("Opening")
 ## 打开方式：转动或滑动。
-@export var motion := Motion.SWING
+@export var motion := Motion.SWING:
+	set(value):
+		motion = value
+		_rebuild()
 ## 转动门打开的角度。
 @export_range(-180.0, 180.0, 1.0, "suffix:°") var swing_angle := 100.0
 ## 勾选后，玩家亲手开门时门总是朝远离玩家的方向转开。
 @export var swing_away_from_player := true
 ## 滑动门打开时移动多远，用门自己的坐标方向表示。比如 (0, 2, 0) 表示向上升 2 米。
-@export var slide_offset := Vector3(1.0, 0.0, 0.0)
+@export var slide_offset := Vector3(1.0, 0.0, 0.0):
+	set(value):
+		slide_offset = value
+		_rebuild()
 ## 开门或关门要花几秒。
 @export var open_time := 0.8
 ## 游戏开始时门就是开着的。
@@ -63,7 +76,15 @@ var _direction := 1.0
 var _settling := false
 var _close_pending := false
 var _tween: Tween
-var _mesh: MeshInstance3D
+# How big each of the kit's doors was made in Blender (width, height, thickness of the slab).
+const BUILT_SIZE := {
+	"res://kit/models/door_wood.gltf": Vector3(1.0, 2.1, 0.08),
+	"res://kit/models/door_metal.gltf": Vector3(2.0, 3.0, 0.2),
+	"res://kit/models/gate.gltf": Vector3(4.0, 3.5, 0.25),
+	"res://kit/models/shutter.gltf": Vector3(2.0, 2.2, 0.1),
+}
+
+var _model: Node3D
 var _shape: CollisionShape3D
 var _audio: AudioStreamPlayer3D
 
@@ -287,24 +308,35 @@ func _play(stream: AudioStream) -> void:
 func _rebuild() -> void:
 	if not is_inside_tree():
 		return
+	if _model:
+		_model.queue_free()
+		_model = null
 	if KitUtil.has_custom_shape(self):
-		if _mesh:
-			_mesh.queue_free()
+		if _shape:
 			_shape.queue_free()
-			_mesh = null
 			_shape = null
 		return
-	if _mesh == null:
-		_mesh = KitUtil.add_internal(self, MeshInstance3D.new())
+	if _shape == null:
 		_shape = KitUtil.add_internal(self, CollisionShape3D.new())
-	var box := BoxMesh.new()
-	box.size = size
-	_mesh.mesh = box
-	_mesh.material_override = KitUtil.color_material(color)
 	var shape := BoxShape3D.new()
 	shape.size = size
 	_shape.shape = shape
 	# The hinge is the bottom-left corner, so the slab sits to the right of it.
-	var center := Vector3(size.x * 0.5, size.y * 0.5, 0.0)
-	_mesh.position = center
-	_shape.position = center
+	_shape.position = Vector3(size.x * 0.5, size.y * 0.5, 0.0)
+	# The model's origin is its bottom-left corner too. It is stretched to the door's size.
+	_model = KitUtil.add_model(self, model if model else _default_model())
+	var built: Vector3 = BUILT_SIZE.get(_model.scene_file_path, Vector3.ZERO)
+	if built == Vector3.ZERO:
+		# Someone else's model: measure it. Handles that stick out count too.
+		built = KitUtil.local_bounds(_model, Transform3D.IDENTITY).size
+	if built.x > 0.0 and built.y > 0.0 and built.z > 0.0:
+		_model.scale = size / built
+	KitUtil.paint(_model, color)
+
+
+func _default_model() -> PackedScene:
+	if motion == Motion.SWING:
+		return preload("res://kit/models/door_wood.gltf")
+	if _comes_down() or slide_offset.y > 0.0:
+		return preload("res://kit/models/shutter.gltf")
+	return preload("res://kit/models/door_metal.gltf")

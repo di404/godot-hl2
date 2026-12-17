@@ -102,16 +102,12 @@ func splash(at: Vector3, strength := 4.0) -> void:
 	drops.gravity = Vector3(0, -9.8, 0)
 	drops.scale_amount_min = 0.6
 	drops.scale_amount_max = 1.2
-	var drop_mesh := SphereMesh.new()
-	drop_mesh.radius = 0.04
-	drop_mesh.height = 0.08
-	drop_mesh.radial_segments = 6
-	drop_mesh.rings = 3
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.85, 0.93, 1.0, 0.8)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	drop_mesh.material = mat
+	# Each drop is a soft round sprite from the Kenney Particle Pack.
+	var drop_mesh := QuadMesh.new()
+	drop_mesh.size = Vector2(0.09, 0.09)
+	drop_mesh.material = KitDebris.sprite_material(preload("res://kit/effects/circle_05.png"))
 	drops.mesh = drop_mesh
+	drops.color = Color(0.85, 0.93, 1.0, 0.8)
 	get_parent().add_child(drops)
 	drops.global_position = at
 	drops.emitting = true

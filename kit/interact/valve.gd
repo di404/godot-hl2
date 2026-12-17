@@ -31,7 +31,7 @@ signal turned
 @export var prompt := "按住转动"
 
 @export_group("Look")
-## 转轮的半径（米）。
+## 转轮的半径（米）。整个阀门会按这个大小缩放。
 @export_range(0.1, 1.0, 0.01, "suffix:m") var radius := 0.28:
 	set(value):
 		radius = value
@@ -52,6 +52,9 @@ var progress := 0.0
 var _turner: Node3D # the player who is turning it right now
 var _done := false
 var _was_full := false
+const MODEL := preload("res://kit/models/valve.gltf")
+const MODEL_RADIUS := 0.28 # the wheel's radius in the Blender file
+
 var _wheel: Node3D
 var _parts: Array[Node] = []
 var _shape: CollisionShape3D
@@ -155,67 +158,22 @@ func _rebuild() -> void:
 	_shape = null
 	if KitUtil.has_custom_shape(self):
 		return
-	var metal := KitUtil.color_material(Color(0.25, 0.26, 0.28))
-	var paint := KitUtil.color_material(color)
-	# A short stem out of the wall
-	var stem := MeshInstance3D.new()
-	var stem_mesh := CylinderMesh.new()
-	stem_mesh.top_radius = 0.035
-	stem_mesh.bottom_radius = 0.035
-	stem_mesh.height = 0.14
-	stem.mesh = stem_mesh
-	stem.material_override = metal
-	stem.rotation.x = PI * 0.5
-	stem.position = Vector3(0, 0, -0.07)
-	_parts.append(KitUtil.add_internal(self, stem))
-	var plate := MeshInstance3D.new()
-	var plate_mesh := CylinderMesh.new()
-	plate_mesh.top_radius = 0.09
-	plate_mesh.bottom_radius = 0.09
-	plate_mesh.height = 0.03
-	plate.mesh = plate_mesh
-	plate.material_override = metal
-	plate.rotation.x = PI * 0.5
-	plate.position = Vector3(0, 0, -0.015)
-	_parts.append(KitUtil.add_internal(self, plate))
-	# The wheel: a ring, two spokes and a hub. It turns around the stem.
-	_wheel = KitUtil.add_internal(self, Node3D.new())
-	_wheel.position = Vector3(0, 0, -0.15)
-	_parts.append(_wheel)
-	var ring := MeshInstance3D.new()
-	var ring_mesh := TorusMesh.new()
-	ring_mesh.inner_radius = radius - 0.035
-	ring_mesh.outer_radius = radius
-	ring.mesh = ring_mesh
-	ring.material_override = paint
-	ring.rotation.x = PI * 0.5
-	_wheel.add_child(ring)
-	for angle in [0.0, PI * 0.5]:
-		var spoke := MeshInstance3D.new()
-		var spoke_mesh := BoxMesh.new()
-		spoke_mesh.size = Vector3(radius * 2.0 - 0.03, 0.03, 0.025)
-		spoke.mesh = spoke_mesh
-		spoke.material_override = paint
-		spoke.rotation.z = angle
-		_wheel.add_child(spoke)
-	var hub := MeshInstance3D.new()
-	var hub_mesh := CylinderMesh.new()
-	hub_mesh.top_radius = 0.05
-	hub_mesh.bottom_radius = 0.05
-	hub_mesh.height = 0.05
-	hub.mesh = hub_mesh
-	hub.material_override = metal
-	hub.rotation.x = PI * 0.5
-	_wheel.add_child(hub)
-	_wheel.rotation.z = -progress * turns * TAU
+	# The flange, stem and wheel come from the Blender file. The wheel turns around the stem.
+	var model := KitUtil.add_model(self, MODEL)
+	model.scale = Vector3.ONE * (radius / MODEL_RADIUS)
+	_parts.append(model)
+	KitUtil.paint(model, color)
+	_wheel = KitUtil.find_part(model, "Wheel")
+	if _wheel:
+		_wheel.rotation.z = -progress * turns * TAU
 	# One round shape covers the whole wheel, so it is easy to look at.
 	_shape = CollisionShape3D.new()
 	var shape := CylinderShape3D.new()
 	shape.radius = radius
-	shape.height = 0.2
+	shape.height = 0.2 * radius / MODEL_RADIUS
 	_shape.shape = shape
 	_shape.rotation.x = PI * 0.5
-	_shape.position = Vector3(0, 0, -0.1)
+	_shape.position = Vector3(0, 0, -0.1 * radius / MODEL_RADIUS)
 	_parts.append(KitUtil.add_internal(self, _shape))
 
 

@@ -83,19 +83,6 @@ static func color_material(color: Color) -> StandardMaterial3D:
 	return mat
 
 
-## A wooden crate material: a frame and boards on every face of a box of this size.
-static func crate_material(color: Color, size: Vector3) -> ShaderMaterial:
-	var key := "crate%s%s" % [color.to_html(), size]
-	if _material_cache.has(key):
-		return _material_cache[key]
-	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://kit/materials/crate.gdshader")
-	mat.set_shader_parameter("albedo", color)
-	mat.set_shader_parameter("box_size", size)
-	_material_cache[key] = mat
-	return mat
-
-
 ## Returns the player in the current scene, or null.
 static func find_player(tree: SceneTree) -> Node:
 	if tree == null:
@@ -151,3 +138,94 @@ static func has_custom_shape(node: Node) -> bool:
 		if child is MeshInstance3D or child is CollisionShape3D or child is CSGShape3D:
 			return true
 	return false
+
+
+## Puts a copy of a model under parent as a generated child that is hidden from the
+## scene tree and never saved. The kit's own models live in res://kit/models/.
+static func add_model(parent: Node, scene: PackedScene) -> Node3D:
+	return add_internal(parent, scene.instantiate()) as Node3D
+
+
+## Finds a named part of a model, like the cap of a button. null when there is none.
+static func find_part(model: Node, part: String) -> Node3D:
+	if model == null:
+		return null
+	return model.find_child(part, true, false) as Node3D
+
+
+## Takes a part out of its model so it can be moved under another node.
+static func take_part(part: Node) -> Node:
+	part.get_parent().remove_child(part)
+	part.owner = null
+	for child in part.find_children("*", "", true, false):
+		child.owner = null
+	return part
+
+
+## Gives the painted parts of a model a color.
+## In the kit's Blender files, a material whose name starts with "Paint" is painted;
+## wood, bolts, glass edges and the like keep their own look.
+static func paint(model: Node, color: Color) -> void:
+	if model == null:
+		return
+	var meshes := model.find_children("*", "MeshInstance3D", true, false)
+	if model is MeshInstance3D:
+		meshes.append(model)
+	for mesh: MeshInstance3D in meshes:
+		if mesh.mesh == null:
+			continue
+		for i in mesh.mesh.get_surface_count():
+			var mat := mesh.mesh.surface_get_material(i)
+			if mat is BaseMaterial3D and mat.resource_name.begins_with("Paint"):
+				mesh.set_surface_override_material(i, _painted(mat, color))
+
+
+static func _painted(mat: BaseMaterial3D, color: Color) -> BaseMaterial3D:
+	var key := "paint%d/%s" % [mat.get_instance_id(), color.to_html()]
+	if _material_cache.has(key):
+		return _material_cache[key]
+	var copy: BaseMaterial3D = mat.duplicate()
+	var tint := color
+	if mat.albedo_texture:
+		# A textured surface is darker than its color, so the tint is lifted to match.
+		tint = Color(minf(color.r * 1.7, 1.0), minf(color.g * 1.7, 1.0), minf(color.b * 1.7, 1.0))
+	tint.a = mat.albedo_color.a
+	copy.albedo_color = tint
+	_material_cache[key] = copy
+	return copy
+
+
+## Scales and moves a model so its bounding box exactly fills a box of this size,
+## centered on the parent's origin.
+static func fit_model(node: Node3D, target: Vector3) -> void:
+	node.scale = Vector3.ONE
+	node.position = Vector3.ZERO
+	var box := local_bounds(node, Transform3D.IDENTITY)
+	if box.size.x <= 0.0 or box.size.y <= 0.0 or box.size.z <= 0.0:
+		return
+	var s := target / box.size
+	node.scale = s
+	node.position = -(box.position + box.size * 0.5) * s
+
+
+## The bounding box of every mesh under a node, in that node's own space.
+static func local_bounds(node: Node, xform: Transform3D) -> AABB:
+	var box := AABB()
+	var found := false
+	for child in node.get_children():
+		if not child is Node3D:
+			continue
+		var t: Transform3D = xform * child.transform
+		var b := AABB()
+		var has := false
+		if child is VisualInstance3D:
+			b = t * child.get_aabb()
+			has = true
+		var inner := local_bounds(child, t)
+		if inner.size != Vector3.ZERO:
+			b = b.merge(inner) if has else inner
+			has = true
+		if has:
+			box = box.merge(b) if found else b
+			found = true
+	return box

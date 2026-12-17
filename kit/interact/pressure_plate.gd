@@ -31,7 +31,7 @@ signal released
 @export var on_release: KitUtil.Action = KitUtil.Action.DEACTIVATE
 ## 勾选后压下一次就一直保持压下，不会再弹起。
 @export var stay_pressed := false
-## 板子的颜色。
+## 踏板防滑面的颜色。
 @export var color := Color(0.85, 0.65, 0.15):
 	set(value):
 		color = value
@@ -39,8 +39,11 @@ signal released
 
 var is_pressed := false
 
-var _base: MeshInstance3D
-var _pad: MeshInstance3D
+const MODEL := preload("res://kit/models/pressure_plate.gltf")
+const MODEL_SIZE := 1.4 # the pad's width in the Blender file
+
+var _model: Node3D
+var _pad: Node3D
 var _shape: CollisionShape3D
 var _sensor: Area3D
 var _pad_tween: Tween
@@ -112,20 +115,17 @@ func _move_pad(y: float) -> void:
 func _rebuild() -> void:
 	if not is_inside_tree():
 		return
-	if _base == null:
-		_base = KitUtil.add_internal(self, MeshInstance3D.new())
-		_pad = KitUtil.add_internal(self, MeshInstance3D.new())
+	if _model:
+		_model.queue_free()
+	if _shape == null:
 		_shape = KitUtil.add_internal(self, CollisionShape3D.new())
-	var base_mesh := BoxMesh.new()
-	base_mesh.size = Vector3(size.x + 0.1, 0.04, size.y + 0.1)
-	_base.mesh = base_mesh
-	_base.position.y = 0.02
-	_base.material_override = KitUtil.color_material(Color(0.22, 0.22, 0.24))
-	var pad_mesh := BoxMesh.new()
-	pad_mesh.size = Vector3(size.x, 0.06, size.y)
-	_pad.mesh = pad_mesh
-	_pad.position.y = PAD_DOWN if is_pressed else PAD_UP
-	_pad.material_override = KitUtil.color_material(color)
+	# A steel tray with a pad in it that sinks when weighed down. The tray is a little wider than the pad.
+	_model = KitUtil.add_model(self, MODEL)
+	_model.scale = Vector3(size.x / MODEL_SIZE, 1, size.y / MODEL_SIZE)
+	KitUtil.paint(_model, color)
+	_pad = KitUtil.find_part(_model, "Pad")
+	if _pad:
+		_pad.position.y = PAD_DOWN if is_pressed else PAD_UP
 	# The collision stays low and flat so things rest on it without bouncing.
 	var box := BoxShape3D.new()
 	box.size = Vector3(size.x + 0.1, 0.05, size.y + 0.1)

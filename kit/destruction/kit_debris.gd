@@ -19,8 +19,27 @@ static var max_scorch_marks := 24
 
 static var _alive: Array[RigidBody3D] = []
 static var _scorches: Array[Decal] = []
-static var _scorch_texture: Texture2D
 static var _next_clatter_ms := 0
+static var _pieces := {} # material -> the debris meshes modelled in Blender for it
+static var _sprite_materials := {}
+
+# Broken pieces, modelled in Blender: a few chunks for each material, each one fitting a 1 m box.
+const _DEBRIS_MODEL := preload("res://kit/models/debris.gltf")
+const _PIECE_NAMES := {
+	BreakMaterial.WOOD: "Wood",
+	BreakMaterial.GLASS: "Glass",
+	BreakMaterial.CONCRETE: "Concrete",
+	BreakMaterial.METAL: "Metal",
+}
+# Sprites from the Kenney Particle Pack (CC0) for fire, smoke, sparks and scorch marks.
+const _SMOKE := [preload("res://kit/effects/smoke_02.png"), preload("res://kit/effects/smoke_04.png"),
+		preload("res://kit/effects/smoke_07.png")]
+const _FIRE := preload("res://kit/effects/fire_01.png")
+const _FLAME := preload("res://kit/effects/flame_05.png")
+const _FLASH := preload("res://kit/effects/star_06.png")
+const _DOT := preload("res://kit/effects/circle_05.png")
+const _DIRT := preload("res://kit/effects/dirt_01.png")
+const _SCORCH := [preload("res://kit/effects/scorch_02.png"), preload("res://kit/effects/scorch_03.png")]
 
 const _SOUNDS := {
 	BreakMaterial.WOOD: preload("res://kit/sounds/break_wood.wav"),
@@ -145,7 +164,6 @@ static func shatter_planks(world_parent: Node, xform: Transform3D, size: Vector3
 					color.darkened(randf_range(0.0, 0.15)), 0.6, vel, BreakMaterial.WOOD)
 
 
-## Spawns one loose piece of debris.
 ## Makes one loose piece of debris. With a material (not -1), it clatters when it lands.
 static func spawn_piece(world_parent: Node, xform: Transform3D, size: Vector3, color: Color,
 		density: float, velocity: Vector3, material: int = -1) -> RigidBody3D:
@@ -154,10 +172,9 @@ static func spawn_piece(world_parent: Node, xform: Transform3D, size: Vector3, c
 	body.collision_mask = KitUtil.LAYER_WORLD | KitUtil.LAYER_PROPS
 	body.mass = clampf(size.x * size.y * size.z * 1000.0 * density, 0.05, 20.0)
 	var mesh := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = size
-	mesh.mesh = box
-	mesh.material_override = KitUtil.color_material(color)
+	mesh.mesh = _piece_mesh(material)
+	mesh.scale = size # every piece in the Blender file fits a 1 m box
+	KitUtil.paint(mesh, color) # glass and painted metal take the color; wood and concrete keep their look
 	body.add_child(mesh)
 	var shape := CollisionShape3D.new()
 	var box_shape := BoxShape3D.new()
@@ -174,6 +191,44 @@ static func spawn_piece(world_parent: Node, xform: Transform3D, size: Vector3, c
 	body.angular_velocity = Vector3(randf_range(-6, 6), randf_range(-6, 6), randf_range(-6, 6))
 	_track(body, mesh)
 	return body
+
+
+# One of the broken pieces modelled for this material, picked at random.
+static func _piece_mesh(material: int) -> Mesh:
+	if _pieces.is_empty():
+		var model := _DEBRIS_MODEL.instantiate()
+		for kind: int in _PIECE_NAMES:
+			var meshes: Array[Mesh] = []
+			for part: MeshInstance3D in model.find_children(_PIECE_NAMES[kind] + "*", "MeshInstance3D", true, false):
+				meshes.append(part.mesh)
+			_pieces[kind] = meshes
+		model.free()
+	var list: Array = _pieces.get(material if material >= 0 else BreakMaterial.CONCRETE, [])
+	return list.pick_random() if not list.is_empty() else null
+
+
+## A material for a camera-facing sprite. Particles tint it with their color.
+static func sprite_material(texture: Texture2D, additive := false) -> StandardMaterial3D:
+	var key := "%d/%s" % [texture.get_instance_id(), additive]
+	if _sprite_materials.has(key):
+		return _sprite_materials[key]
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	if additive:
+		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.vertex_color_use_as_albedo = true
+	mat.albedo_texture = texture
+	_sprite_materials[key] = mat
+	return mat
+
+
+static func _sprite(texture: Texture2D, size: float, additive := false) -> QuadMesh:
+	var quad := QuadMesh.new()
+	quad.size = Vector2(size, size)
+	quad.material = sprite_material(texture, additive)
+	return quad
 
 
 # Pieces landing make small knocks, but only a few at a time, so a big break
@@ -306,20 +361,10 @@ static func _scorch(world: Node3D, center: Vector3, radius: float) -> void:
 	var hit := world.get_world_3d().direct_space_state.intersect_ray(ray)
 	if hit.is_empty():
 		return
-	if _scorch_texture == null:
-		var gradient := Gradient.new()
-		gradient.set_color(0, Color(0.02, 0.02, 0.02, 0.9))
-		gradient.set_color(1, Color(0.05, 0.04, 0.03, 0.0))
-		gradient.add_point(0.55, Color(0.04, 0.035, 0.03, 0.6))
-		var texture := GradientTexture2D.new()
-		texture.gradient = gradient
-		texture.fill = GradientTexture2D.FILL_RADIAL
-		texture.fill_from = Vector2(0.5, 0.5)
-		texture.fill_to = Vector2(1.0, 0.5)
-		_scorch_texture = texture
 	var decal := Decal.new()
-	decal.texture_albedo = _scorch_texture
-	var width := radius * randf_range(0.8, 1.0)
+	decal.texture_albedo = _SCORCH.pick_random()
+	decal.modulate = Color(0.06, 0.05, 0.04, 0.9) # the sprite is white; the mark is soot
+	var width := radius * randf_range(0.9, 1.2)
 	decal.size = Vector3(width, 1.0, width)
 	decal.cull_mask = 1
 	KitUtil.level_of(world).add_child(decal)
@@ -346,45 +391,74 @@ static func _flash(parent: Node, center: Vector3, radius: float) -> void:
 	light.light_energy = 8.0
 	light.omni_range = radius * 2.5
 	root.add_child(light)
-	var ball := MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.5
-	sphere.height = 1.0
-	ball.mesh = sphere
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(1.0, 0.75, 0.3, 0.9)
-	ball.material_override = mat
-	root.add_child(ball)
 	var tween := root.create_tween().set_parallel(true)
-	tween.tween_property(ball, "scale", Vector3.ONE * radius * 0.9, 0.25)
-	tween.tween_property(mat, "albedo_color:a", 0.0, 0.35)
 	tween.tween_property(light, "light_energy", 0.0, 0.5)
-	# Smoke puffs that grow, drift up and fade.
-	var rng := RandomNumberGenerator.new()
-	for i in 10:
-		var puff := MeshInstance3D.new()
-		var puff_mesh := SphereMesh.new()
-		puff_mesh.radius = 0.5
-		puff_mesh.height = 1.0
-		puff_mesh.radial_segments = 12
-		puff_mesh.rings = 6
-		puff.mesh = puff_mesh
-		var smoke := StandardMaterial3D.new()
-		smoke.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		var grey := rng.randf_range(0.25, 0.4)
-		smoke.albedo_color = Color(grey, grey, grey, 0.4)
-		puff.material_override = smoke
-		puff.position = Vector3(rng.randf_range(-0.9, 0.9), rng.randf_range(0.0, 0.8), rng.randf_range(-0.9, 0.9))
-		puff.scale = Vector3.ONE * 0.4
-		root.add_child(puff)
-		var life := rng.randf_range(1.8, 3.0)
-		tween.tween_property(puff, "scale", Vector3.ONE * rng.randf_range(1.2, 2.2), life) \
-				.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-		tween.tween_property(puff, "position", puff.position + Vector3(0, rng.randf_range(1.0, 2.2), 0), life)
-		tween.tween_property(smoke, "albedo_color:a", 0.0, life).set_ease(Tween.EASE_IN)
+	# A bright star of light and a ball of fire that blow up and fade in a moment.
+	for layer in [[_FLASH, radius * 1.6, Color(1.0, 0.85, 0.6), 0.25], [_FIRE, radius * 1.1, Color(1.0, 0.6, 0.25), 0.45]]:
+		var sprite := MeshInstance3D.new()
+		sprite.mesh = _sprite(layer[0], 1.0, true)
+		sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mat: StandardMaterial3D = sprite_material(layer[0], true).duplicate()
+		mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		mat.vertex_color_use_as_albedo = false
+		mat.albedo_color = layer[2]
+		sprite.material_override = mat
+		sprite.scale = Vector3.ONE * layer[1] * 0.3
+		root.add_child(sprite)
+		tween.tween_property(sprite, "scale", Vector3.ONE * layer[1], layer[3]).set_ease(Tween.EASE_OUT)
+		tween.tween_property(mat, "albedo_color:a", 0.0, layer[3]).set_ease(Tween.EASE_IN)
+	# Smoke that billows up and fades, and a spray of hot sparks.
+	for texture in _SMOKE:
+		var smoke := _burst(root, _sprite(texture, 1.6), 5, 2.8)
+		smoke.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		smoke.emission_sphere_radius = radius * 0.2
+		smoke.direction = Vector3.UP
+		smoke.spread = 60.0
+		smoke.initial_velocity_min = 0.6
+		smoke.initial_velocity_max = 1.8
+		smoke.gravity = Vector3(0, 0.35, 0)
+		smoke.damping_min = 0.6
+		smoke.damping_max = 1.0
+		smoke.angle_min = -180.0
+		smoke.angle_max = 180.0
+		smoke.scale_amount_curve = _curve(0.5, 2.4)
+		smoke.color_ramp = _fade(Color(0.22, 0.21, 0.2, 0.75), Color(0.45, 0.44, 0.43, 0.0))
+	var sparks := _burst(root, _sprite(_DOT, 0.07, true), 28, 0.9)
+	sparks.spread = 180.0
+	sparks.initial_velocity_min = 4.0
+	sparks.initial_velocity_max = 9.0
+	sparks.gravity = Vector3(0, -9.8, 0)
+	sparks.color_ramp = _fade(Color(1.0, 0.85, 0.5, 1.0), Color(1.0, 0.35, 0.1, 0.0))
+	tween.chain().tween_interval(2.6)
 	tween.chain().tween_callback(root.queue_free)
+
+
+# A one-shot burst of particles that starts right away.
+static func _burst(parent: Node, mesh: Mesh, amount: int, lifetime: float) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.explosiveness = 0.95
+	p.amount = amount
+	p.lifetime = lifetime
+	p.mesh = mesh
+	parent.add_child(p)
+	p.emitting = true
+	return p
+
+
+static func _curve(from: float, to: float) -> Curve:
+	var curve := Curve.new()
+	curve.max_value = maxf(from, to)
+	curve.add_point(Vector2(0, from))
+	curve.add_point(Vector2(1, to))
+	return curve
+
+
+static func _fade(from: Color, to: Color) -> Gradient:
+	var ramp := Gradient.new()
+	ramp.set_color(0, from)
+	ramp.set_color(1, to)
+	return ramp
 
 
 ## A small burst where something hit hard: sparks for metal, dust for wood and concrete.
@@ -409,39 +483,18 @@ static func impact_puff(parent: Node, at: Vector3, material: BreakMaterial, stre
 	p.scale_amount_min = 0.5
 	p.scale_amount_max = 1.0
 	if not sparks:
-		var grow := Curve.new()
-		grow.add_point(Vector2(0, 0.4))
-		grow.add_point(Vector2(1, 1.6))
-		p.scale_amount_curve = grow
-	var fade := Gradient.new()
-	fade.set_color(0, Color(1, 1, 1, 1))
-	fade.set_color(1, Color(1, 1, 1, 0))
-	p.color_ramp = fade
-	var mesh: PrimitiveMesh
+		p.scale_amount_curve = _curve(0.4, 1.6)
 	if sparks:
-		# Sparks are thin streaks that point the way they fly.
-		var streak := BoxMesh.new()
-		streak.size = Vector3(0.012, 0.12, 0.012)
-		mesh = streak
-		p.particle_flag_align_y = true
+		# Sparks are small hot dots that fall as they cool.
+		p.mesh = _sprite(_DOT, 0.04, true)
+		p.color_ramp = _fade(Color(1.0, 0.85, 0.5, 1.0), Color(1.0, 0.35, 0.1, 0.0))
 	else:
-		var ball := SphereMesh.new()
-		ball.radius = 0.07
-		ball.height = 0.14
-		ball.radial_segments = 6
-		ball.rings = 3
-		mesh = ball
-	var mat := StandardMaterial3D.new()
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.vertex_color_use_as_albedo = true
-	if sparks:
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = Color(1.0, 0.8, 0.4)
-	else:
+		# Dust: a little puff of smoke, and grit for concrete.
+		p.mesh = _sprite(_DIRT if material == BreakMaterial.CONCRETE else _SMOKE[1], 0.3)
+		p.angle_min = -180.0
+		p.angle_max = 180.0
 		var tint := default_color(material).lerp(Color(0.6, 0.58, 0.55), 0.6)
-		mat.albedo_color = Color(tint.r, tint.g, tint.b, 0.5)
-	mesh.material = mat
-	p.mesh = mesh
+		p.color_ramp = _fade(Color(tint.r, tint.g, tint.b, 0.55), Color(tint.r, tint.g, tint.b, 0.0))
 	parent.add_child(p)
 	p.global_position = at
 	p.emitting = true
@@ -478,18 +531,9 @@ static func make_fire(parent: Node3D, offset: Vector3, width := 0.4) -> Node3D:
 	ramp.add_point(0.4, Color(1.0, 0.45, 0.1, 0.9))
 	ramp.set_color(ramp.get_point_count() - 1, Color(0.3, 0.1, 0.05, 0.0))
 	p.color_ramp = ramp
-	var ball := SphereMesh.new()
-	ball.radius = 0.12
-	ball.height = 0.24
-	ball.radial_segments = 6
-	ball.rings = 3
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mat.vertex_color_use_as_albedo = true
-	ball.material = mat
-	p.mesh = ball
+	p.mesh = _sprite(_FLAME, 0.4, true)
+	p.angle_min = -12.0
+	p.angle_max = 12.0
 	root.add_child(p)
 	var light := OmniLight3D.new()
 	light.name = "Light"

@@ -29,12 +29,12 @@ signal pressed
 @export var prompt := "按下"
 
 @export_group("Look")
-## 按钮的边长（米）。
+## 按钮帽的边长（米）。整个按钮（底板、螺丝和按钮帽）会按这个大小缩放。
 @export var size := 0.18:
 	set(value):
 		size = value
 		_rebuild()
-## 按钮颜色。
+## 按钮帽的颜色。
 @export var color := Color(0.85, 0.18, 0.12):
 	set(value):
 		color = value
@@ -44,8 +44,11 @@ signal pressed
 
 var _used := false
 var _cooling := false
-var _cap: MeshInstance3D
-var _base: MeshInstance3D
+const MODEL := preload("res://kit/models/push_button.gltf")
+const MODEL_SIZE := 0.18 # the cap's width in the Blender file
+
+var _model: Node3D
+var _cap: Node3D
 var _shape: CollisionShape3D
 var _audio: AudioStreamPlayer3D
 
@@ -89,7 +92,7 @@ func _animate_press() -> void:
 		return
 	var rest := _cap.position
 	var tween := create_tween()
-	tween.tween_property(_cap, "position:z", -0.03, 0.06)
+	tween.tween_property(_cap, "position:z", rest.z + 0.025, 0.06) # pushed into the wall
 	tween.tween_interval(0.12)
 	tween.tween_property(_cap, "position:z", rest.z, 0.15)
 
@@ -97,33 +100,26 @@ func _animate_press() -> void:
 func _rebuild() -> void:
 	if not is_inside_tree():
 		return
-	if KitUtil.has_custom_shape(self):
-		for n in [_cap, _base, _shape]:
-			if n:
-				n.queue_free()
+	if _model:
+		_model.queue_free()
+		_model = null
 		_cap = null
-		_base = null
-		_shape = null
+	if KitUtil.has_custom_shape(self):
+		if _shape:
+			_shape.queue_free()
+			_shape = null
 		return
-	if _cap == null:
-		_base = KitUtil.add_internal(self, MeshInstance3D.new())
-		_cap = KitUtil.add_internal(self, MeshInstance3D.new())
+	if _shape == null:
 		_shape = KitUtil.add_internal(self, CollisionShape3D.new())
+	_model = KitUtil.add_model(self, MODEL)
+	_model.scale = Vector3.ONE * (size / MODEL_SIZE)
+	_cap = KitUtil.find_part(_model, "Cap")
+	KitUtil.paint(_model, color)
 	var plate := size * 1.7
-	var base_mesh := BoxMesh.new()
-	base_mesh.size = Vector3(plate, plate, 0.04)
-	_base.mesh = base_mesh
-	_base.material_override = KitUtil.color_material(Color(0.2, 0.2, 0.22))
-	_base.position = Vector3(0, 0, -0.02)
-	var cap_mesh := BoxMesh.new()
-	cap_mesh.size = Vector3(size, size, 0.06)
-	_cap.mesh = cap_mesh
-	_cap.material_override = KitUtil.color_material(color)
-	_cap.position = Vector3(0, 0, -0.06)
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(plate, plate, 0.1)
+	shape.size = Vector3(plate, plate, size * 0.5)
 	_shape.shape = shape
-	_shape.position = Vector3(0, 0, -0.05)
+	_shape.position = Vector3(0, 0, -size * 0.25)
 
 
 func _get_configuration_warnings() -> PackedStringArray:

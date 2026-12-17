@@ -34,6 +34,9 @@ extends Node3D
 		_rebuild()
 
 const POST_HEIGHT := 1.1
+const MODEL := preload("res://kit/models/wall_sign.gltf")
+const EDGE := 0.04 # how wide the rounded rim is in the Blender file
+const THICK := 0.03 # how thick the board is
 
 var _parts: Node3D
 
@@ -58,22 +61,10 @@ func _rebuild() -> void:
 			w += 0.5 if ch.unicode_at(0) < 128 else 1.0
 		widest = maxf(widest, w)
 	var board_size := Vector3(widest * text_size + text_size * 2.7, lines.size() * text_size * 1.35 + text_size * 1.9, 0.04)
-	var center := Vector3(0, board_size.y * 0.5 + POST_HEIGHT, 0) if on_post else Vector3.ZERO
-	if on_post:
-		var pole := MeshInstance3D.new()
-		var pole_mesh := BoxMesh.new()
-		pole_mesh.size = Vector3(0.08, POST_HEIGHT, 0.08)
-		pole.mesh = pole_mesh
-		pole.material_override = KitUtil.color_material(Color(0.2, 0.2, 0.22))
-		pole.position = Vector3(0, POST_HEIGHT * 0.5, -0.03)
-		_parts.add_child(pole)
-	var board := MeshInstance3D.new()
-	var board_mesh := BoxMesh.new()
-	board_mesh.size = board_size
-	board.mesh = board_mesh
-	board.material_override = KitUtil.color_material(board_color)
-	board.position = center + Vector3(0, 0, 0.0 if on_post else board_size.z * 0.5)
-	_parts.add_child(board)
+	board_size.z = THICK
+	# On a wall the back of the board touches the wall; on a post the post stands behind it.
+	var center := Vector3(0, board_size.y * 0.5 + POST_HEIGHT, 0) if on_post else Vector3(0, 0, THICK * 0.5)
+	_build_board(board_size, center)
 	var label := Label3D.new()
 	label.text = text
 	label.font_size = 26
@@ -83,5 +74,47 @@ func _rebuild() -> void:
 	label.double_sided = false
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.line_spacing = 26 * 0.35
-	label.position = center + Vector3(0, 0, (board_size.z * 0.5 if on_post else board_size.z) + 0.005)
+	label.position = center + Vector3(0, 0, THICK * 0.5 + 0.008)
 	_parts.add_child(label)
+
+
+# The Blender file holds the pieces of a board: a 1 m square panel, a 1 m top edge,
+# a 1 m side edge, one rounded corner with its screw, and a post.
+# The board is put together from them at any size, like a picture frame.
+func _build_board(board_size: Vector3, center: Vector3) -> void:
+	var pieces := MODEL.instantiate()
+	var inner := Vector2(maxf(board_size.x - EDGE * 2.0, 0.01), maxf(board_size.y - EDGE * 2.0, 0.01))
+	var half := inner * 0.5
+	_piece(pieces, "Panel", center, Vector3(inner.x, inner.y, 1))
+	for sx in [-1.0, 1.0]:
+		for sy in [-1.0, 1.0]:
+			# The corner is modelled for the top right. Mirroring it makes the other three.
+			_piece(pieces, "Corner", center + Vector3(half.x * sx, half.y * sy, 0), Vector3(sx, sy, 1))
+	for sy in [-1.0, 1.0]:
+		_piece(pieces, "EdgeH", center + Vector3(0, half.y * sy, 0), Vector3(inner.x, sy, 1))
+	for sx in [-1.0, 1.0]:
+		_piece(pieces, "EdgeV", center + Vector3(half.x * sx, 0, 0), Vector3(sx, inner.y, 1))
+	if on_post:
+		# The post reaches up behind the board to its middle.
+		var post := _piece(pieces, "Post", Vector3(0, 0, -THICK * 0.5 - 0.035), Vector3.ONE)
+		if post:
+			post.scale.y = center.y / maxf(post.get_aabb().end.y, 0.01)
+	pieces.free()
+	KitUtil.paint(_parts, board_color)
+
+
+func _piece(pieces: Node, part: String, at: Vector3, scale: Vector3) -> MeshInstance3D:
+	var source := KitUtil.find_part(pieces, part) as MeshInstance3D
+	if source == null:
+		return null
+	var copy := MeshInstance3D.new()
+	copy.mesh = source.mesh
+	copy.transform = Transform3D(Basis.from_scale(scale), at)
+	_parts.add_child(copy)
+	for child in source.get_children():
+		if child is MeshInstance3D:
+			var extra := MeshInstance3D.new()
+			extra.mesh = child.mesh
+			extra.transform = child.transform
+			copy.add_child(extra)
+	return copy

@@ -40,6 +40,9 @@
 [ext_resource type="PackedScene" path="res://kit/prefabs/explosive_barrel.tscn" id="40_expbr"]
 [ext_resource type="PackedScene" path="res://kit/prefabs/metal_barrel.tscn" id="41_metbr"]
 [ext_resource type="PackedScene" path="res://kit/prefabs/bottle.tscn" id="42_bottl"]
+[ext_resource type="PackedScene" path="res://kit/models/speaker.gltf" id="50_spkr"]
+[ext_resource type="PackedScene" path="res://kit/models/small_box.gltf" id="51_smbox"]
+[ext_resource type="PackedScene" path="res://kit/models/gate.gltf" id="52_gate"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_c5tes"]
 sky_top_color = Color(0.35, 0.45, 0.6, 1)
@@ -57,29 +60,6 @@ ambient_light_energy = 0.6
 tonemap_mode = 2
 ssao_enabled = true
 glow_enabled = true
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2rvax"]
-albedo_color = Color(0.2, 0.21, 0.23, 1)
-roughness = 0.75
-
-[sub_resource type="BoxMesh" id="BoxMesh_y7h7q"]
-size = Vector3(1, 0.6, 0.3)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0y0ah"]
-albedo_color = Color(0.05, 0.05, 0.05, 1)
-roughness = 0.75
-
-[sub_resource type="BoxMesh" id="BoxMesh_1h3fn"]
-size = Vector3(0.8, 0.04, 0.02)
-
-[sub_resource type="BoxMesh" id="BoxMesh_7yjvu"]
-size = Vector3(0.8, 0.04, 0.02)
-
-[sub_resource type="BoxMesh" id="BoxMesh_r4sg0"]
-size = Vector3(0.8, 0.04, 0.02)
-
-[sub_resource type="BoxMesh" id="BoxMesh_cawqi"]
-size = Vector3(0.8, 0.04, 0.02)
 
 [node name="DemoLevel" type="Node3D" unique_id=854744513]
 
@@ -586,6 +566,7 @@ collision_mask = 7
 mass = 3.0
 script = ExtResource("5_dct8b")
 size = Vector3(0.4, 0.4, 0.4)
+model = ExtResource("51_smbox")
 color = Color(0.35, 0.55, 0.75, 1)
 
 [node name="SmallBox2" type="RigidBody3D" parent="Props" unique_id=1776895647]
@@ -595,6 +576,7 @@ collision_mask = 7
 mass = 3.0
 script = ExtResource("5_dct8b")
 size = Vector3(0.4, 0.4, 0.4)
+model = ExtResource("51_smbox")
 color = Color(0.35, 0.55, 0.75, 1)
 
 [node name="Ball1" type="RigidBody3D" parent="Props" unique_id=771734048]
@@ -889,6 +871,7 @@ size = Vector3(4, 3.5, 0.25)
 color = Color(0.38, 0.42, 0.46, 1)
 motion = 1
 slide_offset = Vector3(0, 3.4, 0)
+model = ExtResource("52_gate")
 open_time = 2.5
 player_can_use = false
 
@@ -960,30 +943,8 @@ script = ExtResource("8_srl48")
 material = 0
 size = Vector3(1.7, 2.2, 0.08)
 
-[node name="Speaker" type="MeshInstance3D" parent="Interactive" unique_id=1271963372]
+[node name="Speaker" parent="Interactive" unique_id=1271963372 instance=ExtResource("50_spkr")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -23.85)
-material_override = SubResource("StandardMaterial3D_2rvax")
-mesh = SubResource("BoxMesh_y7h7q")
-
-[node name="Slot0" type="MeshInstance3D" parent="Interactive/Speaker" unique_id=951345241]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0.155)
-material_override = SubResource("StandardMaterial3D_0y0ah")
-mesh = SubResource("BoxMesh_1h3fn")
-
-[node name="Slot1" type="MeshInstance3D" parent="Interactive/Speaker" unique_id=884544540]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, 0.155)
-material_override = SubResource("StandardMaterial3D_0y0ah")
-mesh = SubResource("BoxMesh_7yjvu")
-
-[node name="Slot2" type="MeshInstance3D" parent="Interactive/Speaker" unique_id=1890369635]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.155)
-material_override = SubResource("StandardMaterial3D_0y0ah")
-mesh = SubResource("BoxMesh_r4sg0")
-
-[node name="Slot3" type="MeshInstance3D" parent="Interactive/Speaker" unique_id=257540554]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0.155)
-material_override = SubResource("StandardMaterial3D_0y0ah")
-mesh = SubResource("BoxMesh_cawqi")
 
 [node name="RoomBLamp" type="Node3D" parent="Interactive" unique_id=17364240]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -17)
