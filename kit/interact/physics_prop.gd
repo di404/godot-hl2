@@ -6,8 +6,9 @@ extends RigidBody3D
 ##
 ## 选一个形状，调好大小、颜色和质量（Mass）就行，模型和碰撞会自动生成。
 ## 比玩家能拿起的上限（默认 30 千克）更重的道具只能推。
-## 想用自己的模型的话，把 MeshInstance3D 和 CollisionShape3D 作为子节点加进来，
-## 自动生成的形状就会消失。
+## 想换成真正的模型，把 .glb 或 .gltf 文件拖到 Model 栏里就行：模型会自动缩放到 Size 的大小，
+## 碰撞形状照样按 Shape 和 Size 生成。
+## 也可以把自己的 MeshInstance3D 和 CollisionShape3D 作为子节点加进来，自动生成的形状就会消失。
 ## 勾选 Breakable 后，它摔得太狠、被砸或被炸时会碎成碎片，还可以在碎掉时掉出别的东西。
 ## 勾选 Explodes 后，它碎掉时会爆炸，把周围的东西推开、打碎，甚至引爆别的爆炸物。
 ## 小提示：任何 RigidBody3D 都能被玩家拿起和推动，这个节点只是更方便。
@@ -30,7 +31,13 @@ enum PropShape {
 	set(value):
 		size = value
 		_rebuild()
-## 道具的颜色。
+## 道具的模型（可以不填）。把 .glb 或 .gltf 文件拖到这里，它会被缩放到正好装满 Size，
+## 替换掉自动生成的方块、球或圆柱。碰撞形状还是按 Shape 和 Size 生成，所以 Size 最好和模型的比例差不多。
+@export var model: PackedScene:
+	set(value):
+		model = value
+		_rebuild()
+## 道具的颜色。有模型时只用来给碎片上色，最好选和模型差不多的颜色。
 @export var color := Color(0.75, 0.55, 0.3):
 	set(value):
 		color = value
@@ -83,6 +90,7 @@ enum PropShape {
 
 static var _shiny_cache := {}
 var _mesh: MeshInstance3D
+var _model_node: Node3D
 var _shape_node: CollisionShape3D
 var _audio: AudioStreamPlayer3D
 var _slide_audio: AudioStreamPlayer3D
@@ -267,6 +275,9 @@ func activate() -> void:
 func _rebuild() -> void:
 	if not is_inside_tree():
 		return
+	if _model_node:
+		_model_node.queue_free()
+		_model_node = null
 	if KitUtil.has_custom_shape(self):
 		if _mesh:
 			_mesh.queue_free()
@@ -306,10 +317,53 @@ func _rebuild() -> void:
 			s.radius = size.x * 0.5
 			s.height = size.y
 			_shape_node.shape = s
+	if model:
+		_mesh.mesh = null
+		_model_node = KitUtil.add_internal(self, model.instantiate())
+		_fit_model(_model_node)
+		return
 	if shape == PropShape.BOX and material == KitDebris.BreakMaterial.WOOD and minf(size.x, minf(size.y, size.z)) >= 0.3:
 		_mesh.material_override = KitUtil.crate_material(color, size) # looks like a wooden crate
 	else:
 		_mesh.material_override = _surface_material()
+
+
+# Scales and moves the model so its bounding box exactly fills the prop's size.
+func _fit_model(node: Node3D) -> void:
+	var box := _local_bounds(node, Transform3D.IDENTITY)
+	if box.size.x <= 0.0 or box.size.y <= 0.0 or box.size.z <= 0.0:
+		return
+	var target := size
+	if shape == PropShape.SPHERE:
+		target = Vector3.ONE * size.x
+	elif shape == PropShape.CYLINDER:
+		target = Vector3(size.x, size.y, size.x)
+	var s := target / box.size
+	node.scale = s
+	node.position = -(box.position + box.size * 0.5) * s
+
+
+# The bounding box of every mesh under a node, in that node's own space.
+static func _local_bounds(node: Node, xform: Transform3D) -> AABB:
+	var box := AABB()
+	var found := false
+	for child in node.get_children():
+		if not child is Node3D:
+			continue
+		var t: Transform3D = xform * child.transform
+		var b := AABB()
+		var has := false
+		if child is VisualInstance3D:
+			b = t * child.get_aabb()
+			has = true
+		var inner := _local_bounds(child, t)
+		if inner.size != Vector3.ZERO:
+			b = b.merge(inner) if has else inner
+			has = true
+		if has:
+			box = box.merge(b) if found else b
+			found = true
+	return box
 
 
 # Plain color, a bit shiny for metal and glass.

@@ -1,30 +1,15 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://kit/interact/physics_prop.gd" id="1_02tle"]
+[ext_resource type="PackedScene" path="res://kit/models/health_kit/health_kit.gltf" id="m_model"]
 
 [node name="HealthKit" type="RigidBody3D" unique_id=1670908162]
 collision_layer = 4
 collision_mask = 7
 mass = 2.0
 script = ExtResource("1_02tle")
-size = Vector3(0.4, 0.2, 0.3)
-color = Color(0.92, 0.92, 0.9, 1)
+model = ExtResource("m_model")
+size = Vector3(0.42, 0.09, 0.28)
+color = Color(0.3, 0.42, 0.32, 1)
 heal_amount = 25.0
 
-[node name="Cross0" type="Label3D" parent="." unique_id=549887818]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.101, 0)
-pixel_size = 0.004
-double_sided = false
-modulate = Color(0.85, 0.1, 0.1, 1)
-text = "+"
-font_size = 96
-outline_size = 0
-
-[node name="Cross1" type="Label3D" parent="." unique_id=1730982438]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.15100001)
-pixel_size = 0.004
-double_sided = false
-modulate = Color(0.85, 0.1, 0.1, 1)
-text = "+"
-font_size = 96
-outline_size = 0

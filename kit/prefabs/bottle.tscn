@@ -1,15 +1,17 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://kit/interact/physics_prop.gd" id="1_alxwf"]
+[ext_resource type="PackedScene" path="res://kit/models/bottle/bottle.gltf" id="m_model"]
 
 [node name="Bottle" type="RigidBody3D" unique_id=1878040554]
 collision_layer = 4
 collision_mask = 7
 mass = 0.5
 script = ExtResource("1_alxwf")
+model = ExtResource("m_model")
 shape = 2
-size = Vector3(0.11, 0.32, 0.11)
-color = Color(0.12, 0.34, 0.18, 1)
+size = Vector3(0.085, 0.32, 0.085)
+color = Color(0.2, 0.4, 0.15, 1)
 material = 1
 breakable = true
 health = 4.0
