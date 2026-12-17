@@ -372,7 +372,7 @@ kit/
   prefabs/      设置好的常用物件，直接拖进场景
   models/       所有模型：在 Blender 里做的原创模型、Quaternius 的角色和 Poly Haven 的道具
   effects/      爆炸、烟、火花等粒子用的图片（Kenney 的 CC0 粒子包）
-  sounds/       音效（来自 Kenney 和 Freesound 的 CC0 录音）
+  sounds/       音效（Freesound、OpenGameArt 等处的 CC0 真实录音）
 art/
   blender/      生成 kit/models 里模型的 Blender 脚本和 .blend 源文件，Godot 不会导入它
   textures/     这些模型用的原始贴图（ambientCG 和 Poly Haven，CC0）

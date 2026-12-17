@@ -2,7 +2,7 @@
 
 这个模板里的模型分两种：一种是为这个模板在 Blender 里做的原创模型，另一种是别人发布的 **CC0 1.0（公有领域）** 素材。音效、贴图和粒子图片也全部是 CC0 素材。CC0 素材可以免费用在商业项目里，可以随便修改，也不要求署名，下面还是把每个文件的作者和出处都列出来，方便以后查。
 
-每一条的许可都在素材自己的页面上核对过（Poly Haven、Freesound 和 Quaternius 是逐个页面核对的，Kenney 的素材包里自带写明 CC0 的 License.txt，ambientCG 的全部素材都是 CC0）。下载时 kenney.nl、polyhaven.com、ambientcg.com 和 freesound.org 本身打不开，所以文件是从 GitHub 上别的开源项目里收录的原始副本取来的，这些项目也都附带了原始的许可说明。"取自"一列写的就是这个 GitHub 项目。
+每一条的许可都在素材自己的页面上核对过（Poly Haven、Freesound 和 Quaternius 是逐个页面核对的，Kenney 的粒子包里自带写明 CC0 的 License.txt，ambientCG 的全部素材都是 CC0）。下载时 kenney.nl、polyhaven.com、ambientcg.com 和 freesound.org 本身打不开，所以文件是从 GitHub 上别的开源项目里收录的原始副本取来的，这些项目也都附带了原始的许可说明。"取自"一列写的就是这个 GitHub 项目。
 
 ## 在 Blender 里做的模型（kit/models）
 
@@ -69,29 +69,37 @@ Blender 模型用的贴图，导出时会复制一份到 `kit/models/textures`�
 
 所有音效都转成了 44.1 kHz 单声道 WAV，截掉了前后的空白，加了很短的淡入淡出，并把响度调到和原来的占位音效差不多（个别峰值很尖的录音用了限幅）。标着"循环"的文件做了首尾交叉淡化，可以无缝循环。
 
-### Kenney 音效包
+### Freesound 录音（单独一段）
 
-作者 [Kenney](https://kenney.nl)，许可 CC0 1.0。
+都是 [Freesound](https://freesound.org) 上标为 CC0 1.0 的真实录音，每一个都在 Freesound 页面上确认过许可。取自的项目把原始录音截成了短片段，这里又按需要截了一段，个别加了低切滤波去掉低频的隆隆声。
 
-| 文件 | 原始素材 | 音效包 | 取自 |
+| 文件 | 原始录音 | 作者 | 取自 |
 | --- | --- | --- | --- |
-| `step1.wav`–`step4.wav` | footstep_concrete_000–003 | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | [matheusMorsc/lightDark](https://github.com/matheusMorsc/lightDark) |
-| `land.wav` | impactSoft_heavy_000 叠加 footstep_concrete_004 | Impact Sounds | 同上 |
-| `ladder.wav` | impactMetal_light_001 | Impact Sounds | 同上 |
-| `hurt.wav` | impactPunch_heavy_000 | Impact Sounds | 同上 |
-| `impact.wav` | impactSoft_heavy_001 | Impact Sounds | 同上 |
-| `impact_wood.wav` | impactWood_medium_000 | Impact Sounds | 同上 |
-| `impact_metal.wav` | impactMetal_medium_000 | Impact Sounds | 同上 |
-| `impact_glass.wav` | impactGlass_light_000 | Impact Sounds | 同上 |
-| `break_concrete.wav` | impactMining_002 叠加 impactPlate_heavy_001 | Impact Sounds | 同上 |
-| `pickup.wav` | handleSmallLeather | [RPG Audio](https://kenney.nl/assets/rpg-audio) | 同上 |
-| `throw.wav` | cloth2 | RPG Audio | 同上 |
-| `button.wav` | metalClick | RPG Audio | 同上 |
-| `locked.wav` | metalLatch | RPG Audio | 同上 |
-| `door.wav` | doorOpen_1 | RPG Audio | 同上 |
-| `valve.wav` | creak1、creak2、creak3 接在一起 | RPG Audio | 同上 |
+| `step1.wav`–`step4.wav` | [459964](https://freesound.org/people/florianreichelt/sounds/459964/) Footsteps on concrete 里的四步 | florianreichelt | [Kelsier64/ApocalypseRV](https://github.com/Kelsier64/ApocalypseRV) |
+| `ladder.wav` | [466618](https://freesound.org/people/pepotx/sounds/466618/) Walk on metal floor, iron, tin 里的一步 | pepotx | 同上 |
+| `impact.wav` | [96137](https://freesound.org/people/BMacZero/sounds/96137/) Thud2 | BMacZero | 同上 |
+| `impact_metal.wav` | [406493](https://freesound.org/people/Anthousai/sounds/406493/) hit - metallic - deep hollow thunk | Anthousai | 同上 |
+| `button.wav` | [348225](https://freesound.org/people/tbrook/sounds/348225/) Switch Light 05 | tbrook | 同上 |
+| `locked.wav` | [391794](https://freesound.org/people/Alexbuk/sounds/391794/) Metal slide, clunk and clink (door bolt) | Alexbuk | 同上 |
+| `valve.wav` | [759692](https://freesound.org/people/Fenfright/sounds/759692/) weathervane（金属风向标吱呀声，两段接在一起） | Fenfright | 同上 |
+| `land.wav` | [422754](https://freesound.org/people/KieranKeegan/sounds/422754/) Landing_Stone_2 | KieranKeegan | [originalbeam/tiki-tiki-amogus-fps](https://github.com/originalbeam/tiki-tiki-amogus-fps) |
+| `hurt.wav` | [547209](https://freesound.org/people/MrFossy/sounds/547209/) Voice_AdultMale_PainGrunts_09 | MrFossy | 同上 |
+| `pickup.wav` | [617019](https://freesound.org/people/dynamique/sounds/617019/) Rustle of rough fabric（和 `use_nothing.wav` 截的不是同一段） | dynamique | [huynguyen03dev/godot-ai-playground](https://github.com/huynguyen03dev/godot-ai-playground) |
 
-### Freesound 录音
+### OpenGameArt 和其他 CC0 录音包
+
+这些录音包都标明是 CC0（公有领域）。取自 [lavenderdotpet/CC0-Public-Domain-Sounds](https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds)，这个项目收集了原包并保留了原来的说明文件。
+
+| 文件 | 原始录音 | 录音包和作者 |
+| --- | --- | --- |
+| `impact_wood.wav` | wood_hit_02 | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx)，rubberduck |
+| `door.wav` | door_open_01 | 同上 |
+| `impact_glass.wav` | bfh1_glass_hit_02 | [75 CC0 breaking / falling / hit sfx](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx)，rubberduck |
+| `break_concrete.wav` | bfh1_rock_breaking_01，叠加一点 `impact.wav` 用的那段闷响 | 同上（闷响来自 BMacZero 的 Thud2，见上表） |
+| `throw.wav` | Swish 1 | Micro Pack - Organic Wooshes，Ben Burnes |
+| `ambient_room.wav`（循环） | Air Vent（通风口的声音，截了 12 秒） | bb - Fans and Drones，Ben Burnes |
+
+### Freesound 录音（拼接文件里的一段）
 
 都是 [Freesound](https://freesound.org) 上标为 CC0 1.0 的真实录音。取自的项目把好几段录音拼在一个文件里，这里用的只是其中一段，但没法确定是哪一段，所以把那个文件的全部来源都列出来了，每一个都在 Freesound 上确认过是 CC0。
 
@@ -108,7 +116,6 @@ Blender 模型用的贴图，导出时会复制一份到 `kit/models/textures`�
 | `scrape_wood.wav`（循环） | [481861](https://freesound.org/people/craigsmith/sounds/481861/) Drag Wood Box on Wood Floor | craigsmith | [vittorioromeo/quakevr](https://github.com/vittorioromeo/quakevr) |
 | `use_nothing.wav` | [617019](https://freesound.org/people/dynamique/sounds/617019/) Rustle of rough fabric（截了一小段） | dynamique | [huynguyen03dev/godot-ai-playground](https://github.com/huynguyen03dev/godot-ai-playground) |
 | `flashlight.wav` | [502506](https://freesound.org/people/Rudmer_Rotteveel/sounds/502506/) Small_Flashlight_Click_on_Fast | Rudmer_Rotteveel | 同上 |
-| `ambient_room.wav`（循环） | [451064](https://freesound.org/people/kyles/sounds/451064/) room tone medium basement industrial | kyles | 同上 |
 | `lamp.wav` | [556765](https://freesound.org/people/jashngooyen/sounds/556765/) Desk Lamp Switch On | jashngooyen | [devilsir/devilsir.github.io](https://github.com/devilsir/devilsir.github.io) |
 | `heal.wav` | [252263](https://freesound.org/people/Reitanna/sounds/252263/) velcro（撕开医疗包的魔术贴） | Reitanna | [originalbeam/tiki-tiki-amogus-fps](https://github.com/originalbeam/tiki-tiki-amogus-fps) |
 | `scrape_metal.wav`（循环） | [844755](https://freesound.org/people/MeanRaccoon/sounds/844755/) steel plate dragging on wooden floor | MeanRaccoon | 同上 |
