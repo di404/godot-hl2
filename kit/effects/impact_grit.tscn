@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/effects/effect.gd" id="1_pa82o"]
+[ext_resource type="Texture2D" path="res://kit/effects/dirt_01.png" id="2_d3b2s"]
+
+[sub_resource type="Gradient" id="Gradient_gxix5"]
+colors = PackedColorArray(0.58, 0.57, 0.55, 0.55, 0.58, 0.57, 0.55, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_80cj7"]
+gradient = SubResource("Gradient_gxix5")
+
+[sub_resource type="Curve" id="Curve_liror"]
+_limits = [0.0, 1.6, 0.0, 1.0]
+_data = [Vector2(0, 0.4), 0.0, 0.0, 0, 0, Vector2(1, 1.6), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_0rahu"]
+curve = SubResource("Curve_liror")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_erl0q"]
+angle_min = -180.0
+angle_max = 180.0
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 0.5
+initial_velocity_max = 1.5
+gravity = Vector3(0, 0.3, 0)
+damping_min = 2.0
+damping_max = 3.0
+scale_min = 0.5
+scale_curve = SubResource("CurveTexture_0rahu")
+color_ramp = SubResource("GradientTexture1D_80cj7")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2ysde"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("2_d3b2s")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="QuadMesh_ujdnn"]
+material = SubResource("StandardMaterial3D_2ysde")
+size = Vector2(0.3, 0.3)
+
+[node name="ImpactGrit" type="Node3D" unique_id=1749475472]
+script = ExtResource("1_pa82o")
+duration = 1.0
+amount_follows_strength = true
+
+[node name="Particles" type="GPUParticles3D" parent="." unique_id=1639066013]
+cast_shadow = 0
+emitting = false
+amount = 30
+lifetime = 0.9
+one_shot = true
+explosiveness = 1.0
+visibility_aabb = AABB(-6, -4, -6, 12, 12, 12)
+process_material = SubResource("ParticleProcessMaterial_erl0q")
+draw_pass_1 = SubResource("QuadMesh_ujdnn")

@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/physics/physics_prop.gd" id="1_4y7sh"]
+[ext_resource type="Resource" path="res://kit/physics/surfaces/rubber.tres" id="2_kc3up"]
+[ext_resource type="PackedScene" path="res://kit/models/health_kit/health_kit.gltf" id="3_8sk6q"]
+[ext_resource type="Script" path="res://kit/physics/health_pickup.gd" id="4_70rok"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4kwbr"]
+size = Vector3(0.5, 0.1, 0.34)
+
+[node name="HealthKit" type="RigidBody3D" unique_id=2136116180]
+collision_layer = 4
+collision_mask = 7
+mass = 2.0
+script = ExtResource("1_4y7sh")
+surface = ExtResource("2_kc3up")
+
+[node name="Model" parent="." unique_id=1700436705 instance=ExtResource("3_8sk6q")]
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1007169462]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+shape = SubResource("BoxShape3D_4kwbr")
+
+[node name="ImpactSound" type="AudioStreamPlayer3D" parent="." unique_id=1835886098]
+
+[node name="ScrapeSound" type="AudioStreamPlayer3D" parent="." unique_id=1804716193]
+
+[node name="HealthPickup" type="Node" parent="." unique_id=982252834]
+script = ExtResource("4_70rok")

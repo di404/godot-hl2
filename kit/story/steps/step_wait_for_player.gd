@@ -17,27 +17,22 @@ extends SequenceStep
 @export var must_look := false
 
 
-func run(sequence: Sequence) -> void:
-	if target == null:
-		return
-	while is_inside_tree():
-		var player := sequence.get_player() as Node3D
-		if player and is_instance_valid(target) and is_player_there(player):
+func run(_sequence: Sequence) -> void:
+	while is_inside_tree() and is_instance_valid(target):
+		if Kit.player and is_player_there(Kit.player):
 			return
 		await get_tree().physics_frame
 
 
 ## True when the player is close enough (and looking at the target, if asked).
-func is_player_there(player: Node3D) -> bool:
+func is_player_there(player: Player) -> bool:
 	var to_target := target.global_position - player.global_position
 	to_target.y = 0.0
 	if to_target.length() > distance:
 		return false
 	if not must_look:
 		return true
-	var camera: Camera3D = player.get("camera")
-	if camera == null:
-		return true
+	var camera := player.view.camera
 	var look_point := target.global_position + Vector3.UP * 1.0
 	var dir := (look_point - camera.global_position).normalized()
 	return (-camera.global_basis.z).dot(dir) > cos(deg_to_rad(25.0))

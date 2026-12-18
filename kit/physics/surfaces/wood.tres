@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="Surface" format=3]
+[ext_resource type="Script" path="res://kit/physics/surface.gd" id="1_surf"]
+[ext_resource type="AudioStream" path="res://kit/sounds/impact_wood.wav" id="2_imp"]
+[ext_resource type="AudioStream" path="res://kit/sounds/scrape_wood.wav" id="3_scr"]
+[ext_resource type="AudioStream" path="res://kit/sounds/break_wood.wav" id="4_brk"]
+[ext_resource type="PackedScene" path="res://kit/effects/impact_dust.tscn" id="5_fx"]
+
+[resource]
+resource_name = "wood"
+script = ExtResource("1_surf")
+impact_sound = ExtResource("2_imp")
+scrape_sound = ExtResource("3_scr")
+break_sound = ExtResource("4_brk")
+impact_effect = ExtResource("5_fx")
+debris_prefix = "Wood"
+piece_size = 0.2
+density = 0.6

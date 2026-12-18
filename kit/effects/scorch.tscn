@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://kit/effects/scorch_02.png" id="1_ha7p6"]
+
+[node name="Scorch" type="Decal" unique_id=1568800284]
+size = Vector3(5, 1, 5)
+texture_albedo = ExtResource("1_ha7p6")
+modulate = Color(0.06, 0.05, 0.04, 0.9)
+cull_mask = 1

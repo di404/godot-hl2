@@ -94,9 +94,17 @@ def select_only(ob):
     bpy.context.view_layer.objects.active = ob
 
 
+def _auto_smooth(me, angle):
+    # Blender 4.1 replaced the mesh's auto smooth setting with sharp edges.
+    if hasattr(me, 'use_auto_smooth'):
+        me.use_auto_smooth = True
+        me.auto_smooth_angle = math.radians(angle)
+    else:
+        me.set_sharp_from_angle(angle=math.radians(angle))
+
+
 def bevel(ob, width, segments=2, angle=40, limit='ANGLE', profile=0.5, clamp=True):
-    ob.data.use_auto_smooth = True
-    ob.data.auto_smooth_angle = math.radians(angle)
+    _auto_smooth(ob.data, angle)
     mod = ob.modifiers.new('Bevel', 'BEVEL')
     mod.width = width
     mod.segments = segments
@@ -125,8 +133,7 @@ def smooth(ob, angle=35):
     me = ob.data
     for p in me.polygons:
         p.use_smooth = True
-    me.use_auto_smooth = True
-    me.auto_smooth_angle = math.radians(angle)
+    _auto_smooth(me, angle)
 
 
 def flat(ob):

@@ -2,138 +2,97 @@
 @icon("res://kit/icons/pressure_plate.svg")
 class_name PressurePlate
 extends StaticBody3D
-## 压力板。上面压着的东西够重时就会被压下去，东西拿走后又会弹起来。
+## 压力板：上面的东西够重时被压下，拿走以后弹起来。玩家站上去也算。
 ##
-## 适合做物理谜题：比如要把几个箱子搬到板子上才能打开门。
-## 压下时 Targets 里的节点会收到 On Press 动作；弹起时收到 On Release 动作。
-## 同时会发出 pressed 和 released 信号。
+## 子节点 Sensor 是称重的范围，它比踏板高一些，所以叠起来的箱子也算数。
 
+## 被压下时。
 signal pressed
+## 弹起时。
 signal released
 
-## 板子的大小（宽、长），单位是米。
-@export var size := Vector2(1.4, 1.4):
-	set(value):
-		size = value
-		_rebuild()
-## 至少要压上多重的东西才会被压下（千克）。
-@export var required_mass := 20.0
-## 玩家站上去算不算。玩家按 70 千克计算。
+## 至少要多重（千克）才能压下去。
+@export_range(1.0, 500.0, 1.0, "suffix:kg") var required_mass := 20.0
+## 玩家站上去算不算。玩家按 70 千克算。
 @export var count_player := true
-## 压下时要通知的节点。
-@export var targets: Array[Node] = []:
-	set(value):
-		targets = value
-		update_configuration_warnings()
-## 压下时的动作。
-@export var on_press: KitUtil.Action = KitUtil.Action.ACTIVATE
-## 弹起时的动作。
-@export var on_release: KitUtil.Action = KitUtil.Action.DEACTIVATE
-## 勾选后压下一次就一直保持压下，不会再弹起。
+## 勾选后压下一次就一直保持压下。
 @export var stay_pressed := false
 ## 踏板防滑面的颜色。
 @export var color := Color(0.85, 0.65, 0.15):
 	set(value):
 		color = value
-		_rebuild()
-
-var is_pressed := false
-
-const MODEL := preload("res://kit/models/pressure_plate.gltf")
-const MODEL_SIZE := 1.4 # the pad's width in the Blender file
-
-var _model: Node3D
-var _pad: Node3D
-var _shape: CollisionShape3D
-var _sensor: Area3D
-var _pad_tween: Tween
+		if is_node_ready():
+			Paint.apply($Model, color)
+## 连线：压下或弹起时让别的节点做事。
+@export var outputs: Array[Output] = []:
+	set(value):
+		outputs = value
+		update_configuration_warnings()
 
 const PLAYER_MASS := 70.0
 const PAD_UP := 0.06
 const PAD_DOWN := 0.02
 
+var is_pressed := false
+
+@onready var _pad: Node3D = $Model.find_child("Pad")
+@onready var _sensor: Area3D = $Sensor
+@onready var _sound: AudioStreamPlayer3D = $ClickSound
+
+var _tween: Tween
+
 
 func _ready() -> void:
-	_rebuild()
+	Paint.apply($Model, color)
+	set_physics_process(false)
 	if Engine.is_editor_hint():
 		return
-	_sensor = KitUtil.add_internal(self, Area3D.new())
-	_sensor.collision_layer = 0
-	_sensor.collision_mask = KitUtil.LAYER_PLAYER | KitUtil.LAYER_PROPS
-	_sensor.monitorable = false
-	var sensor_shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	# Tall enough to count things stacked on top of each other.
-	box.size = Vector3(size.x - 0.05, 1.6, size.y - 0.05)
-	sensor_shape.shape = box
-	sensor_shape.position.y = 0.9
-	_sensor.add_child(sensor_shape)
+	_sensor.body_entered.connect(_wake.unbind(1))
+	Output.bind_all(self, outputs)
 
 
-## The total weight resting on the plate right now, in kilograms.
+## The weight resting on the plate right now, in kilograms.
+## Something the player is carrying does not count.
 func get_weight() -> float:
-	if _sensor == null:
-		return 0.0
 	var total := 0.0
-	var player := KitUtil.find_player(get_tree()) as Player
-	var held: Node = player._held if player else null
+	var held: Node = Kit.player.hands.held if Kit.player else null
 	for body in _sensor.get_overlapping_bodies():
 		if body is RigidBody3D:
-			# Something the player is carrying does not press the plate.
 			if body != held:
 				total += body.mass
-		elif count_player and body.is_in_group("player"):
+		elif body is Player and count_player:
 			total += PLAYER_MASS
 	return total
 
 
+# Weighs only while something is on it, so an empty plate costs nothing.
 func _physics_process(_delta: float) -> void:
-	if Engine.is_editor_hint() or _sensor == null:
-		return
-	var heavy_enough := get_weight() >= required_mass
-	if heavy_enough and not is_pressed:
-		is_pressed = true
-		_move_pad(PAD_DOWN)
-		KitUtil.send(targets, on_press)
-		pressed.emit()
-	elif not heavy_enough and is_pressed and not stay_pressed:
-		is_pressed = false
-		_move_pad(PAD_UP)
-		KitUtil.send(targets, on_release)
-		released.emit()
+	var heavy := get_weight() >= required_mass
+	if heavy and not is_pressed:
+		_set_pressed(true)
+	elif not heavy and is_pressed and not stay_pressed:
+		_set_pressed(false)
+	if not _sensor.has_overlapping_bodies():
+		set_physics_process(false)
 
 
-func _move_pad(y: float) -> void:
-	if _pad == null:
-		return
-	if _pad_tween:
-		_pad_tween.kill()
-	_pad_tween = create_tween()
-	_pad_tween.tween_property(_pad, "position:y", y, 0.15)
+func _wake() -> void:
+	set_physics_process(true)
 
 
-func _rebuild() -> void:
-	if not is_inside_tree():
-		return
-	if _model:
-		_model.queue_free()
-	if _shape == null:
-		_shape = KitUtil.add_internal(self, CollisionShape3D.new())
-	# A steel tray with a pad in it that sinks when weighed down. The tray is a little wider than the pad.
-	_model = KitUtil.add_model(self, MODEL)
-	_model.scale = Vector3(size.x / MODEL_SIZE, 1, size.y / MODEL_SIZE)
-	KitUtil.paint(_model, color)
-	_pad = KitUtil.find_part(_model, "Pad")
-	if _pad:
-		_pad.position.y = PAD_DOWN if is_pressed else PAD_UP
-	# The collision stays low and flat so things rest on it without bouncing.
-	var box := BoxShape3D.new()
-	box.size = Vector3(size.x + 0.1, 0.05, size.y + 0.1)
-	_shape.shape = box
-	_shape.position.y = 0.025
+func _set_pressed(on: bool) -> void:
+	is_pressed = on
+	_sound.pitch_scale = 1.0 if on else 1.25
+	_sound.play()
+	if _tween:
+		_tween.kill()
+	_tween = create_tween()
+	_tween.tween_property(_pad, "position:y", PAD_DOWN if on else PAD_UP, 0.15)
+	(pressed if on else released).emit()
 
 
 func _get_configuration_warnings() -> PackedStringArray:
-	if targets.is_empty() and get_signal_connection_list("pressed").is_empty():
-		return ["Targets 是空的：在这里添加压力板要控制的东西，比如门。"]
-	return []
+	var problems := Output.check(self, outputs)
+	if outputs.is_empty():
+		problems.append("还没有连线：比如把“被压下”连到一扇门的“打开”上，再把“弹起”连到“关上”。")
+	return problems

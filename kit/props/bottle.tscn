@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/physics/physics_prop.gd" id="1_d8uml"]
+[ext_resource type="Resource" path="res://kit/physics/surfaces/glass.tres" id="2_iumpr"]
+[ext_resource type="PackedScene" path="res://kit/models/bottle/bottle.gltf" id="3_l7a6g"]
+[ext_resource type="Script" path="res://kit/physics/breakable.gd" id="4_83ylm"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_dijir"]
+height = 0.316
+radius = 0.04
+
+[node name="Bottle" type="RigidBody3D" unique_id=2103393457]
+collision_layer = 4
+collision_mask = 7
+mass = 0.5
+script = ExtResource("1_d8uml")
+surface = ExtResource("2_iumpr")
+
+[node name="Model" parent="." unique_id=1490885487 instance=ExtResource("3_l7a6g")]
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=309899961]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.158, 0)
+shape = SubResource("CylinderShape3D_dijir")
+
+[node name="ImpactSound" type="AudioStreamPlayer3D" parent="." unique_id=995512673]
+
+[node name="ScrapeSound" type="AudioStreamPlayer3D" parent="." unique_id=1040646407]
+
+[node name="Breakable" type="Node" parent="." unique_id=311672461]
+script = ExtResource("4_83ylm")
+health = 4.0
+pieces = 1

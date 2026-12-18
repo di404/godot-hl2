@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/interact/wall_sign.gd" id="1_7k5me"]
+[ext_resource type="PackedScene" path="res://kit/models/wall_sign.gltf" id="2_3lfrf"]
+
+[node name="WallSign" type="Node3D" unique_id=1722400987]
+script = ExtResource("1_7k5me")
+
+[node name="Model" parent="." unique_id=447317402 instance=ExtResource("2_3lfrf")]
+
+[node name="Text" type="Label3D" parent="." unique_id=400856721]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.04)
+pixel_size = 0.0010416667
+double_sided = false
+modulate = Color(0.95, 0.93, 0.85, 1)
+text = "告示牌"
+font_size = 48
+outline_size = 0
+autowrap_mode = 3
+width = 883.19995

@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/interact/door.gd" id="1_l1olw"]
+[ext_resource type="PackedScene" path="res://kit/models/door_wood.gltf" id="2_wni4g"]
+[ext_resource type="AudioStream" path="res://kit/sounds/door.wav" id="3_nv5mk"]
+[ext_resource type="AudioStream" path="res://kit/sounds/locked.wav" id="4_p6vfe"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jxhkw"]
+size = Vector3(1, 2.1, 0.06)
+
+[node name="DoorWood" type="AnimatableBody3D" unique_id=816218952]
+collision_mask = 0
+script = ExtResource("1_l1olw")
+
+[node name="Model" parent="." unique_id=4776664 instance=ExtResource("2_wni4g")]
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=196992387]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.05, 0)
+shape = SubResource("BoxShape3D_jxhkw")
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="." unique_id=1909181024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.05, 0)
+stream = ExtResource("3_nv5mk")
+volume_db = -2.0
+
+[node name="LockedSound" type="AudioStreamPlayer3D" parent="." unique_id=739233328]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.05, 0)
+stream = ExtResource("4_p6vfe")
+volume_db = -2.0

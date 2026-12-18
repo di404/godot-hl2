@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/effects/effect.gd" id="1_32syf"]
+[ext_resource type="Texture2D" path="res://kit/effects/circle_05.png" id="2_an228"]
+[ext_resource type="AudioStream" path="res://kit/sounds/splash.wav" id="3_fdyge"]
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_vmdme"]
+direction = Vector3(0, 1, 0)
+spread = 35.0
+initial_velocity_min = 1.6
+initial_velocity_max = 3.2
+scale_min = 0.6
+scale_max = 1.2
+color = Color(0.85, 0.93, 1, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u7k6b"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("2_an228")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="QuadMesh_u3rn6"]
+material = SubResource("StandardMaterial3D_u7k6b")
+size = Vector2(0.09, 0.09)
+
+[node name="Splash" type="Node3D" unique_id=365894697]
+script = ExtResource("1_32syf")
+duration = 1.2
+amount_follows_strength = true
+
+[node name="Drops" type="GPUParticles3D" parent="." unique_id=711416074]
+cast_shadow = 0
+emitting = false
+amount = 40
+lifetime = 0.9
+one_shot = true
+explosiveness = 0.9
+visibility_aabb = AABB(-6, -4, -6, 12, 12, 12)
+process_material = SubResource("ParticleProcessMaterial_vmdme")
+draw_pass_1 = SubResource("QuadMesh_u3rn6")
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="." unique_id=2119033190]
+stream = ExtResource("3_fdyge")

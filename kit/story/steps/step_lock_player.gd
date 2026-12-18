@@ -10,7 +10,6 @@ extends SequenceStep
 
 
 func run(sequence: Sequence) -> void:
-	var player := sequence.get_player()
-	if player:
-		player.input_locked = lock
-	sequence.locked_player = lock
+	if Kit.player:
+		Kit.player.input_locked = lock
+	sequence.holds_player = lock

@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/interact/valve.gd" id="1_j3vji"]
+[ext_resource type="PackedScene" path="res://kit/models/valve.gltf" id="2_h1lpv"]
+[ext_resource type="AudioStream" path="res://kit/sounds/valve.wav" id="3_camgw"]
+[ext_resource type="AudioStream" path="res://kit/sounds/impact_metal.wav" id="4_cjv1e"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uokjm"]
+size = Vector3(0.56, 0.56, 0.18)
+
+[node name="Valve" type="StaticBody3D" unique_id=902625133]
+script = ExtResource("1_j3vji")
+
+[node name="Model" parent="." unique_id=371168949 instance=ExtResource("2_h1lpv")]
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1146999005]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.09)
+shape = SubResource("BoxShape3D_uokjm")
+
+[node name="TurnSound" type="AudioStreamPlayer3D" parent="." unique_id=1436574344]
+stream = ExtResource("3_camgw")
+
+[node name="DoneSound" type="AudioStreamPlayer3D" parent="." unique_id=1625966412]
+stream = ExtResource("4_cjv1e")
+volume_db = -4.0

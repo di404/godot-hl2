@@ -11,13 +11,9 @@ extends SequenceStep
 @export_range(0.0, 30.0, 0.1, "suffix:s") var duration := 1.0
 
 
-func run(sequence: Sequence) -> void:
-	var player := sequence.get_player()
-	if player == null or not player.has_method("shake_at_least"):
-		return
+func run(_sequence: Sequence) -> void:
 	var time_left := duration
-	while time_left > 0.0 and is_inside_tree():
-		player.shake_at_least(strength)
+	while time_left > 0.0 and is_inside_tree() and Kit.player:
+		Kit.player.view.shake_at_least(strength)
 		await get_tree().physics_frame
 		time_left -= get_physics_process_delta_time()
-	player.shake_at_least(strength)

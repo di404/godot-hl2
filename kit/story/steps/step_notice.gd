@@ -13,10 +13,9 @@ extends SequenceStep
 @export var duration := 2.5
 
 
-func run(sequence: Sequence) -> void:
-	var hud := sequence.get_hud()
-	if hud and hud.has_method("show_notice"):
-		hud.show_notice(text, duration)
+func run(_sequence: Sequence) -> void:
+	if Kit.hud:
+		Kit.hud.show_notice(text, duration)
 
 
 func _step_warnings() -> PackedStringArray:

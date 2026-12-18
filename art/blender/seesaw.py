@@ -1,7 +1,8 @@
-"""Seesaw parts. Plank: four wooden boards bolted to steel straps, 1 m wide,
-4 m long, 0.12 m thick, centred on its origin (the node scales it to its own
-size). Stand: a steel A-frame trestle with the pivot tube on top, 0.8 m wide,
-0.44 m tall and 0.3 m deep, standing on its origin."""
+"""Seesaw parts, exported as seesaw_plank and seesaw_stand. Plank: four wooden
+boards bolted to steel straps, 1 m wide, 4 m long, 0.12 m thick, with its origin
+in the middle of the pivot tube under it. Stand: a steel A-frame trestle with
+the pivot tube on top, 0.8 m wide, 0.44 m tall and 0.3 m deep, standing on its
+origin."""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
@@ -80,7 +81,20 @@ caps = new_object('PivotNuts', bm, [bolt_m], stand)
 bevel(caps, 0.002, 1, angle=40)
 smooth(caps, 40)
 
-plank.location = (0, 0, 0.5)
-preview('seesaw', azim=75, elev=12, target=Vector((0, 0, 0.3)), fit=2.2)
-plank.location = (0, 0, 0)
-export('seesaw')
+# The two parts are exported on their own: the stand stays put and the plank is a
+# rigid body hinged on it. The plank's origin is moved to the middle of its pivot tube,
+# which sits on top of the stand at SH - 0.035.
+plank.location = (0, 0, 0.0425)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, 'seesaw.blend'), compress=True)
+
+
+def export_only(part, other, name):
+    for ob in [other] + list(other.children_recursive):
+        bpy.data.objects.remove(ob)
+    part.parent = None
+    export(name, keep_blend=False)
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'seesaw.blend'))
+
+
+export_only(plank, stand, 'seesaw_plank')
+export_only(bpy.data.objects['Stand'], bpy.data.objects['Plank'], 'seesaw_stand')

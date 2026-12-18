@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/window_glass.gltf" id="1_yy65c"]
+[ext_resource type="Script" path="res://kit/physics/breakable.gd" id="2_frauy"]
+[ext_resource type="Resource" path="res://kit/physics/surfaces/glass.tres" id="3_00ruq"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sbh2a"]
+size = Vector3(2.8, 1.4, 0.03)
+
+[node name="WindowGlass" type="StaticBody3D" unique_id=1766049418]
+collision_mask = 0
+
+[node name="Model" parent="." unique_id=1257979458 instance=ExtResource("1_yy65c")]
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1873668814]
+shape = SubResource("BoxShape3D_sbh2a")
+
+[node name="Breakable" type="Node" parent="." unique_id=426184703]
+script = ExtResource("2_frauy")
+health = 5.0
+pieces = 1
+surface = ExtResource("3_00ruq")

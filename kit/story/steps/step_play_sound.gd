@@ -2,44 +2,32 @@
 @icon("res://kit/icons/step_play_sound.svg")
 class_name StepPlaySound
 extends SequenceStep
-## 播放一段声音或音乐。
+## 播放场景里的一个声音节点。先把 AudioStreamPlayer3D 放到声音该发出的位置（背景音乐用 AudioStreamPlayer），再在这里选它。
 
-## 要播放的声音。
-@export var sound: AudioStream:
+## 要播放的声音节点。
+@export var sound_player: Node:
 	set(value):
-		sound = value
+		sound_player = value
 		update_configuration_warnings()
-## 声音从哪个物体的位置发出。不填的话，声音不分方向，像背景音乐一样。
-@export var at: Node3D
-## 音量（分贝）。0 是原始音量，负数更小声。
-@export_range(-40.0, 12.0, 0.5, "suffix:dB") var volume_db := 0.0
-## 勾选 Wait Until Done 时，会等声音播完再继续。
+## 换成另一段声音来播放。不填就播放声音节点自己的声音。
+@export var sound: AudioStream
 
 
 func run(_sequence: Sequence) -> void:
-	if sound == null:
+	if not _is_player(sound_player):
 		return
-	var audio: Node
-	if at:
-		var a3 := AudioStreamPlayer3D.new()
-		a3.stream = sound
-		a3.volume_db = volume_db
-		at.add_child(a3)
-		a3.play()
-		audio = a3
-	else:
-		var a2 := AudioStreamPlayer.new()
-		a2.stream = sound
-		a2.volume_db = volume_db
-		add_child(a2)
-		a2.play()
-		audio = a2
-	await audio.finished
-	audio.queue_free()
+	if sound:
+		sound_player.stream = sound
+	sound_player.play()
+	if wait_until_done:
+		await sound_player.finished
 
 
 func _step_warnings() -> PackedStringArray:
-	var w := PackedStringArray()
-	if sound == null:
-		w.append("Sound 是空的：请拖一段声音进来。")
-	return w
+	if not _is_player(sound_player):
+		return ["请选择一个声音节点（AudioStreamPlayer 或 AudioStreamPlayer3D）。"]
+	return []
+
+
+static func _is_player(node: Node) -> bool:
+	return node is AudioStreamPlayer or node is AudioStreamPlayer3D or node is AudioStreamPlayer2D

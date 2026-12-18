@@ -2,182 +2,134 @@
 @icon("res://kit/icons/valve.svg")
 class_name Valve
 extends StaticBody3D
-## 阀门（转轮）。玩家看着它按住 E 就会转动，松手就停。转满以后，Targets 里的东西会收到 Action 指定的动作，和按钮一样。
+## 阀门：玩家看着它按住 E 转动，松手就停。阀门的正面朝向节点的前方（-Z）。
 ##
-## Targets 里的门（Door）不用等转满：转多少，门就开多少。用滑动门当卷帘门或闸门，
-## 就能做出“边转阀门，铁门边慢慢升起来”的效果。
-## 阀门的正面朝向节点的 -Z 方向，和按钮一样。
+## 它一边转一边发出“转动进度”，把这个事件连到门的“设置开启程度”上，
+## 就能做出边转阀门、铁闸边慢慢升起的效果。转满时还会发出“转满”。
 
-## 转满时发出。需要写代码时可以连接这个信号。
+## 转动进度变化时，带着 0（没转）到 1（转满）之间的值。
+signal progress_changed(amount: float)
+## 转满时。
 signal turned
+## 松手后转回到起点时。
+signal returned
 
-## 要控制的东西。门会跟着转动慢慢打开；其他东西（灯、演出等）在转满时收到 Action。
-@export var targets: Array[Node] = []:
-	set(value):
-		targets = value
-		update_configuration_warnings()
-## 转满时对门以外的东西做什么。Toggle 是开关切换，Activate 是打开，Deactivate 是关闭。
-@export var action: KitUtil.Action = KitUtil.Action.ACTIVATE
+const INPUTS: Array[StringName] = [&"lock", &"unlock", &"reset"]
+
+## 看着阀门时屏幕上的提示。
+@export var prompt := "按住转动"
 ## 要转几圈才算转满。
 @export_range(0.25, 10.0, 0.25) var turns := 1.5
 ## 转一圈要几秒。数字越大越费劲。
 @export_range(0.2, 10.0, 0.1, "suffix:s") var seconds_per_turn := 1.2
-## 勾选后，玩家一松手阀门就会慢慢转回去（转满了也一样），门也跟着落下。
-## 不勾选时，转满以后阀门就停在那里，门一直开着。
+## 勾选后，玩家松手阀门就慢慢转回去（转满了也一样）。
 @export var springs_back := false
-## 松手后转回去要几秒（从转满到完全转回去）。只在勾选 Springs Back 时有用。
+## 松手后从转满转回起点要几秒。
 @export_range(0.5, 30.0, 0.5, "suffix:s") var spring_back_seconds := 4.0
-## 看着阀门时屏幕上显示的提示，前面会自动加上按键。
-@export var prompt := "按住转动"
-
-@export_group("Look")
-## 转轮的半径（米）。整个阀门会按这个大小缩放。
-@export_range(0.1, 1.0, 0.01, "suffix:m") var radius := 0.28:
-	set(value):
-		radius = value
-		_rebuild()
+## 锁住的阀门转不动。
+@export var locked := false
 ## 转轮的颜色。
 @export var color := Color(0.7, 0.18, 0.12):
 	set(value):
 		color = value
-		_rebuild()
-## 转动时一直播放的吱吱声。
-@export var turn_sound: AudioStream = preload("res://kit/sounds/valve.wav")
-## 转满时的一声“咔”。
-@export var done_sound: AudioStream = preload("res://kit/sounds/impact_metal.wav")
+		if is_node_ready():
+			Paint.apply($Model, color)
+## 连线：转动、转满或转回去时让别的节点做事。
+@export var outputs: Array[Output] = []:
+	set(value):
+		outputs = value
+		update_configuration_warnings()
 
-## 转了多少，从 0（没转）到 1（转满）。
+## How far it has been turned, from 0 to 1.
 var progress := 0.0
 
-var _turner: Node3D # the player who is turning it right now
-var _done := false
-var _was_full := false
-const MODEL := preload("res://kit/models/valve.gltf")
-const MODEL_RADIUS := 0.28 # the wheel's radius in the Blender file
+@onready var _wheel: Node3D = $Model.find_child("Wheel")
+@onready var _turn_sound: AudioStreamPlayer3D = $TurnSound
+@onready var _done_sound: AudioStreamPlayer3D = $DoneSound
 
-var _wheel: Node3D
-var _parts: Array[Node] = []
-var _shape: CollisionShape3D
-var _audio: AudioStreamPlayer3D
+var _turner: Player
+var _done := false
 
 
 func _ready() -> void:
-	_rebuild()
-	if Engine.is_editor_hint():
-		return
-	_audio = KitUtil.add_internal(self, AudioStreamPlayer3D.new())
-	_audio.stream = turn_sound
-	_audio.volume_db = -4.0
+	Paint.apply($Model, color)
+	set_physics_process(false)
+	Output.bind_all(self, outputs)
 
 
-func can_interact(_player: Node) -> bool:
-	return not _done
+func can_interact(_player: Player) -> bool:
+	return not locked and not _done
 
 
 func get_interact_prompt() -> String:
 	return prompt
 
 
-func interact(player: Node) -> void:
-	if not _done:
-		_turner = player as Node3D
+func interact(player: Player) -> void:
+	if can_interact(player):
+		_turner = player
+		set_physics_process(true)
 
 
-## True once the wheel has been turned all the way.
-func is_done() -> bool:
-	return _done
+## 锁住，玩家转不动。
+func lock() -> void:
+	locked = true
+	_turner = null
+
+
+## 解锁。
+func unlock() -> void:
+	locked = false
+
+
+## 复位，立刻转回起点。
+func reset() -> void:
+	_done = false
+	_set_progress(0.0)
 
 
 func _physics_process(delta: float) -> void:
-	if Engine.is_editor_hint() or _done:
-		return
-	var speed := 1.0 / maxf(turns * seconds_per_turn, 0.05)
 	var before := progress
-	if _turner and _still_turning():
-		progress = minf(progress + delta * speed, 1.0)
+	if _turner and _turner.hands.using == self:
+		_set_progress(minf(progress + delta / maxf(turns * seconds_per_turn, 0.05), 1.0))
 	else:
 		_turner = null
-		if springs_back:
-			progress = maxf(progress - delta / maxf(spring_back_seconds, 0.05), 0.0)
+		if springs_back and not locked:
+			_set_progress(maxf(progress - delta / spring_back_seconds, 0.0))
 	if progress != before:
-		_apply_progress()
-		if _audio and turn_sound and not _audio.playing:
-			_audio.pitch_scale = 1.0 if progress > before else 0.85
-			_audio.play(randf() * 1.0)
-	elif _audio and _audio.playing:
-		_audio.stop()
-	if progress >= 1.0 and not _was_full:
-		_finish()
-	_was_full = progress >= 1.0
+		if not _turn_sound.playing:
+			_turn_sound.pitch_scale = 1.0 if progress > before else 0.85
+			_turn_sound.play(randf())
+		if progress >= 1.0:
+			_finish()
+		elif progress <= 0.0:
+			returned.emit()
+	else:
+		_turn_sound.stop()
+		if _turner == null:
+			set_physics_process(false) # at rest until the player turns it again
 
 
-# The player keeps turning while the use key is held and the wheel is still in front of them.
-func _still_turning() -> bool:
-	if not is_instance_valid(_turner) or _turner.get("input_locked"):
-		return false
-	if not Input.is_action_pressed("interact"):
-		return false
-	if _turner.has_method("get_aim"):
-		var hit: Dictionary = _turner.get_aim()
-		return not hit.is_empty() and hit.collider == self
-	return true
-
-
-func _apply_progress() -> void:
+func _set_progress(value: float) -> void:
+	if value == progress:
+		return
+	progress = value
 	if _wheel:
 		_wheel.rotation.z = -progress * turns * TAU
-	for target in targets:
-		if is_instance_valid(target) and target.has_method("set_open_amount"):
-			target.set_open_amount(progress)
+	progress_changed.emit(progress)
 
 
 func _finish() -> void:
+	_turn_sound.stop()
+	_done_sound.play()
 	if not springs_back:
 		_done = true # stays turned for good
 		_turner = null
-	if _audio:
-		_audio.stop()
-	if done_sound:
-		KitDebris.play_sound_at(KitUtil.level_of(self), done_sound, global_position, -2.0)
-	var others: Array[Node] = []
-	for target in targets:
-		if is_instance_valid(target) and not target.has_method("set_open_amount"):
-			others.append(target)
-	KitUtil.send(others, action)
 	turned.emit()
 
 
-func _rebuild() -> void:
-	if not is_inside_tree():
-		return
-	for part in _parts:
-		if is_instance_valid(part):
-			part.queue_free()
-	_parts.clear()
-	_wheel = null
-	_shape = null
-	if KitUtil.has_custom_shape(self):
-		return
-	# The flange, stem and wheel come from the Blender file. The wheel turns around the stem.
-	var model := KitUtil.add_model(self, MODEL)
-	model.scale = Vector3.ONE * (radius / MODEL_RADIUS)
-	_parts.append(model)
-	KitUtil.paint(model, color)
-	_wheel = KitUtil.find_part(model, "Wheel")
-	if _wheel:
-		_wheel.rotation.z = -progress * turns * TAU
-	# One round shape covers the whole wheel, so it is easy to look at.
-	_shape = CollisionShape3D.new()
-	var shape := CylinderShape3D.new()
-	shape.radius = radius
-	shape.height = 0.2 * radius / MODEL_RADIUS
-	_shape.shape = shape
-	_shape.rotation.x = PI * 0.5
-	_shape.position = Vector3(0, 0, -0.1 * radius / MODEL_RADIUS)
-	_parts.append(KitUtil.add_internal(self, _shape))
-
-
 func _get_configuration_warnings() -> PackedStringArray:
-	if targets.is_empty() and get_signal_connection_list("turned").is_empty():
-		return ["Targets 是空的：在这里添加阀门要控制的东西，比如一扇滑动门（卷帘门、闸门）、灯或演出。"]
-	return []
+	var problems := Output.check(self, outputs)
+	if outputs.is_empty():
+		problems.append("还没有连线：比如把“转动进度”连到一扇门的“设置开启程度”上。")
+	return problems

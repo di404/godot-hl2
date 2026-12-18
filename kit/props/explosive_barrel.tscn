@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/physics/physics_prop.gd" id="1_yphbs"]
+[ext_resource type="Resource" path="res://kit/physics/surfaces/metal.tres" id="2_1kd2g"]
+[ext_resource type="PackedScene" path="res://kit/models/explosive_barrel/explosive_barrel.gltf" id="3_avyee"]
+[ext_resource type="PackedScene" path="res://kit/effects/fire.tscn" id="4_fy1tp"]
+[ext_resource type="Script" path="res://kit/physics/explosive.gd" id="5_b6cd2"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_5u2u2"]
+height = 0.88
+radius = 0.28
+
+[node name="ExplosiveBarrel" type="RigidBody3D" unique_id=1294170884]
+collision_layer = 4
+collision_mask = 7
+mass = 15.0
+script = ExtResource("1_yphbs")
+surface = ExtResource("2_1kd2g")
+
+[node name="Model" parent="." unique_id=394476327 instance=ExtResource("3_avyee")]
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=377561498]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0)
+shape = SubResource("CylinderShape3D_5u2u2")
+
+[node name="ImpactSound" type="AudioStreamPlayer3D" parent="." unique_id=76155660]
+
+[node name="ScrapeSound" type="AudioStreamPlayer3D" parent="." unique_id=1000391121]
+
+[node name="Fire" parent="." unique_id=69325654 instance=ExtResource("4_fy1tp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+
+[node name="Explosive" type="Node" parent="." unique_id=1908755258 node_paths=PackedStringArray("fire")]
+script = ExtResource("5_b6cd2")
+fire = NodePath("../Fire")
+health = 15.0

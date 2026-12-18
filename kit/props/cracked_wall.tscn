@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/cracked_wall.gltf" id="1_xyfgl"]
+[ext_resource type="Script" path="res://kit/physics/breakable.gd" id="2_5t447"]
+[ext_resource type="Resource" path="res://kit/physics/surfaces/concrete.tres" id="3_aykun"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2c4b7"]
+size = Vector3(2, 2.4, 0.3)
+
+[node name="CrackedWall" type="StaticBody3D" unique_id=792138815]
+collision_mask = 0
+
+[node name="Model" parent="." unique_id=1123115855 instance=ExtResource("1_xyfgl")]
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1991969960]
+shape = SubResource("BoxShape3D_2c4b7")
+
+[node name="Breakable" type="Node" parent="." unique_id=518559770]
+script = ExtResource("2_5t447")
+health = 60.0
+only_explosions = true
+surface = ExtResource("3_aykun")

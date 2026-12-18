@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/boards.gltf" id="1_ts6g5"]
+[ext_resource type="Script" path="res://kit/physics/breakable.gd" id="2_yqput"]
+[ext_resource type="Resource" path="res://kit/physics/surfaces/wood.tres" id="3_i4u3e"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5btxs"]
+size = Vector3(1.8, 2.1, 0.06)
+
+[node name="BoardedDoorway" type="StaticBody3D" unique_id=878540679]
+collision_mask = 0
+
+[node name="Model" parent="." unique_id=1882778823 instance=ExtResource("1_ts6g5")]
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=80227368]
+shape = SubResource("BoxShape3D_5btxs")
+
+[node name="Breakable" type="Node" parent="." unique_id=632380389]
+script = ExtResource("2_yqput")
+health = 40.0
+pieces = 3
+surface = ExtResource("3_i4u3e")

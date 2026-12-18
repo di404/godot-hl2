@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/physics/physics_prop.gd" id="1_kggtc"]
+[ext_resource type="Resource" path="res://kit/physics/surfaces/wood.tres" id="2_3kwvt"]
+[ext_resource type="PackedScene" path="res://kit/models/supply_box/supply_box.gltf" id="3_k58ey"]
+[ext_resource type="Script" path="res://kit/physics/breakable.gd" id="4_5gfbv"]
+[ext_resource type="PackedScene" path="res://kit/props/health_kit.tscn" id="5_hadln"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_26u5s"]
+size = Vector3(0.39, 0.34, 0.52)
+
+[node name="SupplyBox" type="RigidBody3D" unique_id=272884640]
+collision_layer = 4
+collision_mask = 7
+mass = 8.0
+script = ExtResource("1_kggtc")
+surface = ExtResource("2_3kwvt")
+
+[node name="Model" parent="." unique_id=1532013834 instance=ExtResource("3_k58ey")]
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1082216323]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.012, 0.033)
+shape = SubResource("BoxShape3D_26u5s")
+
+[node name="ImpactSound" type="AudioStreamPlayer3D" parent="." unique_id=448429119]
+
+[node name="ScrapeSound" type="AudioStreamPlayer3D" parent="." unique_id=1770849303]
+
+[node name="Breakable" type="Node" parent="." unique_id=1153921160]
+script = ExtResource("4_5gfbv")
+pieces = 2
+spawn_on_break = ExtResource("5_hadln")

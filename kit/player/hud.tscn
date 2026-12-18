@@ -456,3 +456,5 @@ theme_override_colors/font_color = Color(0.75, 0.77, 0.8, 1)
 text = "WASD 移动　Shift 跑　空格 跳　Ctrl 蹲　F 手电筒
 E 使用、拿起、放下　左键 扔出、推一下　滚轮 转动拿着的东西"
 horizontal_alignment = 1
+
+[node name="Voice" type="AudioStreamPlayer" parent="."]

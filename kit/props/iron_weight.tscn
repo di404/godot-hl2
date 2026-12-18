@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/physics/physics_prop.gd" id="1_k4b20"]
+[ext_resource type="Resource" path="res://kit/physics/surfaces/metal.tres" id="2_vlogl"]
+[ext_resource type="PackedScene" path="res://kit/models/iron_weight.gltf" id="3_6hwve"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h7drd"]
+size = Vector3(0.28, 0.26, 0.28)
+
+[node name="IronWeight" type="RigidBody3D" unique_id=1257651625]
+collision_layer = 4
+collision_mask = 7
+mass = 28.0
+script = ExtResource("1_k4b20")
+surface = ExtResource("2_vlogl")
+
+[node name="Model" parent="." unique_id=147022951 instance=ExtResource("3_6hwve")]
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1971708326]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, 0)
+shape = SubResource("BoxShape3D_h7drd")
+
+[node name="ImpactSound" type="AudioStreamPlayer3D" parent="." unique_id=2103478631]
+
+[node name="ScrapeSound" type="AudioStreamPlayer3D" parent="." unique_id=493752980]

@@ -13,44 +13,44 @@ extends SequenceStep
 		update_configuration_warnings()
 ## 字幕显示几秒。填 0 会根据字数自动决定。
 @export var duration := 0.0
-## 同时播放的配音或音效（可以不填）。
+## 同时播放的配音（可以不填）。
 @export var voice: AudioStream
-## 说话的角色或喇叭。配音会从它身上发出；如果它是 Actor，说话时还会点头。不填的话，配音直接在耳边播放。
+## 谁在说话：一个角色，或者场景里的一个声音节点（比如喇叭里的 Voice）。配音从它那里发出，角色说话时还会比划。
+## 不填的话，配音直接在耳边播放。
 @export var voice_from: Node3D
 
 
-func run(sequence: Sequence) -> void:
+func run(_sequence: Sequence) -> void:
 	var time := duration
 	if time <= 0.0:
 		time = clampf(1.2 + text.length() * 0.12, 2.0, 8.0)
-	if voice:
-		var audio: Node
-		if voice_from:
-			var audio_3d := AudioStreamPlayer3D.new()
-			audio_3d.stream = voice
-			audio_3d.unit_size = 4.0 # stays clear across a room
-			voice_from.add_child(audio_3d)
-			audio_3d.play()
-			audio = audio_3d
-		else:
-			var audio_2d := AudioStreamPlayer.new()
-			audio_2d.stream = voice
-			add_child(audio_2d)
-			audio_2d.play()
-			audio = audio_2d
-		audio.finished.connect(audio.queue_free)
-		if duration <= 0.0:
+		if voice:
 			time = maxf(time, voice.get_length() + 0.3)
-	if voice_from and voice_from.has_method("talk"):
+	if voice:
+		var audio := _voice_player()
+		if audio:
+			audio.stream = voice
+			audio.play()
+	if voice_from is Actor:
 		voice_from.talk(time)
-	var hud := sequence.get_hud()
-	if hud:
-		hud.show_subtitle(text, speaker, time)
+	if Kit.hud:
+		Kit.hud.show_subtitle(text, speaker, time)
 	await _wait(time)
+
+
+# The sound player the line comes out of: the one picked, an actor's or speaker's Voice, or the HUD's.
+func _voice_player() -> Node:
+	if voice_from is AudioStreamPlayer3D:
+		return voice_from
+	if voice_from and voice_from.has_node(^"Voice"):
+		return voice_from.get_node(^"Voice")
+	return Kit.hud.voice if Kit.hud else null
 
 
 func _step_warnings() -> PackedStringArray:
 	var w := PackedStringArray()
 	if text.strip_edges() == "":
-		w.append("Text 是空的：请填写字幕内容。")
+		w.append("还没有填字幕内容。")
+	if voice and voice_from and not voice_from is AudioStreamPlayer3D and not voice_from.has_node(^"Voice"):
+		w.append("%s 下面没有叫 Voice 的声音节点，配音会直接在耳边播放。" % voice_from.name)
 	return w

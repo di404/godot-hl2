@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/speaker.gltf" id="1_jw2vy"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_e2ikl"]
+size = Vector3(1, 0.66, 0.3)
+
+[node name="Speaker" type="StaticBody3D" unique_id=333647794]
+
+[node name="Model" parent="." unique_id=9281776 instance=ExtResource("1_jw2vy")]
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=2114489033]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.03, 0)
+shape = SubResource("BoxShape3D_e2ikl")
+
+[node name="Voice" type="AudioStreamPlayer3D" parent="." unique_id=1793306789]
+unit_size = 4.0

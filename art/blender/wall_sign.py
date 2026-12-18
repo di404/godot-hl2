@@ -1,5 +1,5 @@
-"""Painted steel sign, cut into nine pieces so the WallSign node can size it to
-any text without stretching the rounded corners: Corner (one rounded corner with
+"""Painted steel signs in a few sizes. They are made from nine pieces so the
+rounded corners never stretch: Corner (one rounded corner with
 its screw), EdgeH and EdgeV (1 m edge strips with the folded rim), Panel (1 x 1 m
 flat middle). Post is a 1.1 m galvanised pole with a base plate and a clamp.
 The sign faces Blender -Y, which is +Z in Godot. Painted parts are Paint so the
@@ -87,33 +87,64 @@ smooth(post, 40)
 smart_uv(post, 0.6)
 post.location = (2, 0, 0)
 
-# Preview: put one sign together the way the node does
-prev = []
-def place(src, loc, scl=(1, 1, 1), rotz=0):
-    o = src.copy(); o.data = src.data; o.parent = None
-    bpy.context.scene.collection.objects.link(o)
-    o.location = loc; o.scale = scl; o.rotation_euler = (0, rotz, 0)
-    prev.append(o)
-    for ch in src.children:
-        c = ch.copy(); c.parent = o; bpy.context.scene.collection.objects.link(c); prev.append(c)
-    return o
-w, h = 0.9, 0.4
-cx, cz = 0, 1.5
-place(panel, (cx, 0, cz), (w - 2 * E, 1, h - 2 * E))
-for sz in (1, -1):
-    place(eh, (cx, 0, cz + sz * (h / 2 - E)), (w - 2 * E, 1, sz))
-for sx in (1, -1):
-    place(ev, (cx + sx * (w / 2 - E), 0, cz), (sx, 1, h - 2 * E))
-for sx in (1, -1):
-    for sz in (1, -1):
-        place(corner, (cx + sx * (w / 2 - E), 0, cz + sz * (h / 2 - E)), (sx, 1, sz))
-place(post, (cx, 0.05, 0))
-for o in (panel, eh, ev, corner, post, screw):
-    o.hide_render = True
-preview('wall_sign', azim=-160, elev=10, target=Vector((0, 0, 1.5)), fit=1.4)
-for o in (panel, eh, ev, corner, post, screw):
-    o.hide_render = False
-for o in prev:
-    bpy.data.objects.remove(o)
+# Put whole signs together from the pieces, one model per size, so a sign is a
+# plain model in Godot: wall signs centred on the origin with their back at Y = 0,
+# and a sign on a post standing on the origin.
 post.location = (0, 0, 0)
-export('wall_sign')
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, 'wall_sign.blend'), compress=True)
+POST_H = 1.1
+SIGNS = [('wall_sign_small', 0.6, 0.3, False), ('wall_sign', 1.0, 0.45, False),
+         ('wall_sign_large', 1.6, 0.6, False), ('sign_post', 1.0, 0.45, True)]
+
+
+def assemble(name, w, h, on_post):
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(HERE, 'wall_sign.blend'))
+    src = {n: bpy.data.objects[n] for n in ('Panel', 'EdgeH', 'EdgeV', 'Corner', 'Post', 'Screw')}
+    cz = POST_H + h / 2 if on_post else 0.0
+    cy = 0.0 if on_post else -T / 2
+    made = []
+
+    def place(ob, loc, scl=(1, 1, 1)):
+        o = ob.copy(); o.data = ob.data.copy(); o.parent = None
+        bpy.context.scene.collection.objects.link(o)
+        o.location = loc; o.scale = scl
+        made.append(o)
+        for ch in ob.children:
+            c = ch.copy(); c.data = ch.data.copy(); c.parent = None
+            bpy.context.scene.collection.objects.link(c)
+            c.matrix_world = o.matrix_world @ ch.matrix_parent_inverse @ ch.matrix_basis
+            made.append(c)
+
+    place(src['Panel'], (0, cy, cz), (w - 2 * E, 1, h - 2 * E))
+    for sz in (1, -1):
+        place(src['EdgeH'], (0, cy, cz + sz * (h / 2 - E)), (w - 2 * E, 1, sz))
+    for sx in (1, -1):
+        place(src['EdgeV'], (sx * (w / 2 - E), cy, cz), (sx, 1, h - 2 * E))
+    for sx in (1, -1):
+        for sz in (1, -1):
+            place(src['Corner'], (sx * (w / 2 - E), cy, cz + sz * (h / 2 - E)), (sx, 1, sz))
+    if on_post:
+        place(src['Post'], (0, T / 2 + 0.035, 0), (1, 1, (POST_H + h / 2) / POST_H))
+    bpy.context.view_layer.update()
+    for o in src.values():
+        bpy.data.objects.remove(o)
+    for o in bpy.data.objects:
+        if o.type == 'EMPTY':
+            bpy.data.objects.remove(o)
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in made:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = made[0]
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    # Mirrored copies come out inside out; turn their faces the right way.
+    for o in made:
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(o.data); bm.free()
+    bpy.ops.object.join()
+    made[0].name = 'Board'
+    export(name, keep_blend=False)
+
+
+for args in SIGNS:
+    assemble(*args)

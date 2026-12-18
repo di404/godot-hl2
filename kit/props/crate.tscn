@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/physics/physics_prop.gd" id="1_h5gsu"]
+[ext_resource type="Resource" path="res://kit/physics/surfaces/wood.tres" id="2_yud1b"]
+[ext_resource type="PackedScene" path="res://kit/models/crate.gltf" id="3_4demg"]
+[ext_resource type="Script" path="res://kit/physics/breakable.gd" id="4_c6v3t"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2ffre"]
+size = Vector3(0.6, 0.6, 0.6)
+
+[node name="Crate" type="RigidBody3D" unique_id=66661458]
+collision_layer = 4
+collision_mask = 7
+mass = 8.0
+script = ExtResource("1_h5gsu")
+surface = ExtResource("2_yud1b")
+
+[node name="Model" parent="." unique_id=729401249 instance=ExtResource("3_4demg")]
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1469272255]
+shape = SubResource("BoxShape3D_2ffre")
+
+[node name="ImpactSound" type="AudioStreamPlayer3D" parent="." unique_id=1334472208]
+
+[node name="ScrapeSound" type="AudioStreamPlayer3D" parent="." unique_id=644796043]
+
+[node name="Breakable" type="Node" parent="." unique_id=1375835408]
+script = ExtResource("4_c6v3t")
+pieces = 2

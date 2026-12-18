@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/effects/effect.gd" id="1_m6e4y"]
+[ext_resource type="Texture2D" path="res://kit/effects/circle_05.png" id="2_v4y7r"]
+
+[sub_resource type="Gradient" id="Gradient_2fxyb"]
+colors = PackedColorArray(1, 0.85, 0.5, 1, 1, 0.35, 0.1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_cxpbm"]
+gradient = SubResource("Gradient_2fxyb")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_q4ltg"]
+direction = Vector3(0, 1, 0)
+spread = 70.0
+initial_velocity_min = 3.0
+initial_velocity_max = 6.0
+scale_min = 0.5
+color_ramp = SubResource("GradientTexture1D_cxpbm")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oxm3y"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("2_v4y7r")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="QuadMesh_rkor4"]
+material = SubResource("StandardMaterial3D_oxm3y")
+size = Vector2(0.04, 0.04)
+
+[node name="ImpactSparks" type="Node3D" unique_id=772447104]
+script = ExtResource("1_m6e4y")
+duration = 1.0
+amount_follows_strength = true
+
+[node name="Particles" type="GPUParticles3D" parent="." unique_id=2121340735]
+cast_shadow = 0
+emitting = false
+amount = 30
+lifetime = 0.45
+one_shot = true
+explosiveness = 1.0
+visibility_aabb = AABB(-6, -4, -6, 12, 12, 12)
+process_material = SubResource("ParticleProcessMaterial_q4ltg")
+draw_pass_1 = SubResource("QuadMesh_rkor4")

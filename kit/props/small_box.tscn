@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/physics/physics_prop.gd" id="1_7qqsy"]
+[ext_resource type="Resource" path="res://kit/physics/surfaces/wood.tres" id="2_sdi8t"]
+[ext_resource type="PackedScene" path="res://kit/models/small_box.gltf" id="3_a0ulu"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_40bua"]
+size = Vector3(0.4, 0.4, 0.4)
+
+[node name="SmallBox" type="RigidBody3D" unique_id=1711871884]
+collision_layer = 4
+collision_mask = 7
+mass = 3.0
+script = ExtResource("1_7qqsy")
+surface = ExtResource("2_sdi8t")
+
+[node name="Model" parent="." unique_id=1599381546 instance=ExtResource("3_a0ulu")]
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=2001969488]
+shape = SubResource("BoxShape3D_40bua")
+
+[node name="ImpactSound" type="AudioStreamPlayer3D" parent="." unique_id=694068875]
+
+[node name="ScrapeSound" type="AudioStreamPlayer3D" parent="." unique_id=1713245623]

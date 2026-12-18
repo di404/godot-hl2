@@ -1,6 +1,0 @@
-[gd_scene format=3]
-
-[ext_resource type="Script" path="res://kit/interact/indoor_area.gd" id="1_ochdu"]
-
-[node name="IndoorArea" type="Node3D" unique_id=1538292453]
-script = ExtResource("1_ochdu")

@@ -10,7 +10,6 @@ extends SequenceStep
 @export_range(0.0, 10.0, 0.1, "suffix:s") var duration := 1.0
 
 
-func run(sequence: Sequence) -> void:
-	var hud := sequence.get_hud()
-	if hud:
-		await hud.fade(to_black, duration)
+func run(_sequence: Sequence) -> void:
+	if Kit.hud:
+		await Kit.hud.fade(to_black, duration)

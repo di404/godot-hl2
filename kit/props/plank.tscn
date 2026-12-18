@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/physics/physics_prop.gd" id="1_4g477"]
+[ext_resource type="Resource" path="res://kit/physics/surfaces/wood.tres" id="2_7tiwq"]
+[ext_resource type="PackedScene" path="res://kit/models/plank.gltf" id="3_fga7r"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_e1ne5"]
+size = Vector3(0.3, 0.05, 2.2)
+
+[node name="Plank" type="RigidBody3D" unique_id=530415588]
+collision_layer = 4
+collision_mask = 7
+mass = 5.0
+script = ExtResource("1_4g477")
+surface = ExtResource("2_7tiwq")
+
+[node name="Model" parent="." unique_id=1668071256 instance=ExtResource("3_fga7r")]
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=555679659]
+shape = SubResource("BoxShape3D_e1ne5")
+
+[node name="ImpactSound" type="AudioStreamPlayer3D" parent="." unique_id=622000498]
+
+[node name="ScrapeSound" type="AudioStreamPlayer3D" parent="." unique_id=567170625]

@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/interact/indoor_area.gd" id="1_7dewf"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2p5pm"]
+resource_local_to_scene = true
+size = Vector3(6, 3.5, 6)
+
+[node name="IndoorArea" type="Area3D" unique_id=422395759]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+reverb_bus_enabled = true
+reverb_bus_name = &"Room"
+reverb_bus_amount = 0.35
+reverb_bus_uniformity = 0.6
+script = ExtResource("1_7dewf")
+size = Vector3(6, 3.5, 6)
+
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1179912922]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+shape = SubResource("BoxShape3D_2p5pm")
+debug_color = Color(0.5, 0.4, 0.9, 0.12)
+
+[node name="Darkness" type="ReflectionProbe" parent="." unique_id=1315424862]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+size = Vector3(6, 3.5, 6)
+interior = true
+ambient_mode = 2
+ambient_color = Color(0.1, 0.1, 0.12, 1)
+ambient_color_energy = 0.25

@@ -2,127 +2,85 @@
 @icon("res://kit/icons/push_button.svg")
 class_name PushButton
 extends StaticBody3D
-## 按钮。玩家看着它按 E 就会按下。
-##
-## 按下时，Targets 列表里的每个节点都会收到 Action 指定的动作，
-## 比如让门打开、让演出开始、让灯亮起或熄灭。同时还会发出 pressed 信号，
-## 需要写代码时可以连接这个信号。
-## 按钮的正面朝向节点的 -Z 方向（也就是 Godot 里物体的“前方”）。
+## 按钮：玩家看着它按 E 就会按下。按钮的正面朝向节点的前方（-Z）。
 
+## 被按下时。
 signal pressed
 
-## 按下时要通知的节点。可以是门、演出、灯，或者任何有 activate/deactivate/toggle 方法的节点。
-## 没有这些方法的节点会被显示或隐藏。
-@export var targets: Array[Node] = []:
-	set(value):
-		targets = value
-		update_configuration_warnings()
-## 要做的动作。Toggle 是开关切换，Activate 是打开，Deactivate 是关闭。
-@export var action: KitUtil.Action = KitUtil.Action.TOGGLE
-## 勾选后按钮只能按一次。
-@export var one_shot := false
-## 两次按下之间至少要隔几秒。
-@export var cooldown := 0.5
-## 按钮被禁用时不能按，也不会显示提示。
-@export var disabled := false
-## 看着按钮时屏幕上显示的提示。
-@export var prompt := "按下"
+const INPUTS: Array[StringName] = [&"press", &"lock", &"unlock"]
 
-@export_group("Look")
-## 按钮帽的边长（米）。整个按钮（底板、螺丝和按钮帽）会按这个大小缩放。
-@export var size := 0.18:
-	set(value):
-		size = value
-		_rebuild()
+## 看着按钮时屏幕上的提示。
+@export var prompt := "按下"
+## 两次按下之间至少隔几秒。
+@export_range(0.0, 10.0, 0.05, "suffix:s") var cooldown := 0.5
+## 勾选后只能按一次。
+@export var one_shot := false
+## 锁住的按钮按不动，也不显示提示。
+@export var locked := false
 ## 按钮帽的颜色。
 @export var color := Color(0.85, 0.18, 0.12):
 	set(value):
 		color = value
-		_rebuild()
-## 按下时播放的声音（可以不填）。
-@export var press_sound: AudioStream = preload("res://kit/sounds/button.wav")
+		if is_node_ready():
+			Paint.apply($Model, color)
+## 连线：按下时让别的节点做事。
+@export var outputs: Array[Output] = []:
+	set(value):
+		outputs = value
+		update_configuration_warnings()
+
+@onready var _cap: Node3D = $Model.find_child("Cap")
+@onready var _sound: AudioStreamPlayer3D = $PressSound
 
 var _used := false
-var _cooling := false
-const MODEL := preload("res://kit/models/push_button.gltf")
-const MODEL_SIZE := 0.18 # the cap's width in the Blender file
-
-var _model: Node3D
-var _cap: Node3D
-var _shape: CollisionShape3D
-var _audio: AudioStreamPlayer3D
+var _ready_at := 0
 
 
 func _ready() -> void:
-	_rebuild()
-	if not Engine.is_editor_hint():
-		_audio = KitUtil.add_internal(self, AudioStreamPlayer3D.new())
+	Paint.apply($Model, color)
+	Output.bind_all(self, outputs)
 
 
-func can_interact(_player: Node) -> bool:
-	return not disabled and not _cooling and not (one_shot and _used)
+func can_interact(_player: Player) -> bool:
+	return not locked and not (one_shot and _used) and Time.get_ticks_msec() >= _ready_at
 
 
 func get_interact_prompt() -> String:
 	return prompt
 
 
-func interact(_player: Node) -> void:
+func interact(_player: Player) -> void:
 	press()
 
 
-## Presses the button from code, the same as the player pressing it.
+## 按下，和玩家按的效果一样。
 func press() -> void:
 	if not can_interact(null):
 		return
 	_used = true
-	_cooling = true
-	if _audio and press_sound:
-		_audio.stream = press_sound
-		_audio.play()
-	_animate_press()
-	KitUtil.send(targets, action)
+	_ready_at = Time.get_ticks_msec() + int(cooldown * 1000.0)
+	_sound.play()
+	if _cap:
+		var rest := _cap.position.z
+		var tween := create_tween()
+		tween.tween_property(_cap, "position:z", rest + 0.025, 0.06) # pushed into the wall
+		tween.tween_interval(0.12)
+		tween.tween_property(_cap, "position:z", rest, 0.15)
 	pressed.emit()
-	await get_tree().create_timer(maxf(cooldown, 0.05), false).timeout
-	_cooling = false
 
 
-func _animate_press() -> void:
-	if _cap == null:
-		return
-	var rest := _cap.position
-	var tween := create_tween()
-	tween.tween_property(_cap, "position:z", rest.z + 0.025, 0.06) # pushed into the wall
-	tween.tween_interval(0.12)
-	tween.tween_property(_cap, "position:z", rest.z, 0.15)
+## 锁住，玩家按不动。
+func lock() -> void:
+	locked = true
 
 
-func _rebuild() -> void:
-	if not is_inside_tree():
-		return
-	if _model:
-		_model.queue_free()
-		_model = null
-		_cap = null
-	if KitUtil.has_custom_shape(self):
-		if _shape:
-			_shape.queue_free()
-			_shape = null
-		return
-	if _shape == null:
-		_shape = KitUtil.add_internal(self, CollisionShape3D.new())
-	_model = KitUtil.add_model(self, MODEL)
-	_model.scale = Vector3.ONE * (size / MODEL_SIZE)
-	_cap = KitUtil.find_part(_model, "Cap")
-	KitUtil.paint(_model, color)
-	var plate := size * 1.7
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(plate, plate, size * 0.5)
-	_shape.shape = shape
-	_shape.position = Vector3(0, 0, -size * 0.25)
+## 解锁。
+func unlock() -> void:
+	locked = false
 
 
 func _get_configuration_warnings() -> PackedStringArray:
-	if targets.is_empty() and get_signal_connection_list("pressed").is_empty():
-		return ["Targets 是空的：在这里添加按钮要控制的东西，比如门、灯或演出。"]
-	return []
+	var problems := Output.check(self, outputs)
+	if outputs.is_empty():
+		problems.append("还没有连线：在 Outputs 里添加一条，选好按下时要让哪个节点做什么。")
+	return problems

@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/interact/seesaw.gd" id="1_0rpkp"]
+[ext_resource type="PackedScene" path="res://kit/models/seesaw_stand.gltf" id="2_re25q"]
+[ext_resource type="PackedScene" path="res://kit/models/seesaw_plank.gltf" id="3_1dxul"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dyx4y"]
+size = Vector3(0.7, 0.36, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l0fvf"]
+size = Vector3(1, 0.05, 4)
+
+[node name="Seesaw" type="Node3D" unique_id=2144751770]
+script = ExtResource("1_0rpkp")
+
+[node name="Stand" type="StaticBody3D" parent="." unique_id=1872803505]
+
+[node name="Model" parent="Stand" unique_id=1896549569 instance=ExtResource("2_re25q")]
+
+[node name="Shape" type="CollisionShape3D" parent="Stand" unique_id=2081620873]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+shape = SubResource("BoxShape3D_dyx4y")
+
+[node name="Plank" type="RigidBody3D" parent="." unique_id=568777385]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.405, 0)
+collision_layer = 4
+collision_mask = 7
+mass = 15.0
+can_sleep = false
+angular_damp = 1.0
+
+[node name="Model" parent="Plank" unique_id=1801938564 instance=ExtResource("3_1dxul")]
+
+[node name="Shape" type="CollisionShape3D" parent="Plank" unique_id=262556544]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.081, 0)
+shape = SubResource("BoxShape3D_l0fvf")
+
+[node name="Hinge" type="HingeJoint3D" parent="." unique_id=1863877901]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0.405, 0)
+node_a = NodePath("../Stand")
+node_b = NodePath("../Plank")
+angular_limit/enable = true
+angular_limit/upper = 0.34906584
+angular_limit/lower = -0.34906584

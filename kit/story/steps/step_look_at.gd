@@ -13,10 +13,9 @@ extends SequenceStep
 @export var duration := 0.8
 
 
-func run(sequence: Sequence) -> void:
-	var player := sequence.get_player()
-	if player and target:
-		await player.look_toward(target.global_position, duration)
+func run(_sequence: Sequence) -> void:
+	if Kit.player and target:
+		await Kit.player.view.look_toward(target.global_position, duration)
 
 
 func _step_warnings() -> PackedStringArray:
