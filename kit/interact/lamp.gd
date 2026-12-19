@@ -77,7 +77,6 @@ func _ready() -> void:
 	brightness = brightness
 	reach = reach
 	_show(on)
-	Output.bind_all(self, outputs)
 
 
 ## 开灯。

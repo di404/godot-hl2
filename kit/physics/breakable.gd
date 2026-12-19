@@ -34,7 +34,6 @@ var _health := 0.0
 
 func _ready() -> void:
 	_health = health
-	Output.bind_all(self, outputs)
 
 
 ## Takes damage. Called through Hit.deal() on the parent.

@@ -54,7 +54,6 @@ var _done := false
 func _ready() -> void:
 	Paint.apply($Model, color)
 	set_physics_process(false)
-	Output.bind_all(self, outputs)
 
 
 func can_interact(_player: Player) -> bool:

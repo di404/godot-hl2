@@ -70,7 +70,6 @@ func _ready() -> void:
 			_impact.stream = surface.impact_sound
 		if _scrape and _scrape.stream == null:
 			_scrape.stream = surface.scrape_sound
-	Output.bind_all(self, outputs)
 
 
 func _physics_process(delta: float) -> void:

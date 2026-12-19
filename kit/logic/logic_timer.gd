@@ -28,7 +28,6 @@ func _ready() -> void:
 	set_process(false)
 	if Engine.is_editor_hint():
 		return
-	Output.bind_all(self, outputs)
 	if autostart:
 		start()
 

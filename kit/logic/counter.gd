@@ -28,7 +28,6 @@ var value := 0
 
 func _ready() -> void:
 	value = start_value
-	Output.bind_all(self, outputs)
 
 
 ## 加上一个数，不填就是加一。

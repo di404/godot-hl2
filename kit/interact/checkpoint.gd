@@ -25,7 +25,6 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	body_entered.connect(_on_body_entered)
-	Output.bind_all(self, outputs)
 
 
 func _on_body_entered(body: Node3D) -> void:
@@ -36,6 +35,14 @@ func _on_body_entered(body: Node3D) -> void:
 	if Kit.hud and message != "":
 		Kit.hud.show_notice(message)
 	reached.emit()
+
+
+func get_kind_name() -> String:
+	return "存档点"
+
+
+func get_editor_color() -> Color:
+	return Color(0.2, 0.9, 0.4)
 
 
 func _get_configuration_warnings() -> PackedStringArray:

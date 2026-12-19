@@ -48,7 +48,6 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	_sensor.body_entered.connect(_wake.unbind(1))
-	Output.bind_all(self, outputs)
 
 
 ## The weight resting on the plate right now, in kilograms.

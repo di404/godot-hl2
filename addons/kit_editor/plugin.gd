@@ -1,12 +1,15 @@
 @tool
 extends EditorPlugin
 ## Kit editor tools: the 连线 panel, wire arrows in the 3D view, drop-downs for events and
-## actions in the inspector, and drag handles for zones.
+## actions in the inspector, and zones drawn as see-through boxes with drag handles.
 
 const Wiring := preload("res://addons/kit_editor/wiring.gd")
 const WiringPanel := preload("res://addons/kit_editor/wiring_panel.gd")
 const NamePicker := preload("res://addons/kit_editor/name_picker.gd")
 const ZoneGizmo := preload("res://addons/kit_editor/zone_gizmo.gd")
+const ZoneDisplay := preload("res://addons/kit_editor/zone_display.gd")
+# Zone names are only written for zones this close to the camera, in metres.
+const ZONE_LABEL_DISTANCE := 60.0
 
 const LINE_COLOR := Color(0.45, 0.8, 1.0, 0.5)
 const LIT_COLOR := Color(1.0, 0.78, 0.25)
@@ -16,6 +19,8 @@ const LABEL_SIZE := 13
 var _panel: WiringPanel
 var _inspector := LinkInspector.new()
 var _gizmo := ZoneGizmo.new()
+## The 区域 menu in the 3D toolbar.
+var zone_display: ZoneDisplay
 
 
 func _enter_tree() -> void:
@@ -25,6 +30,10 @@ func _enter_tree() -> void:
 	_panel.display_changed.connect(update_overlays)
 	add_control_to_bottom_panel(_panel, "连线")
 	add_inspector_plugin(_inspector)
+	zone_display = ZoneDisplay.new()
+	zone_display.changed.connect(_refresh_zones)
+	add_control_to_container(CONTAINER_SPATIAL_EDITOR_MENU, zone_display)
+	EditorInterface.get_selection().selection_changed.connect(_refresh_zones)
 	_gizmo.plugin = self
 	add_node_3d_gizmo_plugin(_gizmo)
 	set_force_draw_over_forwarding_enabled()
@@ -39,10 +48,35 @@ func _exit_tree() -> void:
 	get_tree().node_added.disconnect(_on_tree_changed)
 	get_tree().node_removed.disconnect(_on_tree_changed)
 	get_tree().node_renamed.disconnect(_on_tree_changed)
+	EditorInterface.get_selection().selection_changed.disconnect(_refresh_zones)
+	remove_control_from_container(CONTAINER_SPATIAL_EDITOR_MENU, zone_display)
+	zone_display.queue_free()
 	remove_node_3d_gizmo_plugin(_gizmo)
 	remove_inspector_plugin(_inspector)
 	remove_control_from_bottom_panel(_panel)
 	_panel.queue_free()
+
+
+# Redraws every zone, after the 区域 menu or the selection changes.
+func _refresh_zones() -> void:
+	for zone in _zones():
+		zone.update_gizmos()
+	update_overlays()
+
+
+func _zones() -> Array[Zone]:
+	var found: Array[Zone] = []
+	var root := EditorInterface.get_edited_scene_root()
+	if root:
+		_find_zones(root, found)
+	return found
+
+
+func _find_zones(node: Node, found: Array[Zone]) -> void:
+	if node is Zone:
+		found.append(node)
+	for child in node.get_children():
+		_find_zones(child, found)
 
 
 func _on_scene_changed(_root: Node) -> void:
@@ -94,6 +128,7 @@ func _forward_3d_force_draw_over_viewport(overlay: Control) -> void:
 	var font := overlay.get_theme_default_font()
 	var bends := {}
 	var labels: Array = [] # [where, words, color], drawn last so none hides under a line
+	_add_zone_labels(camera, labels)
 	for entry in _panel.wires_to_draw():
 		var wire: Wiring.Wire = entry[0]
 		var lit: bool = entry[1]
@@ -128,6 +163,37 @@ func _forward_3d_force_draw_over_viewport(overlay: Control) -> void:
 					moved = true
 		taken.append(box)
 		_draw_label(overlay, box, label[1], label[2], font)
+
+
+# At the 盒子和说明文字 level, each zone is named above its box, with what its wires do.
+func _add_zone_labels(camera: Camera3D, labels: Array) -> void:
+	var selected := EditorInterface.get_selection().get_selected_nodes()
+	var wires := {}
+	for wire in _panel.all_wires():
+		wires.get_or_add(wire.source, []).append(wire)
+	for zone in _zones():
+		if zone_display.level_for(zone, zone in selected) < ZoneDisplay.Level.LABELS:
+			continue
+		var top: Vector3 = zone.global_transform * Vector3(0, 0.0 if zone.hangs_down() else zone.size.y, 0)
+		if camera.is_position_behind(top) or camera.global_position.distance_to(top) > ZONE_LABEL_DISTANCE:
+			continue
+		var words := "%s：%s" % [zone.get_kind_name(), zone.name]
+		var said: Array = wires.get(zone, [])
+		for i in mini(said.size(), 2):
+			words += "，" + _words(said[i], said[i].target())
+		if said.size() > 2:
+			words += "，还有 %d 条" % (said.size() - 2)
+		var color := zone.get_editor_color().lightened(0.2)
+		# A zone behind a wall still gets its name, faded, so it does not crowd the room in view.
+		if zone not in selected and _hidden_from(camera, top):
+			color.a = 0.35
+		labels.append([camera.unproject_position(top) + Vector2(0, -12), words, color])
+
+
+func _hidden_from(camera: Camera3D, point: Vector3) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(camera.global_position, point)
+	var hit := camera.get_world_3d().direct_space_state.intersect_ray(query)
+	return not hit.is_empty() and hit.position.distance_to(point) > 0.5
 
 
 # Where a wire starts or ends on a node: the middle of its box, or its origin.
@@ -178,10 +244,10 @@ func _label_box(at: Vector2, words: String, font: Font) -> Rect2:
 
 
 func _draw_label(overlay: Control, box: Rect2, words: String, color: Color, font: Font) -> void:
-	overlay.draw_rect(box, Color(0.08, 0.09, 0.11, 0.85))
+	overlay.draw_rect(box, Color(0.08, 0.09, 0.11, 0.85 * color.a))
 	overlay.draw_rect(box, color, false, 1.0)
 	overlay.draw_string(font, Vector2(box.position.x + 6, box.position.y + 3 + font.get_ascent(LABEL_SIZE)),
-			words, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, Color(0.95, 0.95, 0.95))
+			words, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, Color(0.95, 0.95, 0.95, color.a))
 
 
 # The camera of the 3D view this overlay belongs to; there can be up to four.

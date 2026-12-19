@@ -34,7 +34,6 @@ var _run := 0 # counts plays, so a stopped run knows it is over
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
-	Output.bind_all(self, outputs)
 	if autoplay:
 		play.call_deferred()
 

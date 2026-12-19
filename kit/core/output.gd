@@ -15,7 +15,8 @@ extends Link
 		emit_changed()
 
 
-## Connects every output to the signal it listens to. Kit nodes call this in _ready().
+## Connects every output to the signal it listens to.
+## Kit calls this by itself for every node with an `outputs` list as it enters the game.
 static func bind_all(source: Node, outputs: Array) -> void:
 	if Engine.is_editor_hint():
 		return

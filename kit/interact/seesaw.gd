@@ -28,7 +28,6 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		set_physics_process(false)
 		return
-	Output.bind_all(self, outputs)
 
 
 func _physics_process(_delta: float) -> void:

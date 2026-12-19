@@ -53,7 +53,6 @@ func _ready() -> void:
 	monitoring = enabled
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
-	Output.bind_all(self, outputs)
 
 
 ## 启用。
@@ -81,6 +80,14 @@ func _on_body_exited(body: Node3D) -> void:
 	exited.emit(body)
 	if _inside == 0:
 		emptied.emit()
+
+
+func get_kind_name() -> String:
+	return "触发区"
+
+
+func get_editor_color() -> Color:
+	return Color(1.0, 0.55, 0.1)
 
 
 func _get_configuration_warnings() -> PackedStringArray:

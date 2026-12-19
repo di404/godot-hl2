@@ -38,7 +38,6 @@ var _ready_at := 0
 
 func _ready() -> void:
 	Paint.apply($Model, color)
-	Output.bind_all(self, outputs)
 
 
 func can_interact(_player: Player) -> bool:

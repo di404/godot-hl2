@@ -75,7 +75,6 @@ func _ready() -> void:
 		return
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
-	Output.bind_all(self, outputs)
 
 
 ## The height of the water surface.
@@ -196,6 +195,14 @@ func _resized() -> void:
 	var mesh := _surface.mesh as PlaneMesh
 	if mesh:
 		mesh.size = Vector2(size.x, size.z)
+
+
+func get_kind_name() -> String:
+	return "水"
+
+
+func get_editor_color() -> Color:
+	return Color(0.2, 0.6, 1.0)
 
 
 func _get_configuration_warnings() -> PackedStringArray:

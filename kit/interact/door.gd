@@ -79,7 +79,6 @@ func _ready() -> void:
 			_shapes.append(child)
 	_query = PhysicsShapeQueryParameters3D.new()
 	_query.exclude = [get_rid()]
-	Output.bind_all(self, outputs)
 	if start_open:
 		is_open = true
 		_set_amount(1.0)

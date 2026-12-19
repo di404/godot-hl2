@@ -51,6 +51,8 @@ func _ready() -> void:
 		add_child(voice)
 		_voices.append(voice)
 	get_tree().scene_changed.connect(clear)
+	# Any node with an `outputs` list is wired up as it enters the game, so scripts need no setup code.
+	get_tree().node_added.connect(_wire_up)
 	if AudioServer.get_bus_effect_count(0) > _BUS_FADE:
 		_muffle = AudioServer.get_bus_effect(0, _BUS_MUFFLE) as AudioEffectLowPassFilter
 		_fade = AudioServer.get_bus_effect(0, _BUS_FADE) as AudioEffectAmplify
@@ -212,6 +214,14 @@ func clear() -> void:
 	if arrival_fade > 0.0:
 		fade_sound(false, arrival_fade)
 		arrival_fade = 0.0
+
+
+func _wire_up(node: Node) -> void:
+	var outputs: Variant = node.get(&"outputs")
+	# A node that listens to another node's events (EventListener) wires itself.
+	if outputs is Array and not outputs.is_empty() and not node.has_meta(&"_output_wires") \
+			and not node.has_method(&"get_event_source"):
+		Output.bind_all(node, outputs)
 
 
 func _free_voice() -> AudioStreamPlayer3D:

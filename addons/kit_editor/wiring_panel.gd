@@ -99,6 +99,11 @@ func wires_to_draw() -> Array:
 	return drawn
 
 
+## Every wire in the open scene.
+func all_wires() -> Array:
+	return _wires
+
+
 func _root() -> Node:
 	return EditorInterface.get_edited_scene_root()
 

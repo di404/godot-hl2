@@ -28,6 +28,21 @@ func has_point(point: Vector3) -> bool:
 	return absf(local.x) <= half.x and absf(local.y) <= half.y and absf(local.z) <= half.z
 
 
+## What this kind of zone is called in the editor, like 触发区.
+func get_kind_name() -> String:
+	return "区域"
+
+
+## The colour the editor draws this kind of zone in.
+func get_editor_color() -> Color:
+	return Color(1.0, 0.55, 0.1)
+
+
+## False for zones as big as a room: the editor only outlines them, so they do not tint everything inside.
+func is_filled_in_editor() -> bool:
+	return true
+
+
 ## True when the box hangs below the origin, as water does under its surface.
 func hangs_down() -> bool:
 	return false

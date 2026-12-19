@@ -20,10 +20,6 @@ const INPUTS: Array[StringName] = [&"trigger", &"enable", &"disable"]
 		update_configuration_warnings()
 
 
-func _ready() -> void:
-	Output.bind_all(self, outputs)
-
-
 ## 触发，把信号转给它的所有连线。
 func trigger() -> void:
 	if enabled:

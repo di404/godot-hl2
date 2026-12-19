@@ -14,4 +14,5 @@ script = ExtResource("1_t3erb")
 [node name="Shape" type="CollisionShape3D" parent="." unique_id=1908047533]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("BoxShape3D_drjlh")
-debug_color = Color(1, 0.55, 0.1, 0.35)
+debug_color = Color(0, 0, 0, 0)
+debug_fill = false

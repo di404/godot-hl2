@@ -1,13 +1,17 @@
 @tool
 extends EditorNode3DGizmoPlugin
-## Box outline and drag handles for zones: triggers, checkpoints, rooms and water.
-## Width and depth grow evenly on both sides; height grows away from the origin.
+## Zones in the 3D view: a see-through box, its outline and drag handles.
+## How much shows follows the 区域 menu in the toolbar. Width and depth grow evenly on both sides;
+## height grows away from the origin.
 
+const ZoneDisplay := preload("res://addons/kit_editor/zone_display.gd")
 const AXES := [Vector3.RIGHT, Vector3.BACK, Vector3.UP]
 const NAMES := ["宽", "深", "高"]
 
 var plugin: EditorPlugin
 var _made := {}
+var _fills := {}
+var _unit_box := BoxMesh.new()
 
 
 func _init() -> void:
@@ -25,13 +29,20 @@ func _has_gizmo(node: Node3D) -> bool:
 func _redraw(gizmo: EditorNode3DGizmo) -> void:
 	gizmo.clear()
 	var zone := gizmo.get_node_3d() as Zone
+	var selected := zone in EditorInterface.get_selection().get_selected_nodes()
+	var level: int = plugin.zone_display.level_for(zone, selected)
+	if level == ZoneDisplay.Level.HIDDEN:
+		return
 	var box := AABB(_bottom(zone), zone.size)
+	if level >= ZoneDisplay.Level.BOX and (zone.is_filled_in_editor() or selected):
+		gizmo.add_mesh(_unit_box, _fill_material(zone.get_editor_color(), selected),
+				Transform3D(Basis.from_scale(zone.size), box.get_center()))
 	var lines := PackedVector3Array()
 	for i in 12:
 		var edge := box.get_endpoint(_EDGES[i * 2])
 		lines.append(edge)
 		lines.append(box.get_endpoint(_EDGES[i * 2 + 1]))
-	gizmo.add_lines(lines, _line_material(zone, gizmo))
+	gizmo.add_lines(lines, _line_material(zone.get_editor_color(), gizmo))
 	var handles := PackedVector3Array()
 	for axis in 3:
 		handles.append(_handle_position(zone, axis))
@@ -90,13 +101,24 @@ func _handle_position(zone: Zone, axis: int) -> Vector3:
 	return Vector3(0, -zone.size.y if zone.hangs_down() else zone.size.y, 0)
 
 
-# The outline takes the colour of the zone's own collision box, made solid.
-func _line_material(zone: Zone, gizmo: EditorNode3DGizmo) -> StandardMaterial3D:
-	var shape := zone.get_node_or_null(^"Shape") as CollisionShape3D
-	var color := shape.debug_color if shape else Color.ORANGE
+func _line_material(color: Color, gizmo: EditorNode3DGizmo) -> StandardMaterial3D:
 	color.a = 1.0
 	var name := "lines_" + color.to_html(false)
 	if not _made.has(name):
 		create_material(name, color)
 		_made[name] = true
 	return get_material(name, gizmo)
+
+
+# A faint see-through fill in the zone's colour; a little stronger while selected.
+func _fill_material(color: Color, selected: bool) -> StandardMaterial3D:
+	var key := color.to_html(false) + ("_on" if selected else "")
+	if not _fills.has(key):
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		material.no_depth_test = false
+		material.albedo_color = Color(color, 0.16 if selected else 0.09)
+		_fills[key] = material
+	return _fills[key]

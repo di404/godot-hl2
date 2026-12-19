@@ -27,3 +27,15 @@ func _resized() -> void:
 	if _darkness:
 		_darkness.position = _shape.position
 		_darkness.size = size
+
+
+func get_kind_name() -> String:
+	return "室内区"
+
+
+func is_filled_in_editor() -> bool:
+	return false
+
+
+func get_editor_color() -> Color:
+	return Color(0.55, 0.45, 1.0)
