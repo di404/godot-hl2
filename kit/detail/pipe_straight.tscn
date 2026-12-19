@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/pipe_straight.gltf" id="1_model"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_pipe"]
+height = 1.0
+radius = 0.07
+
+[node name="PipeStraight" type="StaticBody3D"]
+editor_description = "一米长的管子，从原点沿 +X 方向伸出去，原点在管子中心线上。几段首尾相接就是一条长管道，转角用 PipeElbow，挂在墙上用 PipeBracket。"
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.5, 0, 0)
+shape = SubResource("CylinderShape3D_pipe")

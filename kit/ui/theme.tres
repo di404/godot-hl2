@@ -1,0 +1,139 @@
+[gd_resource type="Theme" format=3]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+bg_color = Color(0, 0, 0, 0.38)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_caption"]
+content_margin_left = 22.0
+content_margin_top = 10.0
+content_margin_right = 22.0
+content_margin_bottom = 10.0
+bg_color = Color(0, 0, 0, 0.5)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu"]
+bg_color = Color(0.03, 0.035, 0.04, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.78, 0.2, 0.25)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+bg_color = Color(0, 0, 0, 0.35)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_hover"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+bg_color = Color(0.42, 0.31, 0.06, 0.45)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_pressed"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+bg_color = Color(0.62, 0.45, 0.08, 0.6)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_focus"]
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.78, 0.2, 0.7)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_track"]
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.2, 0.19, 0.16, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fill"]
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(1, 0.78, 0.2, 0.85)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[resource]
+default_font_size = 20
+Button/colors/font_color = Color(1, 0.84, 0.4, 0.9)
+Button/colors/font_focus_color = Color(1, 0.88, 0.5, 1)
+Button/colors/font_hover_color = Color(1, 0.92, 0.62, 1)
+Button/colors/font_hover_pressed_color = Color(1, 0.95, 0.75, 1)
+Button/colors/font_pressed_color = Color(1, 0.95, 0.75, 1)
+Button/font_sizes/font_size = 22
+Button/styles/focus = SubResource("StyleBoxFlat_focus")
+Button/styles/hover = SubResource("StyleBoxFlat_button_hover")
+Button/styles/hover_pressed = SubResource("StyleBoxFlat_button_pressed")
+Button/styles/normal = SubResource("StyleBoxFlat_button")
+Button/styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+HSlider/styles/grabber_area = SubResource("StyleBoxFlat_fill")
+HSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_fill")
+HSlider/styles/slider = SubResource("StyleBoxFlat_track")
+HudCaption/base_type = &"Label"
+HudCaption/colors/font_color = Color(1, 0.8, 0.28, 0.85)
+HudCaption/font_sizes/font_size = 16
+HudHint/base_type = &"Label"
+HudHint/colors/font_color = Color(1, 0.86, 0.45, 1)
+HudHint/colors/font_outline_color = Color(0, 0, 0, 0.75)
+HudHint/constants/outline_size = 6
+HudHint/font_sizes/font_size = 20
+HudPanel/base_type = &"PanelContainer"
+HudPanel/styles/panel = SubResource("StyleBoxFlat_hud")
+HudValue/base_type = &"Label"
+HudValue/colors/font_color = Color(1, 0.82, 0.25, 1)
+HudValue/colors/font_shadow_color = Color(1, 0.6, 0.05, 0.35)
+HudValue/constants/shadow_offset_x = 0
+HudValue/constants/shadow_offset_y = 0
+HudValue/constants/shadow_outline_size = 14
+HudValue/font_sizes/font_size = 44
+HudValueLow/base_type = &"HudValue"
+HudValueLow/colors/font_color = Color(1, 0.22, 0.12, 1)
+HudValueLow/colors/font_shadow_color = Color(1, 0.1, 0.05, 0.4)
+Label/colors/font_color = Color(0.93, 0.89, 0.8, 1)
+MenuPanel/base_type = &"Panel"
+MenuPanel/styles/panel = SubResource("StyleBoxFlat_menu")
+MenuTitle/base_type = &"Label"
+MenuTitle/colors/font_color = Color(1, 0.82, 0.3, 1)
+MenuTitle/font_sizes/font_size = 34
+SubtitlePanel/base_type = &"PanelContainer"
+SubtitlePanel/styles/panel = SubResource("StyleBoxFlat_caption")
+RichTextLabel/colors/default_color = Color(0.96, 0.93, 0.84, 1)
+RichTextLabel/font_sizes/normal_font_size = 22

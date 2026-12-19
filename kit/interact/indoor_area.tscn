@@ -30,4 +30,4 @@ size = Vector3(6, 3.5, 6)
 interior = true
 ambient_mode = 2
 ambient_color = Color(0.1, 0.1, 0.12, 1)
-ambient_color_energy = 0.25
+ambient_color_energy = 0.18

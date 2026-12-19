@@ -1,5 +1,5 @@
 # meta-name: 可连线的节点
-# meta-description: 带事件和动作的节点（2D、3D 节点都能用），放进场景后可以在“连线”面板里接到别的节点上。
+# meta-description: 带事件和动作的节点（2D、3D 节点都能用），放进场景后可以在“输入输出”面板里接到别的节点上。
 # meta-default: false
 extends _BASE_
 

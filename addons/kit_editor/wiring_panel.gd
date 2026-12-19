@@ -1,6 +1,6 @@
 @tool
 extends VBoxContainer
-## The 连线 panel: every wire in the open scene in one table, grouped by the node that sends it.
+## The 输入输出 panel (named after Hammer's entity inputs and outputs): every wire in the open scene in one table, grouped by the node that sends it.
 ## Events and actions are picked from drop-down lists; a target is picked from the scene tree.
 
 const Wiring := preload("res://addons/kit_editor/wiring.gd")

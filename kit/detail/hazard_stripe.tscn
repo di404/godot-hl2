@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/hazard_stripe.gltf" id="1_model"]
+
+[node name="HazardStripe" type="Node3D"]
+editor_description = "一米长的黄黑警示条，贴在墙面或台阶边上。从原点沿 +X 方向伸出去，正面（+Z）朝外。几条首尾相接可以贴满一条边。"
+
+[node name="Model" parent="." instance=ExtResource("1_model")]

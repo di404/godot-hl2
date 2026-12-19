@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/wall_vent.gltf" id="1_model"]
+[ext_resource type="AudioStream" path="res://kit/sounds/ambient_room.wav" id="2_air"]
+
+[node name="WallVent" type="Node3D"]
+editor_description = "墙上的百叶通风口，走近能听到风扇的低鸣。原点贴在墙面上，正面（+Z）朝向屋里。不想要声音就把 Air 节点的 Autoplay 关掉。"
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Air" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
+stream = ExtResource("2_air")
+volume_db = -12.0
+unit_size = 2.0
+max_distance = 5.0
+autoplay = true

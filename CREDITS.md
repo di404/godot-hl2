@@ -22,6 +22,7 @@
 | `crate.gltf`、`small_box.gltf`、`metal_crate.gltf`、`iron_weight.gltf`、`post.gltf`、`ball.gltf`、`plank.gltf` | `PhysicsProp` 没有指定模型时按形状和材质自动选用 |
 | `debris.gltf` | 东西碎掉时飞出的碎块 |
 | `speaker.gltf` | 示例关卡里的广播喇叭 |
+| `pipe_straight.gltf`、`pipe_elbow.gltf`、`pipe_bracket.gltf`、`fuse_box.gltf`、`wall_vent.gltf`、`hazard_stripe.gltf` | `kit/detail` 里的管道、电箱、通风口和警示条（脚本是 `art/blender/industrial.py`） |
 
 ## 角色（kit/models/character）
 
@@ -46,7 +47,7 @@
 
 ## 贴图（art/textures）
 
-Blender 模型用的贴图，导出时会复制一份到 `kit/models/textures`。都是 1k 或 2k 的版本，缩成了 1024 像素的 JPG，文件名改成了用途。
+Blender 模型用的贴图，导出时会复制一份到 `kit/models/textures`。墙和地面的材质（`kit/materials`）用的是其中几套的原图，放在 `kit/materials/textures`。都是 1k 或 2k 的版本，缩成了 1024 像素的 JPG，文件名改成了用途。
 
 | 文件 | 原始素材 | 作者 | 许可 | 取自 |
 | --- | --- | --- | --- | --- |

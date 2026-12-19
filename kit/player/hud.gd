@@ -8,11 +8,11 @@ extends CanvasLayer
 @onready var _subtitle_box: PanelContainer = $SubtitleBox
 @onready var _subtitle: RichTextLabel = $SubtitleBox/Subtitle
 @onready var _fade: ColorRect = $Fade
-@onready var _health: Label = $Health
+@onready var _health: HudMeter = $Meters/Health
 @onready var _damage_flash: ColorRect = $DamageFlash
 @onready var _notice: Label = $Notice
 @onready var _pause_menu: Control = $PauseMenu
-@onready var _air: Label = $Air
+@onready var _air: HudMeter = $Meters/Air
 @onready var _sensitivity: HSlider = $PauseMenu/Buttons/Settings/Sensitivity
 @onready var _volume: HSlider = $PauseMenu/Buttons/Settings/Volume
 @onready var _invert_y: Button = $PauseMenu/Buttons/InvertY
@@ -189,17 +189,13 @@ func fade(to_black: bool, duration := 1.0) -> void:
 
 ## Shows the player's health. It turns red when health is low.
 func set_health(value: float, max_value: float) -> void:
-	_health.text = "生命 %d" % ceili(maxf(value, 0.0))
-	var low := value <= max_value * 0.25
-	_health.add_theme_color_override("font_color", Color(1.0, 0.3, 0.2) if low else Color(1.0, 0.85, 0.45))
+	_health.show_value(str(ceili(maxf(value, 0.0))), value <= max_value * 0.25)
 
 
 ## Shows how much breath is left under water, from 0 to 1. Hidden while full.
 func set_air(fraction: float) -> void:
 	_air.visible = fraction < 0.999
-	_air.text = "氧气 %d%%" % roundi(clampf(fraction, 0.0, 1.0) * 100.0)
-	var low := fraction < 0.3
-	_air.add_theme_color_override("font_color", Color(1.0, 0.3, 0.2) if low else Color(0.6, 0.85, 1.0))
+	_air.show_value("%d%%" % roundi(clampf(fraction, 0.0, 1.0) * 100.0), fraction < 0.3)
 
 
 ## Flashes the screen red. strength goes from 0 (barely) to 1 (very strong).

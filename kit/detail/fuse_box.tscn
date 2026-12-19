@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/fuse_box.gltf" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_box"]
+size = Vector3(0.5, 0.7, 0.21)
+
+[node name="FuseBox" type="StaticBody3D"]
+editor_description = "墙上的电箱，带一根往上走的线管。原点贴在墙面上，正面（+Z）朝向屋里，箱子中心就在原点的高度。"
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.105)
+shape = SubResource("BoxShape3D_box")

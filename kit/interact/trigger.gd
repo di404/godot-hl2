@@ -93,5 +93,5 @@ func get_editor_color() -> Color:
 func _get_configuration_warnings() -> PackedStringArray:
 	var problems := Output.check(self, outputs)
 	if outputs.is_empty():
-		problems.append("还没有连线：在下面的连线面板里点 + 加一条，选好有东西进入时要让哪个节点做什么。")
+		problems.append("还没有连线：在下面的输入输出面板里点 + 加一条，选好有东西进入时要让哪个节点做什么。")
 	return problems

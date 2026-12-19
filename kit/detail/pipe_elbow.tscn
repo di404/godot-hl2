@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/pipe_elbow.gltf" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_elbow"]
+size = Vector3(0.26, 0.26, 0.14)
+
+[node name="PipeElbow" type="StaticBody3D"]
+editor_description = "九十度的弯头：沿 +X 进来，向上出去。原点接在前一段直管的末端，弯头的出口在原点右边 0.2 米、上方 0.2 米处。"
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 0.07, 0)
+shape = SubResource("BoxShape3D_elbow")

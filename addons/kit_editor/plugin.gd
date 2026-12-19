@@ -1,6 +1,6 @@
 @tool
 extends EditorPlugin
-## Kit editor tools: the 连线 panel, wire arrows in the 3D view, drop-downs for events and
+## Kit editor tools: the 输入输出 (inputs and outputs) panel, wire arrows in the 3D view, drop-downs for events and
 ## actions in the inspector, and zones drawn as see-through boxes with drag handles.
 
 const Wiring := preload("res://addons/kit_editor/wiring.gd")
@@ -25,10 +25,10 @@ var zone_display: ZoneDisplay
 
 func _enter_tree() -> void:
 	_panel = WiringPanel.new()
-	_panel.name = "连线"
+	_panel.name = "输入输出"
 	_panel.plugin = self
 	_panel.display_changed.connect(update_overlays)
-	add_control_to_bottom_panel(_panel, "连线")
+	add_control_to_bottom_panel(_panel, "输入输出")
 	add_inspector_plugin(_inspector)
 	zone_display = ZoneDisplay.new()
 	zone_display.changed.connect(_refresh_zones)

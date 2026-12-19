@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/pipe_bracket.gltf" id="1_model"]
+
+[node name="PipeBracket" type="Node3D"]
+editor_description = "把管子固定在墙上的卡箍。原点贴在墙面上，正面（+Z）朝向屋里，管子的中心线在墙外 0.14 米。"
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
