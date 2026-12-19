@@ -59,6 +59,7 @@ var is_dead := false
 @onready var hands: PlayerHands = $Head/Camera/Hands
 @onready var health: PlayerHealth = $Health
 @onready var flashlight: SpotLight3D = $Head/Camera/Flashlight
+@onready var _underwater_view: MeshInstance3D = $Head/Camera/UnderwaterView
 @onready var _shape: CollisionShape3D = $Shape
 @onready var _step_sound: AudioStreamPlayer = $StepSound
 @onready var _land_sound: AudioStreamPlayer = $LandSound
@@ -517,14 +518,16 @@ func _swim(input: Vector2, delta: float) -> void:
 
 # Holding your breath: after breath_time seconds under water the player starts to drown.
 func _update_breath(delta: float) -> void:
-	var under := false
+	var eye_water: Water = null
 	var eyes := view.camera.global_position
 	for water in _waters:
 		if water.is_point_under(eyes):
-			under = true
+			eye_water = water
 			break
+	var under := eye_water != null
 	if under != _head_under:
 		_head_under = under
+		_show_underwater(eye_water)
 		Kit.set_underwater(under)
 		underwater_changed.emit(under)
 	var before := _breath
@@ -540,6 +543,16 @@ func _update_breath(delta: float) -> void:
 		_drown_timer = 0.0
 	if _breath != before:
 		breath_changed.emit(_breath / maxf(breath_time, 0.01))
+
+
+# Hazes the view in the water's own colour while the eyes are under it.
+func _show_underwater(water: Water) -> void:
+	_underwater_view.visible = water != null
+	if water:
+		var material := _underwater_view.get_active_material(0) as ShaderMaterial
+		material.set_shader_parameter(&"water_color", water.color)
+		material.set_shader_parameter(&"clarity", water.clarity)
+		material.set_shader_parameter(&"surface_y", water.get_surface_y())
 
 
 # Indoors, the player's own steps echo a little, like everything else in the room.

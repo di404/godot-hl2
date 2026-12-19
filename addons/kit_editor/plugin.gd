@@ -11,6 +11,7 @@ const ZoneGizmo := preload("res://addons/kit_editor/zone_gizmo.gd")
 const LINE_COLOR := Color(0.45, 0.8, 1.0, 0.5)
 const LIT_COLOR := Color(1.0, 0.78, 0.25)
 const ARROW_SIZE := 9.0
+const LABEL_SIZE := 13
 
 var _panel: WiringPanel
 var _inspector := LinkInspector.new()
@@ -92,6 +93,7 @@ func _forward_3d_force_draw_over_viewport(overlay: Control) -> void:
 		return
 	var font := overlay.get_theme_default_font()
 	var bends := {}
+	var labels: Array = [] # [where, words, color], drawn last so none hides under a line
 	for entry in _panel.wires_to_draw():
 		var wire: Wiring.Wire = entry[0]
 		var lit: bool = entry[1]
@@ -104,14 +106,28 @@ func _forward_3d_force_draw_over_viewport(overlay: Control) -> void:
 			# Several wires between the same two nodes bend apart so each stays readable.
 			var pair := [wire.source, target]
 			bends[pair] = bends.get(pair, -1) + 1
-			_draw_wire(overlay, camera, _anchor(wire.source), _anchor(target), color, lit, bends[pair],
-					words if lit else "", font)
+			var middle: Variant = _draw_wire(overlay, camera, _anchor(wire.source), _anchor(target), color, lit, bends[pair])
+			if lit and middle != null:
+				labels.append([middle, words, color])
 		elif lit and (wire.source is Node3D or target is Node3D):
 			# One end is not in the 3D world, like a sequence: name it beside the end that is.
 			var end: Node3D = wire.source if wire.source is Node3D else target
 			if not camera.is_position_behind(_anchor(end)):
 				var at := camera.unproject_position(_anchor(end))
-				_draw_label(overlay, at + Vector2(14, -14), words, color, font)
+				labels.append([at + Vector2(14, -14), words, color])
+	# Labels that would cover each other are moved apart, top to bottom.
+	var taken: Array[Rect2] = []
+	for label in labels:
+		var box := _label_box(label[0], label[1], font)
+		var moved := true
+		while moved:
+			moved = false
+			for other in taken:
+				if box.intersects(other):
+					box.position.y = other.end.y + 3.0
+					moved = true
+		taken.append(box)
+		_draw_label(overlay, box, label[1], label[2], font)
 
 
 # Where a wire starts or ends on a node: the middle of its box, or its origin.
@@ -130,15 +146,16 @@ func _words(wire: Wiring.Wire, target: Node) -> String:
 	return "%s%s → %s%s" % [event, delay, (target_name + " ") if target_name else "", action]
 
 
+# Draws a curved arrow and returns the screen point halfway along it, or null when not drawn.
 func _draw_wire(overlay: Control, camera: Camera3D, from: Vector3, to: Vector3, color: Color,
-		lit: bool, bend_index: int, words: String, font: Font) -> void:
+		lit: bool, bend_index: int) -> Variant:
 	if camera.is_position_behind(from) or camera.is_position_behind(to):
-		return
+		return null
 	var a := camera.unproject_position(from)
 	var b := camera.unproject_position(to)
 	var length := a.distance_to(b)
 	if length < 4.0:
-		return
+		return null
 	var side := (b - a).orthogonal().normalized()
 	var bend := side * length * (0.15 + 0.12 * bend_index)
 	var control := (a + b) * 0.5 + bend
@@ -152,18 +169,19 @@ func _draw_wire(overlay: Control, camera: Camera3D, from: Vector3, to: Vector3, 
 	var back := (points[18] - tip).normalized() * ARROW_SIZE
 	overlay.draw_colored_polygon(PackedVector2Array([tip, tip + back + back.orthogonal() * 0.55,
 			tip + back - back.orthogonal() * 0.55]), color)
-	if words != "":
-		_draw_label(overlay, points[10], words, color, font)
+	return points[10]
 
 
-func _draw_label(overlay: Control, at: Vector2, words: String, color: Color, font: Font) -> void:
-	var size := 13
-	var text_size := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size)
-	var box := Rect2(at - text_size * 0.5 - Vector2(6, 3), text_size + Vector2(12, 6))
+func _label_box(at: Vector2, words: String, font: Font) -> Rect2:
+	var text_size := font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE)
+	return Rect2(at - text_size * 0.5 - Vector2(6, 3), text_size + Vector2(12, 6))
+
+
+func _draw_label(overlay: Control, box: Rect2, words: String, color: Color, font: Font) -> void:
 	overlay.draw_rect(box, Color(0.08, 0.09, 0.11, 0.85))
 	overlay.draw_rect(box, color, false, 1.0)
-	overlay.draw_string(font, Vector2(box.position.x + 6, box.position.y + 3 + font.get_ascent(size)),
-			words, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(0.95, 0.95, 0.95))
+	overlay.draw_string(font, Vector2(box.position.x + 6, box.position.y + 3 + font.get_ascent(LABEL_SIZE)),
+			words, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE, Color(0.95, 0.95, 0.95))
 
 
 # The camera of the 3D view this overlay belongs to; there can be up to four.

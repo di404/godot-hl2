@@ -11,13 +11,21 @@ script = ExtResource("1_rkmq7")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2, 0)
 
 [node name="Light" type="OmniLight3D" parent="." unique_id=1014473460]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.3, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.15, 0)
 light_color = Color(1, 0.86, 0.65, 1)
 light_energy = 2.0
 shadow_enabled = true
-shadow_bias = 0.08
+shadow_bias = 0.05
+shadow_normal_bias = 1.5
 omni_range = 9.0
 omni_attenuation = 1.2
+
+[node name="Bounce" type="OmniLight3D" parent="Light" unique_id=1938204411]
+light_color = Color(1, 0.86, 0.65, 1)
+light_energy = 0.4
+light_specular = 0.0
+omni_range = 9.0
+omni_attenuation = 0.8
 
 [node name="SwitchSound" type="AudioStreamPlayer3D" parent="." unique_id=1514037115]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2, 0)

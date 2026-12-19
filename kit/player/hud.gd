@@ -12,7 +12,6 @@ extends CanvasLayer
 @onready var _damage_flash: ColorRect = $DamageFlash
 @onready var _notice: Label = $Notice
 @onready var _pause_menu: Control = $PauseMenu
-@onready var _underwater: ColorRect = $Underwater
 @onready var _air: Label = $Air
 @onready var _sensitivity: HSlider = $PauseMenu/Buttons/Settings/Sensitivity
 @onready var _volume: HSlider = $PauseMenu/Buttons/Settings/Volume
@@ -42,7 +41,6 @@ func _ready() -> void:
 	_damage_flash.color.a = 0.0
 	_notice.text = ""
 	_pause_menu.visible = false
-	_underwater.visible = false
 	_air.visible = false
 	if has_node("PauseMenu/Controls"):
 		$PauseMenu/Controls.text = controls_text()
@@ -93,7 +91,6 @@ func follow(player: Player) -> void:
 	player.hands.prompt_changed.connect(show_prompt)
 	player.health.changed.connect(set_health)
 	player.health.hurt.connect(func(hit: Hit) -> void: flash_damage(clampf(hit.amount / 40.0, 0.0, 1.0)))
-	player.underwater_changed.connect(set_underwater)
 	player.breath_changed.connect(set_air)
 	set_health(player.health.health, player.health.max_health)
 	_load_settings()
@@ -195,11 +192,6 @@ func set_health(value: float, max_value: float) -> void:
 	_health.text = "生命 %d" % ceili(maxf(value, 0.0))
 	var low := value <= max_value * 0.25
 	_health.add_theme_color_override("font_color", Color(1.0, 0.3, 0.2) if low else Color(1.0, 0.85, 0.45))
-
-
-## Tints the screen while the camera is under water.
-func set_underwater(under: bool) -> void:
-	_underwater.visible = under
 
 
 ## Shows how much breath is left under water, from 0 to 1. Hidden while full.

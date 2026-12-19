@@ -14,10 +14,14 @@
 [ext_resource type="AudioStream" path="res://kit/sounds/ladder.wav" id="12_3kc6g"]
 [ext_resource type="AudioStream" path="res://kit/sounds/swim.wav" id="13_s1l5a"]
 [ext_resource type="PackedScene" path="res://kit/player/hud.tscn" id="14_e8s4n"]
+[ext_resource type="ShaderMaterial" path="res://kit/player/underwater_view.tres" id="15_uwv"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_ik3dw"]
 height = 1.8
 radius = 0.35
+
+[sub_resource type="QuadMesh" id="QuadMesh_uwv"]
+size = Vector2(2, 2)
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_micgl"]
 random_pitch = 1.08
@@ -56,6 +60,14 @@ target_position = Vector3(0, 0, -2.5)
 collision_mask = 5
 
 [node name="Sound" type="AudioStreamPlayer" parent="Head/Camera/Hands" unique_id=1485409940]
+
+[node name="UnderwaterView" type="MeshInstance3D" parent="Head/Camera" unique_id=1874302211]
+visible = false
+cast_shadow = 0
+extra_cull_margin = 16384.0
+gi_mode = 0
+mesh = SubResource("QuadMesh_uwv")
+surface_material_override/0 = ExtResource("15_uwv")
 
 [node name="Flashlight" type="SpotLight3D" parent="Head/Camera" unique_id=1131916241]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, -0.1, 0)

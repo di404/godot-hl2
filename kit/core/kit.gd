@@ -221,9 +221,9 @@ func _free_voice() -> AudioStreamPlayer3D:
 			_next_voice = (_next_voice + i + 1) % SOUND_VOICES
 			return voice
 	# All busy: take the one that started longest ago.
-	var voice := _voices[_next_voice]
+	var oldest := _voices[_next_voice]
 	_next_voice = (_next_voice + 1) % SOUND_VOICES
-	return voice
+	return oldest
 
 
 func _recycle_effect(effect: Effect, pool: Array) -> void:

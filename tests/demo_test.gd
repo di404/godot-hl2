@@ -80,6 +80,16 @@ func _ready() -> void:
 	_check("crate floats (y %.2f)" % floater.global_position.y, absf(floater.global_position.y + 0.25) < 0.3)
 	_check("iron block sinks (y %.2f)" % iron.global_position.y, iron.global_position.y < -1.5)
 
+	# A crate dropped in tumbling comes to rest floating flat.
+	floater.global_position += Vector3(0, 1.5, 0)
+	floater.rotation = Vector3(0.6, 0.3, 0.9)
+	floater.linear_velocity = Vector3.ZERO
+	await _wait(5.0)
+	var up := floater.global_basis.orthonormalized()
+	var level := maxf(maxf(absf(up.x.y), absf(up.y.y)), absf(up.z.y))
+	_check("dropped crate floats flat and still (level %.3f, spin %.2f)" % [level, floater.angular_velocity.length()],
+			level > 0.99 and floater.angular_velocity.length() < 0.2 and absf(floater.global_position.y + 0.25) < 0.1)
+
 	# Walking into room B plays the scripted scene, which ends with the exit open.
 	var scene: Sequence = _n("Story/RoomBScene")
 	var exit: Door = _n("Interactive/ExitDoor")

@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://kit/player/underwater_view.gdshader" id="1_shader"]
+
+[resource]
+resource_local_to_scene = true
+render_priority = 100
+shader = ExtResource("1_shader")

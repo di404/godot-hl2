@@ -6,6 +6,7 @@ extends Zone
 ##
 ## 节点原点就在水面正中间，水从这里往下有 Size 那么深。
 ## 轻的东西（木箱、空桶）会半浮在水面上，比同样大小的水还重的东西（铁块）会沉下去。
+## 水面的波纹在 Surface 的材质 water.tres 里调，所有水共用；颜色和清澈度每片水可以不同。
 
 ## 东西掉进水里时。
 signal splashed(body: Node3D)
@@ -15,6 +16,30 @@ const WATER_DENSITY := 1000.0
 # Light things float about half under, instead of sitting on top of the water.
 const MAX_LIFT_PER_MASS := 2.0
 const SPLASH_SPEED := 2.5
+# Water slows bobbing up and down more than drifting, so things settle after a bob or two.
+const HEAVE_DRAG := 3.0
+# A real wooden cube floats on an edge, but floating crates look right flat on a face,
+# so the face nearest to the top is gently turned up.
+const LEVELING := 6.0
+const AXES: Array[Vector3] = [Vector3.RIGHT, Vector3.UP, Vector3.BACK]
+# Bodies feel the water at these corners of their shape, so they float level and turn upright.
+const CORNERS: Array[Vector3] = [
+	Vector3(-1, -1, -1), Vector3(1, -1, -1), Vector3(-1, -1, 1), Vector3(1, -1, 1),
+	Vector3(-1, 1, -1), Vector3(1, 1, -1), Vector3(-1, 1, 1), Vector3(1, 1, 1),
+]
+
+## 水的颜色。水越深、看得越远，就越接近这个颜色。
+@export var color := Color(0.1, 0.33, 0.4):
+	set(value):
+		color = value
+		if is_node_ready():
+			_surface.set_instance_shader_parameter(&"water_color", color)
+## 水有多清澈：在水里大约能看清几米远。
+@export_range(0.5, 30.0, 0.5, "suffix:m") var clarity := 4.0:
+	set(value):
+		clarity = value
+		if is_node_ready():
+			_surface.set_instance_shader_parameter(&"clarity", clarity)
 
 ## 浮力的大小。调大东西浮得更高，0 就什么都浮不起来。
 @export_range(0.0, 3.0, 0.05) var buoyancy := 1.0
@@ -29,13 +54,22 @@ const SPLASH_SPEED := 2.5
 @onready var _surface: MeshInstance3D = $Surface
 
 var _floating: Array[RigidBody3D] = []
-var _volumes: Dictionary[RigidBody3D, float] = {}
+var _probes: Dictionary[RigidBody3D, Probes] = {}
 var _next_splash: Dictionary[Node3D, int] = {}
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
+## Where a body feels the water: a few points in its own space and the water each one stands for.
+class Probes:
+	var points: PackedVector3Array
+	var radius: float # half the height each point covers
+	var lift: float # upward force per point when fully under, in newtons
+
+
 func _ready() -> void:
 	super()
+	color = color
+	clarity = clarity
 	set_physics_process(false)
 	if Engine.is_editor_hint():
 		return
@@ -78,35 +112,66 @@ func _on_body_exited(body: Node3D) -> void:
 		body.exit_water(self)
 	elif body is RigidBody3D:
 		_floating.erase(body)
-		_volumes.erase(body)
+		_probes.erase(body)
 		_next_splash.erase(body)
 		set_physics_process(not _floating.is_empty())
 
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	var surface_y := get_surface_y()
 	for body in _floating:
 		if body.freeze or body.sleeping:
 			continue
-		var volume := _volume_of(body)
-		var half := pow(volume, 1.0 / 3.0) * 0.5
-		var under := clampf((surface_y - (body.global_position.y - half)) / (half * 2.0), 0.0, 1.0)
-		if under <= 0.0:
-			continue
-		var lift := minf(volume * WATER_DENSITY * buoyancy, body.mass * MAX_LIFT_PER_MASS)
-		body.apply_central_force(Vector3.UP * lift * _gravity * under)
-		body.linear_velocity *= exp(-drag * under * delta)
-		body.angular_velocity *= exp(-drag * 1.5 * under * delta)
+		var probes := _probes_of(body)
+		var share := body.mass / probes.points.size()
+		var wet := 0.0
+		for point in probes.points:
+			var offset := body.global_basis * point
+			var under := clampf((surface_y - body.global_position.y - offset.y) / (probes.radius * 2.0) + 0.5, 0.0, 1.0)
+			if under <= 0.0:
+				continue
+			wet += under
+			# Lift at each corner holds the body up; drag at each corner calms drifting, bobbing and spinning.
+			var velocity := body.linear_velocity + body.angular_velocity.cross(offset)
+			velocity.y *= HEAVE_DRAG
+			body.apply_force(Vector3.UP * probes.lift * under - velocity * drag * share * under, offset)
+		if wet > 0.0:
+			body.apply_torque(_leveling_torque(body) * body.mass * wet / probes.points.size())
 
 
-func _volume_of(body: RigidBody3D) -> float:
-	if not _volumes.has(body):
-		var total := 0.0
-		for child in body.get_children():
-			if child is CollisionShape3D and child.shape:
-				total += _shape_volume(child.shape)
-		_volumes[body] = maxf(total, 0.001)
-	return _volumes[body]
+# Turns whichever face of the body is closest to the top so it faces straight up.
+func _leveling_torque(body: RigidBody3D) -> Vector3:
+	var best := Vector3.UP
+	var best_dot := 0.0
+	for axis in AXES:
+		var world_axis := body.global_basis * axis
+		var d := world_axis.dot(Vector3.UP)
+		if absf(d) > absf(best_dot):
+			best_dot = d
+			best = world_axis.normalized() * signf(d)
+	return best.cross(Vector3.UP) * LEVELING
+
+
+func _probes_of(body: RigidBody3D) -> Probes:
+	if _probes.has(body):
+		return _probes[body]
+	var probes := Probes.new()
+	var volume := 0.0
+	var box := AABB()
+	for child in body.get_children():
+		if child is CollisionShape3D and child.shape:
+			volume += _shape_volume(child.shape)
+			var bounds: AABB = child.transform * child.shape.get_debug_mesh().get_aabb()
+			box = bounds if box.size == Vector3.ZERO else box.merge(bounds)
+	volume = maxf(volume, 0.001)
+	var half := box.size * 0.5 * 0.8
+	for corner in CORNERS:
+		probes.points.append(box.get_center() + corner * half)
+	probes.radius = maxf(box.size.y * 0.5, 0.05)
+	var lift := minf(volume * WATER_DENSITY * buoyancy, body.mass * MAX_LIFT_PER_MASS)
+	probes.lift = lift * _gravity / probes.points.size()
+	_probes[body] = probes
+	return probes
 
 
 static func _shape_volume(shape: Shape3D) -> float:
@@ -119,8 +184,8 @@ static func _shape_volume(shape: Shape3D) -> float:
 	if shape is CapsuleShape3D:
 		var r: float = shape.radius
 		return PI * r * r * (shape.height - 2.0 * r) + 4.0 / 3.0 * PI * r * r * r
-	var size := shape.get_debug_mesh().get_aabb().size
-	return size.x * size.y * size.z * 0.6
+	var bounds := shape.get_debug_mesh().get_aabb().size
+	return bounds.x * bounds.y * bounds.z * 0.6
 
 
 func hangs_down() -> bool:
@@ -128,10 +193,9 @@ func hangs_down() -> bool:
 
 
 func _resized() -> void:
-	var mesh := _surface.mesh as BoxMesh
+	var mesh := _surface.mesh as PlaneMesh
 	if mesh:
-		mesh.size = size
-		_surface.position = _shape.position
+		mesh.size = Vector2(size.x, size.z)
 
 
 func _get_configuration_warnings() -> PackedStringArray:

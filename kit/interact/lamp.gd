@@ -12,6 +12,9 @@ signal turned_on
 signal turned_off
 
 const INPUTS: Array[StringName] = [&"turn_on", &"turn_off", &"toggle", &"blink"]
+# Light bounced off the floor and walls, as a share of the lamp's brightness.
+# It keeps the ceiling above a shade from going pitch black.
+const BOUNCE_SHARE := 0.2
 
 ## 灯现在是不是亮着。
 @export var on := true:
@@ -25,6 +28,8 @@ const INPUTS: Array[StringName] = [&"turn_on", &"turn_off", &"toggle", &"blink"]
 		color = value
 		if is_node_ready():
 			_light.light_color = color
+			if _bounce:
+				_bounce.light_color = color
 			_show(_light.visible)
 ## 灯光有多亮。
 @export_range(0.0, 16.0, 0.05, "or_greater") var brightness := 2.0:
@@ -32,12 +37,16 @@ const INPUTS: Array[StringName] = [&"turn_on", &"turn_off", &"toggle", &"blink"]
 		brightness = value
 		if is_node_ready():
 			_light.light_energy = brightness
+			if _bounce:
+				_bounce.light_energy = brightness * BOUNCE_SHARE
 ## 灯光能照多远，单位是米。
 @export_range(0.5, 40.0, 0.1, "or_greater", "suffix:m") var reach := 9.0:
 	set(value):
 		reach = value
 		if is_node_ready():
 			_light.set(&"omni_range" if _light is OmniLight3D else &"spot_range", reach)
+			if _bounce:
+				_bounce.omni_range = reach
 ## 勾选后，打开时先闪几下再亮稳。
 @export var flicker_on := true
 ## 连线：灯打开或关上时，让别的节点做事。
@@ -47,6 +56,7 @@ const INPUTS: Array[StringName] = [&"turn_on", &"turn_off", &"toggle", &"blink"]
 		update_configuration_warnings()
 
 @onready var _light: Light3D = find_child("Light") as Light3D
+@onready var _bounce: OmniLight3D = _light.get_node_or_null(^"Bounce") as OmniLight3D
 @onready var _sound: AudioStreamPlayer3D = get_node_or_null(^"SwitchSound")
 
 var _bulb_material: StandardMaterial3D
@@ -61,7 +71,9 @@ func _ready() -> void:
 		var source := bulb.get_active_material(0) as StandardMaterial3D
 		_bulb_material = source.duplicate() if source else StandardMaterial3D.new()
 		bulb.material_override = _bulb_material
-	_light.light_color = color
+		# The light sits inside the bulb; the bulb must not block it.
+		bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	color = color
 	brightness = brightness
 	reach = reach
 	_show(on)
