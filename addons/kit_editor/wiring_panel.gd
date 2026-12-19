@@ -4,6 +4,8 @@ extends VBoxContainer
 ## Events and actions are picked from drop-down lists; a target is picked from the scene tree.
 
 const Wiring := preload("res://addons/kit_editor/wiring.gd")
+const WiringGraph := preload("res://addons/kit_editor/wiring_graph.gd")
+const VIEW_SETTING := "kit_editor/io/view"
 
 enum Column { SOURCE, EVENT, TARGET, INPUT, PARAMETER, DELAY, ONCE }
 enum Button_ { ADD, PICK, REMOVE }
@@ -16,6 +18,8 @@ var plugin: EditorPlugin
 var show_all := false
 
 var _tree: Tree
+var _graph: WiringGraph
+var _graph_button: Button
 var _search: LineEdit
 var _only_selected: CheckButton
 var _connect: Button
@@ -31,6 +35,21 @@ var _icons := {}
 func _ready() -> void:
 	var bar := HBoxContainer.new()
 	add_child(bar)
+	# Table or graph: two ways to look at the same wires.
+	var views := ButtonGroup.new()
+	var table_button := Button.new()
+	table_button.text = "表格"
+	table_button.toggle_mode = true
+	table_button.button_group = views
+	table_button.tooltip_text = "一条连线一行，适合快速填写。"
+	bar.add_child(table_button)
+	_graph_button = Button.new()
+	_graph_button.text = "图"
+	_graph_button.toggle_mode = true
+	_graph_button.button_group = views
+	_graph_button.tooltip_text = "每个节点一个方块，左边是它能做的事，右边是它会发出的事件。从事件拖到动作上就是一条连线。"
+	bar.add_child(_graph_button)
+	bar.add_child(VSeparator.new())
 	_search = LineEdit.new()
 	_search.placeholder_text = "搜索节点、事件或动作"
 	_search.clear_button_enabled = true
@@ -76,6 +95,20 @@ func _ready() -> void:
 	_tree.item_selected.connect(_on_item_selected)
 	add_child(_tree)
 
+	_graph = WiringGraph.new()
+	_graph.panel = self
+	_graph.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	add_child(_graph)
+
+	var settings := EditorInterface.get_editor_settings()
+	var graph_first: bool = settings.has_setting(VIEW_SETTING) and settings.get_setting(VIEW_SETTING) == "graph"
+	_graph_button.button_pressed = graph_first
+	table_button.button_pressed = not graph_first
+	_show_view(graph_first)
+	_graph_button.toggled.connect(func(on: bool) -> void:
+		EditorInterface.get_editor_settings().set_setting(VIEW_SETTING, "graph" if on else "table")
+		_show_view(on))
+
 	EditorInterface.get_selection().selection_changed.connect(_on_selection_changed)
 	custom_minimum_size.y = 200
 	refresh()
@@ -104,6 +137,17 @@ func all_wires() -> Array:
 	return _wires
 
 
+## True while the graph is shown instead of the table.
+func is_graph_shown() -> bool:
+	return _graph_button.button_pressed
+
+
+func _show_view(graph: bool) -> void:
+	_tree.visible = not graph
+	_graph.visible = graph
+	refresh()
+
+
 func _root() -> Node:
 	return EditorInterface.get_edited_scene_root()
 
@@ -124,6 +168,7 @@ func _rebuild() -> void:
 	var problems := 0
 	var selected := EditorInterface.get_selection().get_selected_nodes()
 	var query := _search.text.strip_edges().to_lower()
+	var shown := []
 
 	for wire: Wiring.Wire in _wires:
 		_watched.append(wire.link)
@@ -135,6 +180,7 @@ func _rebuild() -> void:
 			continue
 		if query != "" and not _describe(wire).to_lower().contains(query):
 			continue
+		shown.append(wire)
 		var group: TreeItem = groups.get(wire.source)
 		if group == null:
 			group = _group_item(root_item, wire.source)
@@ -150,6 +196,13 @@ func _rebuild() -> void:
 			if not groups.has(node) and not Wiring.wire_lists(node).is_empty():
 				groups[node] = _group_item(root_item, node)
 
+	if _graph.visible:
+		var extra := []
+		for node in selected:
+			if not Wiring.wire_lists(node).is_empty():
+				extra.append(node)
+		_graph.show_wires(shown, extra, query == "" and not _only_selected.button_pressed)
+
 	_summary.text = "共 %d 条连线" % _wires.size() + ("，%d 条有问题" % problems if problems else "")
 	_connect.disabled = _connect_pair().is_empty()
 	display_changed.emit()
@@ -158,7 +211,7 @@ func _rebuild() -> void:
 func _group_item(parent: TreeItem, node: Node) -> TreeItem:
 	var item := _tree.create_item(parent)
 	item.set_text(Column.SOURCE, node.name)
-	item.set_icon(Column.SOURCE, _icon(node))
+	item.set_icon(Column.SOURCE, icon_of(node))
 	item.set_tooltip_text(Column.SOURCE, String(_root().get_path_to(node)))
 	item.set_metadata(Column.SOURCE, node)
 	item.add_button(Column.SOURCE, get_theme_icon(&"Add", &"EditorIcons"), Button_.ADD, false, "给它加一条连线")
@@ -184,7 +237,7 @@ func _wire_item(group: TreeItem, wire: Wiring.Wire, problem: String) -> TreeItem
 
 	item.set_text(Column.TARGET, target.name if target else ("选择目标…" if wire.link.target.is_empty() else String(wire.link.target)))
 	if target:
-		item.set_icon(Column.TARGET, _icon(target))
+		item.set_icon(Column.TARGET, icon_of(target))
 	item.add_button(Column.TARGET, get_theme_icon(&"Edit", &"EditorIcons"), Button_.PICK, false, "选择目标节点")
 
 	if target:
@@ -240,23 +293,23 @@ func _on_item_edited() -> void:
 	var wire: Wiring.Wire = item.get_metadata(Column.SOURCE)
 	match column:
 		Column.EVENT:
-			_change(wire.link, &"event", item.get_metadata(column)[int(item.get_range(column))])
+			change_link(wire.link, &"event", item.get_metadata(column)[int(item.get_range(column))])
 		Column.INPUT:
-			_change(wire.link, &"input", item.get_metadata(column)[int(item.get_range(column))])
+			change_link(wire.link, &"input", item.get_metadata(column)[int(item.get_range(column))])
 		Column.PARAMETER:
-			_change(wire.link, &"parameter", item.get_text(column).strip_edges())
+			change_link(wire.link, &"parameter", item.get_text(column).strip_edges())
 		Column.DELAY:
-			_change(wire.link, &"delay", item.get_range(column))
+			change_link(wire.link, &"delay", item.get_range(column))
 		Column.ONCE:
-			_change(wire.link, &"once", item.is_checked(column))
+			change_link(wire.link, &"once", item.is_checked(column))
 
 
 func _on_button_clicked(item: TreeItem, _column: int, id: int, _mouse: int) -> void:
 	match id:
 		Button_.ADD:
-			_add_wire(item.get_metadata(Column.SOURCE), null)
+			add_wire(item.get_metadata(Column.SOURCE), null)
 		Button_.REMOVE:
-			_remove_wire(item.get_metadata(Column.SOURCE))
+			remove_wire(item.get_metadata(Column.SOURCE))
 		Button_.PICK:
 			_picking = item.get_metadata(Column.SOURCE)
 			EditorInterface.popup_node_selector(_on_target_picked)
@@ -269,10 +322,10 @@ func _on_target_picked(path: NodePath) -> void:
 		return
 	var node := _root().get_node_or_null(path)
 	if node:
-		_change(wire.link, &"target", wire.source.get_path_to(node))
+		change_link(wire.link, &"target", wire.source.get_path_to(node))
 		if wire.link.input != &"" and not node.has_method(wire.link.input):
 			var inputs := Wiring.inputs_of(node)
-			_change(wire.link, &"input", inputs[0] if inputs.size() else &"")
+			change_link(wire.link, &"input", inputs[0] if inputs.size() else &"")
 
 
 # Clicking a row selects its node, so its settings show in the inspector.
@@ -300,7 +353,7 @@ func _on_selection_changed() -> void:
 func _connect_selected() -> void:
 	var pair := _connect_pair()
 	if not pair.is_empty():
-		_add_wire(pair[0], pair[1])
+		add_wire(pair[0], pair[1])
 
 
 # The first selected node sends, the second is controlled. Either order works if only one can send.
@@ -315,7 +368,8 @@ func _connect_pair() -> Array:
 	return []
 
 
-func _add_wire(source: Node, target: Node) -> void:
+## Adds a wire from source to target. Without an event or action, the first one offered is used.
+func add_wire(source: Node, target: Node, event := &"", input := &"") -> void:
 	var lists := Wiring.wire_lists(source)
 	if lists.is_empty():
 		return
@@ -326,11 +380,11 @@ func _add_wire(source: Node, target: Node) -> void:
 	if link is Output:
 		var listened := Wiring.event_source(source)
 		var events: Array[StringName] = Wiring.events_of(listened) if listened else []
-		link.event = events[0] if events.size() else &""
+		link.event = event if event != &"" else (events[0] if events.size() else &"")
 	if target:
 		link.target = source.get_path_to(target)
 		var inputs := Wiring.inputs_of(target)
-		link.input = inputs[0] if inputs.size() else &""
+		link.input = input if input != &"" else (inputs[0] if inputs.size() else &"")
 	list.append(link)
 	var undo := plugin.get_undo_redo()
 	undo.create_action("添加连线", UndoRedo.MERGE_DISABLE, _root())
@@ -341,20 +395,39 @@ func _add_wire(source: Node, target: Node) -> void:
 	undo.commit_action()
 
 
-func _remove_wire(wire: Wiring.Wire) -> void:
-	var old: Array = wire.source.get(wire.property)
-	var list := old.duplicate()
-	list.remove_at(wire.index)
+## Removes one wire, with undo.
+func remove_wire(wire: Wiring.Wire) -> void:
+	remove_wires([wire])
+
+
+## Removes several wires as one undo step.
+func remove_wires(wires: Array) -> void:
+	# Group by the list they sit in, and remove from the back so the indices stay right.
+	var lists := {}
+	for wire: Wiring.Wire in wires:
+		var key := [wire.source, wire.property]
+		if not lists.has(key):
+			lists[key] = []
+		lists[key].append(wire.index)
 	var undo := plugin.get_undo_redo()
 	undo.create_action("删除连线", UndoRedo.MERGE_DISABLE, _root())
-	undo.add_do_property(wire.source, wire.property, list)
-	undo.add_undo_property(wire.source, wire.property, old)
+	for key: Array in lists:
+		var old: Array = key[0].get(key[1])
+		var list := old.duplicate()
+		var indices: Array = lists[key]
+		indices.sort()
+		indices.reverse()
+		for index: int in indices:
+			list.remove_at(index)
+		undo.add_do_property(key[0], key[1], list)
+		undo.add_undo_property(key[0], key[1], old)
 	undo.add_do_method(self, &"refresh")
 	undo.add_undo_method(self, &"refresh")
 	undo.commit_action()
 
 
-func _change(link: Link, property: StringName, value: Variant) -> void:
+## Changes one setting of a wire, with undo.
+func change_link(link: Link, property: StringName, value: Variant) -> void:
 	if link.get(property) == value:
 		return
 	var undo := plugin.get_undo_redo()
@@ -370,8 +443,8 @@ func _describe(wire: Wiring.Wire) -> String:
 			target.name if target else "", wire.link.input, Wiring.label(target, wire.link.input)])
 
 
-# A kit node's own icon, from its @icon, or the engine's icon for its type.
-func _icon(node: Node) -> Texture2D:
+## A kit node's own icon, from its @icon, or the engine's icon for its type.
+func icon_of(node: Node) -> Texture2D:
 	if _icons.is_empty():
 		for item in ProjectSettings.get_global_class_list():
 			if item.icon != "":
