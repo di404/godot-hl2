@@ -62,6 +62,12 @@ Blender 模型用的贴图，导出时会复制一份到 `kit/models/textures`�
 | `diamond_plate_*` | [Metal Plate](https://polyhaven.com/a/metal_plate) | Poly Haven | CC0 1.0 | [kns98/LightingComposer](https://github.com/kns98/LightingComposer) |
 | `leather_*` | [Brown Leather](https://polyhaven.com/a/brown_leather) | Poly Haven | CC0 1.0 | 同上 |
 | `wood_planks_*` | [Wood Planks](https://polyhaven.com/a/wood_planks) | Poly Haven | CC0 1.0 | 同上 |
+| `tiles_broken_*` | [Tiles133D](https://ambientcg.com/view?id=Tiles133D) | ambientCG | CC0 1.0 | ambientcg.com 直接下载的 1K 版本，泵房走廊里剥落的白瓷砖墙 |
+| `tiles_dark_*` | [Tiles140](https://ambientcg.com/view?id=Tiles140) | ambientCG | CC0 1.0 | ambientcg.com 直接下载的 1K 版本，泵房的深色瓷砖地面和水池 |
+| `tiles_floor_*` | [Tiles141](https://ambientcg.com/view?id=Tiles141) | ambientCG | CC0 1.0 | ambientcg.com 直接下载的 1K 版本，居民楼的地砖 |
+| `metal_rusty_*` | [Metal021](https://ambientcg.com/view?id=Metal021) | ambientCG | CC0 1.0 | ambientcg.com 直接下载的 1K 版本，吊车腿、铁走道支柱这类生锈的铁件 |
+| `painted_metal_*` | [PaintedMetal006](https://ambientcg.com/view?id=PaintedMetal006) | ambientCG | CC0 1.0 | ambientcg.com 直接下载的 1K 版本，掉漆的绿色铁皮，用在吊车控制室和铁皮箱上 |
+| `asphalt_*` | [Asphalt026C](https://ambientcg.com/view?id=Asphalt026C) | ambientCG | CC0 1.0 | ambientcg.com 直接下载的 1K 版本，货场开裂的沥青地面 |
 
 ## 粒子图片（kit/effects）
 
@@ -121,3 +127,18 @@ Blender 模型用的贴图，导出时会复制一份到 `kit/models/textures`�
 | `lamp.wav` | [556765](https://freesound.org/people/jashngooyen/sounds/556765/) Desk Lamp Switch On | jashngooyen | [devilsir/devilsir.github.io](https://github.com/devilsir/devilsir.github.io) |
 | `heal.wav` | [252263](https://freesound.org/people/Reitanna/sounds/252263/) velcro（撕开医疗包的魔术贴） | Reitanna | [originalbeam/tiki-tiki-amogus-fps](https://github.com/originalbeam/tiki-tiki-amogus-fps) |
 | `scrape_metal.wav`（循环） | [844755](https://freesound.org/people/MeanRaccoon/sounds/844755/) steel plate dragging on wooden floor | MeanRaccoon | 同上 |
+
+### 直接从 Freesound 下载的录音
+
+2026 年 12 月 20 日直接从 Freesound 下载的高品质预览版本，每一个都在页面上确认过是 CC0 1.0。截了合适的一段，循环的声音在首尾做了交叉淡化，可以无缝循环。
+
+| 文件 | 原始录音 | 作者 | 用在哪里 |
+| --- | --- | --- | --- |
+| `motor_hum.wav`（循环） | [556369](https://freesound.org/people/Nox_Sound/sounds/556369/) Foley_Object_Fridge_Motor_Humming_Loop | Nox_Sound | 传送带、电梯和龙门吊的电机声 |
+| `fan_hum.wav`（循环） | [271096](https://freesound.org/people/IanStarGem/sounds/271096/) Industrial Factory/Fans Loop | IanStarGem | 车间的大风扇 |
+| `steam_hiss.wav`（循环） | [365071](https://freesound.org/people/sniperous/sounds/365071/) Steam.wav | sniperous | 蒸汽喷口，取了衰减的那一段并把音量拉平 |
+| `electric_hum.wav`（循环） | [495710](https://freesound.org/people/tosha73/sounds/495710/) Electric Power Transformer | tosha73 | 泵房里带电的水 |
+| `electric_crackle.wav`（循环） | [187363](https://freesound.org/people/ihitokage/sounds/187363/) Electricity crackling | ihitokage | 泵房里冒火花的断电缆 |
+| `lever.wav | [151271](https://freesound.org/people/timgormly/sounds/151271/) Metal Lever 1 | timgormly | 拉杆 |
+| `breaker.wav | [139970](https://freesound.org/people/jessepash/sounds/139970/) Switch.Big.Power | jessepash | 保险丝插进电箱 |
+| `press_slam.wav | [814881](https://freesound.org/people/AudioPapkin/sounds/814881/) Closing large metal door-003 | AudioPapkin | 压机砸到底 |

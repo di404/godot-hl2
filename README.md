@@ -60,6 +60,9 @@
 | `concrete_wall` | 室外的粗糙水泥墙 |
 | `painted_wall` | 室内的刷漆墙：下半截深色、上半截浅色，中间一道线，有掉漆和墙脚的脏印 |
 | `painted_wall_pump`、`painted_wall_apartment` | 同一种刷漆墙换了颜色：泵房的青灰色，居民楼的棕色和米色 |
+| `tiles_broken`、`tiles_dark`、`tiles_floor` | 剥落的白瓷砖墙、深色瓷砖地面和居民楼的地砖 |
+| `metal_rusty`、`painted_metal` | 生锈的铁件和掉漆的绿色铁皮 |
+| `asphalt` | 开裂的沥青地面，适合室外 |
 | `concrete_ceiling` | 天花板 |
 | `metal_plate` | 防滑钢板，适合台阶和平台 |
 

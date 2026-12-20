@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://kit/machines/steam_vent.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://kit/effects/smoke_04.png" id="2_smoke"]
+[ext_resource type="AudioStream" path="res://kit/sounds/steam_hiss.wav" id="3_hiss"]
 
 [sub_resource type="Curve" id="Curve_grow"]
 _data = [Vector2(0, 0.25), 0.0, 1.6, 0, 0, Vector2(1, 1.6), 0.0, 0.0, 0, 0]
@@ -65,3 +66,8 @@ monitorable = false
 [node name="Shape" type="CollisionShape3D" parent="Danger"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.1)
 shape = SubResource("BoxShape3D_danger")
+
+[node name="Hiss" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("3_hiss")
+volume_db = -8.0
+max_distance = 18.0

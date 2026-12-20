@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://kit/interact/mover.gd" id="3_mover"]
 [ext_resource type="PackedScene" path="res://kit/models/crane_trolley.gltf" id="4_trolley"]
 [ext_resource type="PackedScene" path="res://kit/models/crane_hook.gltf" id="5_hook"]
-[ext_resource type="AudioStream" path="res://kit/sounds/ambient_room.wav" id="6_motor"]
+[ext_resource type="AudioStream" path="res://kit/sounds/motor_hum.wav" id="6_motor"]
 [ext_resource type="PackedScene" path="res://kit/machines/beacon.tscn" id="7_beacon"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_trolley"]

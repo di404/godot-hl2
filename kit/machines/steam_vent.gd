@@ -31,6 +31,8 @@ var _timer := 0.0
 @onready var _steam: GPUParticles3D = $Steam
 @onready var _danger: Area3D = $Danger
 @onready var _hiss: AudioStreamPlayer3D = get_node_or_null(^"Hiss")
+@onready var _hiss_volume: float = _hiss.volume_db if _hiss else 0.0
+var _hiss_fade: Tween
 
 
 func _ready() -> void:
@@ -91,8 +93,14 @@ func _set_on(value: bool) -> void:
 	_steam.emitting = value
 	_danger.monitoring = value
 	if _hiss:
+		if _hiss_fade:
+			_hiss_fade.kill()
 		if value:
-			_hiss.play()
+			_hiss.volume_db = _hiss_volume
+			_hiss.play(randf() * 2.0)
 		else:
-			_hiss.stop()
+			# Let the hiss die away instead of cutting it off.
+			_hiss_fade = create_tween()
+			_hiss_fade.tween_property(_hiss, "volume_db", _hiss_volume - 30.0, 0.35)
+			_hiss_fade.tween_callback(_hiss.stop)
 	(started if value else stopped).emit()

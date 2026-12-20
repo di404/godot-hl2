@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://kit/models/breaker_box.gltf" id="1_model"]
 [ext_resource type="Script" path="res://kit/interact/item_socket.gd" id="2_socket"]
-[ext_resource type="AudioStream" path="res://kit/sounds/button.wav" id="3_sound"]
+[ext_resource type="AudioStream" path="res://kit/sounds/breaker.wav" id="3_sound"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_back"]
 size = Vector3(0.6, 0.9, 0.04)

@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://kit/machines/crusher.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://kit/models/crusher_frame.gltf" id="2_frame"]
 [ext_resource type="PackedScene" path="res://kit/models/crusher_head.gltf" id="3_head"]
-[ext_resource type="AudioStream" path="res://kit/sounds/break_concrete.wav" id="4_slam"]
+[ext_resource type="AudioStream" path="res://kit/sounds/press_slam.wav" id="4_slam"]
 [ext_resource type="PackedScene" path="res://kit/machines/beacon.tscn" id="5_beacon"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_column"]

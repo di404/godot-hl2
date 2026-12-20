@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://kit/machines/fan.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://kit/models/fan.gltf" id="2_model"]
-[ext_resource type="AudioStream" path="res://kit/sounds/ambient_room.wav" id="3_hum"]
+[ext_resource type="AudioStream" path="res://kit/sounds/fan_hum.wav" id="3_hum"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_guard"]
 height = 0.4

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://kit/interact/lever.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://kit/models/lever.gltf" id="2_model"]
-[ext_resource type="AudioStream" path="res://kit/sounds/valve.wav" id="3_sound"]
+[ext_resource type="AudioStream" path="res://kit/sounds/lever.wav" id="3_sound"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_box"]
 size = Vector3(0.24, 0.38, 0.42)

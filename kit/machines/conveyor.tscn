@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://kit/machines/conveyor.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://kit/models/conveyor.gltf" id="2_model"]
-[ext_resource type="AudioStream" path="res://kit/sounds/ambient_room.wav" id="3_hum"]
+[ext_resource type="AudioStream" path="res://kit/sounds/motor_hum.wav" id="3_hum"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_belt"]
 size = Vector3(0.9, 0.2, 2)

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://kit/interact/mover.gd" id="1_mover"]
 [ext_resource type="PackedScene" path="res://kit/models/lift_cage.gltf" id="2_model"]
-[ext_resource type="AudioStream" path="res://kit/sounds/ambient_room.wav" id="3_motor"]
+[ext_resource type="AudioStream" path="res://kit/sounds/motor_hum.wav" id="3_motor"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(2, 0.12, 2)
