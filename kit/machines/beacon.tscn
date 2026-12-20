@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/machines/beacon.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://kit/models/beacon.gltf" id="2_model"]
+
+[node name="Beacon" type="Node3D"]
+editor_description = "旋转警示灯，放在机器顶上或门框上。"
+script = ExtResource("1_script")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="Spinner" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+
+[node name="LightA" type="SpotLight3D" parent="Spinner"]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 0)
+light_energy = 4.0
+spot_range = 9.0
+spot_angle = 28.0
+
+[node name="LightB" type="SpotLight3D" parent="Spinner"]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, 0)
+light_energy = 4.0
+spot_range = 9.0
+spot_angle = 28.0

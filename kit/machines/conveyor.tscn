@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/machines/conveyor.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://kit/models/conveyor.gltf" id="2_model"]
+[ext_resource type="AudioStream" path="res://kit/sounds/ambient_room.wav" id="3_hum"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_belt"]
+size = Vector3(0.9, 0.2, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rail"]
+size = Vector3(0.06, 0.3, 2)
+
+[node name="Conveyor" type="StaticBody3D"]
+editor_description = "两米长的一段传送带，皮带顶面高 0.8 米，往 -Z 方向送东西。几段首尾相接就是一条长传送带。"
+script = ExtResource("1_script")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="Belt" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("BoxShape3D_belt")
+
+[node name="RailLeft" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49, 0.8, 0)
+shape = SubResource("BoxShape3D_rail")
+
+[node name="RailRight" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.49, 0.8, 0)
+shape = SubResource("BoxShape3D_rail")
+
+[node name="Hum" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+stream = ExtResource("3_hum")
+volume_db = -14.0
+pitch_scale = 0.7
+max_distance = 10.0

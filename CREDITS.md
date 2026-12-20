@@ -23,6 +23,7 @@
 | `debris.gltf` | 东西碎掉时飞出的碎块 |
 | `speaker.gltf` | 示例关卡里的广播喇叭 |
 | `pipe_straight.gltf`、`pipe_elbow.gltf`、`pipe_bracket.gltf`、`fuse_box.gltf`、`wall_vent.gltf`、`hazard_stripe.gltf` | `kit/detail` 里的管道、电箱、通风口和警示条（脚本是 `art/blender/industrial.py`） |
+| `lever.gltf`、`fuse.gltf`、`breaker_box.gltf`、`lift_cage.gltf`、`tube_light.gltf`、`conveyor.gltf`、`crusher_frame.gltf`、`crusher_head.gltf`、`fan.gltf`、`beacon.gltf`、`crane_beam.gltf`、`crane_trolley.gltf`、`crane_hook.gltf`、`container.gltf`、`catwalk.gltf`、`pump.gltf` | 拉杆、保险丝和电箱、电梯轿厢、日光灯管、`kit/machines` 里的机器，以及铁走道、集装箱和水泵（脚本是 `art/blender/machines.py`） |
 
 ## 角色（kit/models/character）
 

@@ -1,0 +1,946 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/world/world.tscn" id="1_world"]
+[ext_resource type="Material" path="res://kit/materials/concrete_floor.tres" id="2_concrete_flo"]
+[ext_resource type="Material" path="res://kit/materials/concrete_ceiling.tres" id="3_concrete_cei"]
+[ext_resource type="Material" path="res://kit/materials/painted_wall.tres" id="4_painted_wall"]
+[ext_resource type="Material" path="res://kit/materials/painted_wall_pump.tres" id="5_painted_wall"]
+[ext_resource type="Material" path="res://kit/materials/concrete_wall.tres" id="6_concrete_wal"]
+[ext_resource type="PackedScene" path="res://kit/interact/water.tscn" id="7_water"]
+[ext_resource type="PackedScene" path="res://kit/detail/pump.tscn" id="8_pump"]
+[ext_resource type="PackedScene" path="res://kit/interact/ladder_3m.tscn" id="9_ladder_3m"]
+[ext_resource type="PackedScene" path="res://kit/interact/shutter.tscn" id="10_shutter"]
+[ext_resource type="PackedScene" path="res://kit/machines/beacon.tscn" id="11_beacon"]
+[ext_resource type="PackedScene" path="res://kit/machines/steam_vent.tscn" id="12_steam_vent"]
+[ext_resource type="PackedScene" path="res://kit/effects/impact_sparks.tscn" id="13_impact_spark"]
+[ext_resource type="Script" path="res://kit/logic/logic_timer.gd" id="14_logic_timer"]
+[ext_resource type="Script" path="res://kit/core/output.gd" id="15_output"]
+[ext_resource type="PackedScene" path="res://kit/interact/lever.tscn" id="16_lever"]
+[ext_resource type="PackedScene" path="res://kit/interact/valve.tscn" id="17_valve"]
+[ext_resource type="PackedScene" path="res://kit/interact/checkpoint.tscn" id="18_checkpoint"]
+[ext_resource type="PackedScene" path="res://kit/interact/door_metal.tscn" id="19_door_metal"]
+[ext_resource type="PackedScene" path="res://kit/interact/trigger.tscn" id="20_trigger"]
+[ext_resource type="PackedScene" path="res://kit/props/crate.tscn" id="21_crate"]
+[ext_resource type="PackedScene" path="res://kit/props/metal_barrel.tscn" id="22_metal_barrel"]
+[ext_resource type="PackedScene" path="res://kit/props/plank.tscn" id="23_plank"]
+[ext_resource type="PackedScene" path="res://kit/props/health_kit.tscn" id="24_health_kit"]
+[ext_resource type="PackedScene" path="res://kit/detail/pipe_straight.tscn" id="25_pipe_straigh"]
+[ext_resource type="PackedScene" path="res://kit/detail/pipe_bracket.tscn" id="26_pipe_bracket"]
+[ext_resource type="PackedScene" path="res://kit/detail/hazard_stripe.tscn" id="27_hazard_strip"]
+[ext_resource type="PackedScene" path="res://kit/detail/wall_vent.tscn" id="28_wall_vent"]
+[ext_resource type="PackedScene" path="res://kit/detail/fuse_box.tscn" id="29_fuse_box"]
+[ext_resource type="PackedScene" path="res://kit/interact/wall_sign.tscn" id="30_wall_sign"]
+[ext_resource type="PackedScene" path="res://kit/interact/wall_sign_small.tscn" id="31_wall_sign_sm"]
+[ext_resource type="PackedScene" path="res://kit/interact/tube_light.tscn" id="32_tube_light"]
+[ext_resource type="PackedScene" path="res://kit/interact/indoor_area.tscn" id="33_indoor_area"]
+[ext_resource type="AudioStream" path="res://kit/sounds/ambient_water.wav" id="34_ambient_wate"]
+[ext_resource type="AudioStream" path="res://kit/sounds/ambient_room.wav" id="35_ambient_room"]
+[ext_resource type="Script" path="res://kit/story/sequence.gd" id="36_sequence"]
+[ext_resource type="Script" path="res://kit/story/steps/step_fade.gd" id="37_step_fade"]
+[ext_resource type="Script" path="res://kit/story/steps/step_wait.gd" id="38_step_wait"]
+[ext_resource type="Script" path="res://kit/story/steps/step_subtitle.gd" id="39_step_subtitl"]
+[ext_resource type="Script" path="res://kit/story/steps/step_change_level.gd" id="40_step_change_"]
+[ext_resource type="PackedScene" path="res://kit/player/player.tscn" id="41_player"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("15_output")
+event = &"timeout"
+target = NodePath("../Sparks")
+input = &"play"
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("15_output")
+event = &"switched_off"
+target = NodePath("../../Machines/Water")
+input = &"stop_hurting"
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("15_output")
+event = &"switched_off"
+target = NodePath("../../Machines/SparkTimer")
+input = &"stop"
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("15_output")
+event = &"switched_off"
+target = NodePath("../../Lights/HallLight5")
+input = &"turn_off"
+
+[sub_resource type="Resource" id="Resource_5"]
+script = ExtResource("15_output")
+event = &"switched_off"
+target = NodePath("../../Machines/GateBeacon")
+input = &"turn_on"
+
+[sub_resource type="Resource" id="Resource_6"]
+script = ExtResource("15_output")
+event = &"switched_off"
+target = NodePath("../DrainValve")
+input = &"unlock"
+
+[sub_resource type="Resource" id="Resource_7"]
+script = ExtResource("15_output")
+event = &"switched_off"
+target = NodePath("../../Story/PowerOff")
+input = &"play"
+
+[sub_resource type="Resource" id="Resource_8"]
+script = ExtResource("15_output")
+event = &"progress_changed"
+target = NodePath("../../Machines/Water")
+input = &"set_drained"
+
+[sub_resource type="Resource" id="Resource_9"]
+script = ExtResource("15_output")
+event = &"turned"
+target = NodePath("../../Machines/DrainGate")
+input = &"open"
+delay = 1
+
+[sub_resource type="Resource" id="Resource_10"]
+script = ExtResource("15_output")
+event = &"turned"
+target = NodePath("../../Story/Drained")
+input = &"play"
+
+[sub_resource type="Resource" id="Resource_11"]
+script = ExtResource("15_output")
+event = &"entered"
+target = NodePath("../../Story/LeaveLevel")
+input = &"play"
+
+[sub_resource type="Resource" id="Resource_12"]
+script = ExtResource("15_output")
+event = &"timeout"
+target = NodePath("../HallLight3")
+input = &"blink"
+
+[node name="PumpHall" type="Node3D"]
+
+[node name="World" parent="." instance=ExtResource("1_world")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="CorridorFloor" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 3)
+use_collision = true
+size = Vector3(3.8, 0.5, 6.8)
+material = ExtResource("2_concrete_flo")
+
+[node name="CorridorRoof" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, 3)
+use_collision = true
+size = Vector3(3.8, 0.3, 6.8)
+material = ExtResource("3_concrete_cei")
+
+[node name="CorridorWallS" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 6.2)
+use_collision = true
+size = Vector3(3.8, 3, 0.4)
+material = ExtResource("4_painted_wall")
+
+[node name="CorridorWallW" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 1.5, 3)
+use_collision = true
+size = Vector3(0.4, 3, 6)
+material = ExtResource("4_painted_wall")
+
+[node name="CorridorWallE" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 1.5, 3)
+use_collision = true
+size = Vector3(0.4, 3, 6)
+material = ExtResource("4_painted_wall")
+
+[node name="HallSlab" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.75, -10)
+use_collision = true
+size = Vector3(20.8, 3.5, 20.8)
+material = ExtResource("2_concrete_flo")
+
+[node name="Basin" type="CSGBox3D" parent="Geometry/HallSlab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+operation = 2
+size = Vector3(16, 3.2, 16)
+
+[node name="Tunnel" type="CSGBox3D" parent="Geometry/HallSlab"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -9.35)
+operation = 2
+size = Vector3(2.4, 2.6, 2.6)
+
+[node name="HallWallS" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0.2)
+use_collision = true
+size = Vector3(20.8, 7, 0.4)
+material = ExtResource("5_painted_wall")
+
+[node name="Door" type="CSGBox3D" parent="Geometry/HallWallS"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 0)
+operation = 2
+size = Vector3(3, 3, 0.6)
+
+[node name="HallWallN" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -20.2)
+use_collision = true
+size = Vector3(20.8, 7, 0.4)
+material = ExtResource("5_painted_wall")
+
+[node name="HallWallW" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.2, 3.5, -10)
+use_collision = true
+size = Vector3(0.4, 7, 20)
+material = ExtResource("5_painted_wall")
+
+[node name="HallWallE" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 3.5, -10)
+use_collision = true
+size = Vector3(0.4, 7, 20)
+material = ExtResource("5_painted_wall")
+
+[node name="HallRoof" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.15, -10)
+use_collision = true
+size = Vector3(20.8, 0.3, 20.8)
+material = ExtResource("3_concrete_cei")
+
+[node name="Island" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, -10)
+use_collision = true
+size = Vector3(3, 3, 3)
+material = ExtResource("6_concrete_wal")
+
+[node name="ControlPillar" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 0.6, -8.75)
+use_collision = true
+size = Vector3(0.5, 1.2, 0.3)
+material = ExtResource("6_concrete_wal")
+
+[node name="ValvePillar" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.6, -8.75)
+use_collision = true
+size = Vector3(0.5, 1.2, 0.3)
+material = ExtResource("6_concrete_wal")
+
+[node name="TunnelFloor" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.25, -24.2)
+use_collision = true
+size = Vector3(3.2, 0.5, 8.4)
+material = ExtResource("2_concrete_flo")
+
+[node name="TunnelRoof" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -24.2)
+use_collision = true
+size = Vector3(3.2, 0.3, 8.4)
+material = ExtResource("3_concrete_cei")
+
+[node name="TunnelWallW" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, -1.7, -24.2)
+use_collision = true
+size = Vector3(0.4, 2.6, 7.6)
+material = ExtResource("6_concrete_wal")
+
+[node name="TunnelWallE" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, -1.7, -24.2)
+use_collision = true
+size = Vector3(0.4, 2.6, 7.6)
+material = ExtResource("6_concrete_wal")
+
+[node name="Step01" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3.125, -28.2)
+use_collision = true
+size = Vector3(2.4, 0.75, 0.4)
+material = ExtResource("2_concrete_flo")
+
+[node name="Step02" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, -28.6)
+use_collision = true
+size = Vector3(2.4, 1, 0.4)
+material = ExtResource("2_concrete_flo")
+
+[node name="Step03" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.875, -29)
+use_collision = true
+size = Vector3(2.4, 1.25, 0.4)
+material = ExtResource("2_concrete_flo")
+
+[node name="Step04" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.75, -29.4)
+use_collision = true
+size = Vector3(2.4, 1.5, 0.4)
+material = ExtResource("2_concrete_flo")
+
+[node name="Step05" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.625, -29.8)
+use_collision = true
+size = Vector3(2.4, 1.75, 0.4)
+material = ExtResource("2_concrete_flo")
+
+[node name="Step06" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.5, -30.2)
+use_collision = true
+size = Vector3(2.4, 2, 0.4)
+material = ExtResource("2_concrete_flo")
+
+[node name="Step07" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.375, -30.6)
+use_collision = true
+size = Vector3(2.4, 2.25, 0.4)
+material = ExtResource("2_concrete_flo")
+
+[node name="Step08" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.25, -31)
+use_collision = true
+size = Vector3(2.4, 2.5, 0.4)
+material = ExtResource("2_concrete_flo")
+
+[node name="Step09" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.125, -31.4)
+use_collision = true
+size = Vector3(2.4, 2.75, 0.4)
+material = ExtResource("2_concrete_flo")
+
+[node name="Step10" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, -31.8)
+use_collision = true
+size = Vector3(2.4, 3, 0.4)
+material = ExtResource("2_concrete_flo")
+
+[node name="Step11" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.875, -32.2)
+use_collision = true
+size = Vector3(2.4, 3.25, 0.4)
+material = ExtResource("2_concrete_flo")
+
+[node name="Step12" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.75, -32.6)
+use_collision = true
+size = Vector3(2.4, 3.5, 0.4)
+material = ExtResource("2_concrete_flo")
+
+[node name="StairWallW" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, -30.6)
+use_collision = true
+size = Vector3(0.4, 6, 5.2)
+material = ExtResource("6_concrete_wal")
+
+[node name="StairWallE" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, -30.6)
+use_collision = true
+size = Vector3(0.4, 6, 5.2)
+material = ExtResource("6_concrete_wal")
+
+[node name="StairHeader" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -27.8)
+use_collision = true
+size = Vector3(3.2, 3.4, 0.4)
+material = ExtResource("6_concrete_wal")
+
+[node name="StairRoof" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, -30.6)
+use_collision = true
+size = Vector3(3.2, 0.3, 5.6)
+material = ExtResource("3_concrete_cei")
+
+[node name="ExitFloor" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -35.5)
+use_collision = true
+size = Vector3(4.8, 0.5, 5.8)
+material = ExtResource("2_concrete_flo")
+
+[node name="ExitRoof" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, -35.5)
+use_collision = true
+size = Vector3(4.8, 0.3, 5.8)
+material = ExtResource("3_concrete_cei")
+
+[node name="ExitWallN" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -38.2)
+use_collision = true
+size = Vector3(4.8, 3, 0.4)
+material = ExtResource("4_painted_wall")
+
+[node name="ExitWallW" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 1.5, -35.5)
+use_collision = true
+size = Vector3(0.4, 3, 5)
+material = ExtResource("4_painted_wall")
+
+[node name="ExitWallE" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 1.5, -35.5)
+use_collision = true
+size = Vector3(0.4, 3, 5)
+material = ExtResource("4_painted_wall")
+
+[node name="ExitWallS" type="CSGBox3D" parent="Geometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -32.8)
+use_collision = true
+size = Vector3(4.8, 3, 0.4)
+material = ExtResource("4_painted_wall")
+
+[node name="Stairs" type="CSGBox3D" parent="Geometry/ExitWallS"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+operation = 2
+size = Vector3(2.4, 3.2, 0.6)
+
+[node name="Door" type="CSGBox3D" parent="Geometry/ExitWallN"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+operation = 2
+size = Vector3(2, 3.1, 0.6)
+
+[node name="Machines" type="Node3D" parent="."]
+
+[node name="Water" parent="Machines" instance=ExtResource("7_water")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, -10)
+size = Vector3(16, 2.6, 16)
+color = Color(0.12, 0.2, 0.16, 1)
+clarity = 2
+drain_depth = 2.45
+drain_time = 9
+damage_per_second = 25
+
+[node name="Pump" parent="Machines" instance=ExtResource("8_pump")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -10.6)
+
+[node name="PumpWest" parent="Machines" instance=ExtResource("8_pump")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.9, 0, -14)
+
+[node name="PumpEast" parent="Machines" instance=ExtResource("8_pump")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 8.9, 0, -6)
+
+[node name="IslandLadder" parent="Machines" instance=ExtResource("9_ladder_3m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, -11.55)
+
+[node name="DrainGate" parent="Machines" instance=ExtResource("10_shutter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -3, -18.1)
+player_can_use = false
+locked = true
+slide_offset = Vector3(2.3, 0, 0)
+open_time = 3
+
+[node name="GateBeacon" parent="Machines" instance=ExtResource("11_beacon")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 0, -18.6)
+on = false
+
+[node name="SteamLeak" parent="Machines" instance=ExtResource("12_steam_vent")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.95, 4.4, -12)
+pulsing = true
+damage_per_second = 0
+
+[node name="Sparks" parent="Machines" instance=ExtResource("13_impact_spark")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, -0.3, -3.2)
+
+[node name="SparkTimer" type="Node" parent="Machines"]
+script = ExtResource("14_logic_timer")
+wait_time = 0.8
+repeat = true
+autostart = true
+outputs = Array[ExtResource("15_output")]([SubResource("Resource_1")])
+
+[node name="Interactive" type="Node3D" parent="."]
+
+[node name="PowerLever" parent="Interactive" instance=ExtResource("16_lever")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.75, 1, -8.9)
+on = true
+one_shot = true
+outputs = Array[ExtResource("15_output")]([SubResource("Resource_2"), SubResource("Resource_3"), SubResource("Resource_4"), SubResource("Resource_5"), SubResource("Resource_6"), SubResource("Resource_7")])
+
+[node name="DrainValve" parent="Interactive" instance=ExtResource("17_valve")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.75, 0.95, -9.08)
+locked = true
+turns = 2
+seconds_per_turn = 1
+outputs = Array[ExtResource("15_output")]([SubResource("Resource_8"), SubResource("Resource_9"), SubResource("Resource_10")])
+
+[node name="IslandCheckpoint" parent="Interactive" instance=ExtResource("18_checkpoint")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.5, 0, -9.3)
+size = Vector3(1.8, 2, 1.4)
+
+[node name="TunnelCheckpoint" parent="Interactive" instance=ExtResource("18_checkpoint")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, -23)
+size = Vector3(2.2, 2.4, 2)
+
+[node name="ExitDoor" parent="Interactive" instance=ExtResource("19_door_metal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -38.2)
+locked = true
+
+[node name="ExitTrigger" parent="Interactive" instance=ExtResource("20_trigger")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -37)
+size = Vector3(3.6, 2.5, 1.6)
+outputs = Array[ExtResource("15_output")]([SubResource("Resource_11")])
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Crate1" parent="Props" instance=ExtResource("21_crate")]
+transform = Transform3D(0.990268, 0, 0.139173, 0, 1, 0, -0.139173, 0, 0.990268, -2.8, 0.05, -1)
+
+[node name="Crate2" parent="Props" instance=ExtResource("21_crate")]
+transform = Transform3D(0.978148, 0, -0.207912, 0, 1, 0, 0.207912, 0, 0.978148, -3.9, 0.05, -0.9)
+
+[node name="Crate3" parent="Props" instance=ExtResource("21_crate")]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, -3.3, 0.05, -1.1)
+
+[node name="Crate4" parent="Props" instance=ExtResource("21_crate")]
+transform = Transform3D(0.997564, 0, 0.069756, 0, 1, 0, -0.069756, 0, 0.997564, -5, 0.05, -1)
+
+[node name="Drum1" parent="Props" instance=ExtResource("22_metal_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.05, -1)
+
+[node name="Drum2" parent="Props" instance=ExtResource("22_metal_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.05, -1)
+
+[node name="Plank" parent="Props" instance=ExtResource("23_plank")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6, 0.1, -1)
+
+[node name="HealthKit" parent="Props" instance=ExtResource("24_health_kit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.05, -11.2)
+
+[node name="Details" type="Node3D" parent="."]
+
+[node name="PipeWest" type="Node3D" parent="Details"]
+
+[node name="Pipe01" parent="Details/PipeWest" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.86, 5.2, -1)
+
+[node name="Pipe02" parent="Details/PipeWest" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.86, 5.2, -2)
+
+[node name="Pipe03" parent="Details/PipeWest" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.86, 5.2, -3)
+
+[node name="Pipe04" parent="Details/PipeWest" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.86, 5.2, -4)
+
+[node name="Pipe05" parent="Details/PipeWest" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.86, 5.2, -5)
+
+[node name="Pipe06" parent="Details/PipeWest" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.86, 5.2, -6)
+
+[node name="Pipe07" parent="Details/PipeWest" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.86, 5.2, -7)
+
+[node name="Pipe08" parent="Details/PipeWest" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.86, 5.2, -8)
+
+[node name="Pipe09" parent="Details/PipeWest" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.86, 5.2, -9)
+
+[node name="Pipe10" parent="Details/PipeWest" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.86, 5.2, -10)
+
+[node name="Pipe11" parent="Details/PipeWest" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.86, 5.2, -11)
+
+[node name="Pipe12" parent="Details/PipeWest" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.86, 5.2, -12)
+
+[node name="Pipe13" parent="Details/PipeWest" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.86, 5.2, -13)
+
+[node name="Pipe14" parent="Details/PipeWest" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.86, 5.2, -14)
+
+[node name="Pipe15" parent="Details/PipeWest" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.86, 5.2, -15)
+
+[node name="Pipe16" parent="Details/PipeWest" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.86, 5.2, -16)
+
+[node name="Pipe17" parent="Details/PipeWest" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.86, 5.2, -17)
+
+[node name="Pipe18" parent="Details/PipeWest" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -9.86, 5.2, -18)
+
+[node name="Clamp01" parent="Details/PipeWest" instance=ExtResource("26_pipe_bracket")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10, 5.2, -2.5)
+
+[node name="Clamp02" parent="Details/PipeWest" instance=ExtResource("26_pipe_bracket")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10, 5.2, -5.5)
+
+[node name="Clamp03" parent="Details/PipeWest" instance=ExtResource("26_pipe_bracket")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10, 5.2, -8.5)
+
+[node name="Clamp04" parent="Details/PipeWest" instance=ExtResource("26_pipe_bracket")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10, 5.2, -11.5)
+
+[node name="Clamp05" parent="Details/PipeWest" instance=ExtResource("26_pipe_bracket")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10, 5.2, -14.5)
+
+[node name="Clamp06" parent="Details/PipeWest" instance=ExtResource("26_pipe_bracket")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10, 5.2, -17.5)
+
+[node name="PipeEast" type="Node3D" parent="Details"]
+
+[node name="Pipe01" parent="Details/PipeEast" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.86, 5.2, -19)
+
+[node name="Pipe02" parent="Details/PipeEast" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.86, 5.2, -18)
+
+[node name="Pipe03" parent="Details/PipeEast" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.86, 5.2, -17)
+
+[node name="Pipe04" parent="Details/PipeEast" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.86, 5.2, -16)
+
+[node name="Pipe05" parent="Details/PipeEast" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.86, 5.2, -15)
+
+[node name="Pipe06" parent="Details/PipeEast" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.86, 5.2, -14)
+
+[node name="Pipe07" parent="Details/PipeEast" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.86, 5.2, -13)
+
+[node name="Pipe08" parent="Details/PipeEast" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.86, 5.2, -12)
+
+[node name="Pipe09" parent="Details/PipeEast" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.86, 5.2, -11)
+
+[node name="Pipe10" parent="Details/PipeEast" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.86, 5.2, -10)
+
+[node name="Pipe11" parent="Details/PipeEast" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.86, 5.2, -9)
+
+[node name="Pipe12" parent="Details/PipeEast" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.86, 5.2, -8)
+
+[node name="Pipe13" parent="Details/PipeEast" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.86, 5.2, -7)
+
+[node name="Pipe14" parent="Details/PipeEast" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.86, 5.2, -6)
+
+[node name="Pipe15" parent="Details/PipeEast" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.86, 5.2, -5)
+
+[node name="Pipe16" parent="Details/PipeEast" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.86, 5.2, -4)
+
+[node name="Pipe17" parent="Details/PipeEast" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.86, 5.2, -3)
+
+[node name="Pipe18" parent="Details/PipeEast" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9.86, 5.2, -2)
+
+[node name="Clamp01" parent="Details/PipeEast" instance=ExtResource("26_pipe_bracket")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 5.2, -17.5)
+
+[node name="Clamp02" parent="Details/PipeEast" instance=ExtResource("26_pipe_bracket")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 5.2, -14.5)
+
+[node name="Clamp03" parent="Details/PipeEast" instance=ExtResource("26_pipe_bracket")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 5.2, -11.5)
+
+[node name="Clamp04" parent="Details/PipeEast" instance=ExtResource("26_pipe_bracket")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 5.2, -8.5)
+
+[node name="Clamp05" parent="Details/PipeEast" instance=ExtResource("26_pipe_bracket")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 5.2, -5.5)
+
+[node name="Clamp06" parent="Details/PipeEast" instance=ExtResource("26_pipe_bracket")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 5.2, -2.5)
+
+[node name="PipeNorth" type="Node3D" parent="Details"]
+
+[node name="Pipe01" parent="Details/PipeNorth" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 5.8, -19.86)
+
+[node name="Pipe02" parent="Details/PipeNorth" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 5.8, -19.86)
+
+[node name="Pipe03" parent="Details/PipeNorth" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 5.8, -19.86)
+
+[node name="Pipe04" parent="Details/PipeNorth" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 5.8, -19.86)
+
+[node name="Pipe05" parent="Details/PipeNorth" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 5.8, -19.86)
+
+[node name="Pipe06" parent="Details/PipeNorth" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 5.8, -19.86)
+
+[node name="Pipe07" parent="Details/PipeNorth" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 5.8, -19.86)
+
+[node name="Pipe08" parent="Details/PipeNorth" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 5.8, -19.86)
+
+[node name="Pipe09" parent="Details/PipeNorth" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.8, -19.86)
+
+[node name="Pipe10" parent="Details/PipeNorth" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 5.8, -19.86)
+
+[node name="Pipe11" parent="Details/PipeNorth" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 5.8, -19.86)
+
+[node name="Pipe12" parent="Details/PipeNorth" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 5.8, -19.86)
+
+[node name="Pipe13" parent="Details/PipeNorth" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 5.8, -19.86)
+
+[node name="Pipe14" parent="Details/PipeNorth" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 5.8, -19.86)
+
+[node name="Pipe15" parent="Details/PipeNorth" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 5.8, -19.86)
+
+[node name="Pipe16" parent="Details/PipeNorth" instance=ExtResource("25_pipe_straigh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 5.8, -19.86)
+
+[node name="Clamp01" parent="Details/PipeNorth" instance=ExtResource("26_pipe_bracket")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 5.8, -20)
+
+[node name="Clamp02" parent="Details/PipeNorth" instance=ExtResource("26_pipe_bracket")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 5.8, -20)
+
+[node name="Clamp03" parent="Details/PipeNorth" instance=ExtResource("26_pipe_bracket")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 5.8, -20)
+
+[node name="Clamp04" parent="Details/PipeNorth" instance=ExtResource("26_pipe_bracket")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 5.8, -20)
+
+[node name="Clamp05" parent="Details/PipeNorth" instance=ExtResource("26_pipe_bracket")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 5.8, -20)
+
+[node name="BasinEdgeS0_1" parent="Details" instance=ExtResource("27_hazard_strip")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, -0.07, -2)
+
+[node name="BasinEdgeS0_2" parent="Details" instance=ExtResource("27_hazard_strip")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -7, -0.07, -2)
+
+[node name="BasinEdgeN0_1" parent="Details" instance=ExtResource("27_hazard_strip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, -0.07, -18)
+
+[node name="BasinEdgeN0_2" parent="Details" instance=ExtResource("27_hazard_strip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, -0.07, -18)
+
+[node name="BasinEdgeS1_1" parent="Details" instance=ExtResource("27_hazard_strip")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, -0.07, -2)
+
+[node name="BasinEdgeS1_2" parent="Details" instance=ExtResource("27_hazard_strip")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3, -0.07, -2)
+
+[node name="BasinEdgeN1_1" parent="Details" instance=ExtResource("27_hazard_strip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -0.07, -18)
+
+[node name="BasinEdgeN1_2" parent="Details" instance=ExtResource("27_hazard_strip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, -0.07, -18)
+
+[node name="BasinEdgeS2_1" parent="Details" instance=ExtResource("27_hazard_strip")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2, -0.07, -2)
+
+[node name="BasinEdgeS2_2" parent="Details" instance=ExtResource("27_hazard_strip")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1, -0.07, -2)
+
+[node name="BasinEdgeN2_1" parent="Details" instance=ExtResource("27_hazard_strip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, -18)
+
+[node name="BasinEdgeN2_2" parent="Details" instance=ExtResource("27_hazard_strip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -0.07, -18)
+
+[node name="BasinEdgeS3_1" parent="Details" instance=ExtResource("27_hazard_strip")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, -0.07, -2)
+
+[node name="BasinEdgeS3_2" parent="Details" instance=ExtResource("27_hazard_strip")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5, -0.07, -2)
+
+[node name="BasinEdgeN3_1" parent="Details" instance=ExtResource("27_hazard_strip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -0.07, -18)
+
+[node name="BasinEdgeN3_2" parent="Details" instance=ExtResource("27_hazard_strip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -0.07, -18)
+
+[node name="BasinEdgeS4_1" parent="Details" instance=ExtResource("27_hazard_strip")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10, -0.07, -2)
+
+[node name="BasinEdgeS4_2" parent="Details" instance=ExtResource("27_hazard_strip")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9, -0.07, -2)
+
+[node name="BasinEdgeN4_1" parent="Details" instance=ExtResource("27_hazard_strip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -0.07, -18)
+
+[node name="BasinEdgeN4_2" parent="Details" instance=ExtResource("27_hazard_strip")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, -0.07, -18)
+
+[node name="VentW" parent="Details" instance=ExtResource("28_wall_vent")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10, 0.4, -8)
+
+[node name="VentE" parent="Details" instance=ExtResource("28_wall_vent")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 0.4, -15)
+
+[node name="FuseBox" parent="Details" instance=ExtResource("29_fuse_box")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10, 1.4, -3.5)
+
+[node name="CorridorVent" parent="Details" instance=ExtResource("28_wall_vent")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.5, 0.35, 3)
+
+[node name="Signs" type="Node3D" parent="."]
+
+[node name="Danger" parent="Signs" instance=ExtResource("30_wall_sign")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -5.5, 1.9, -0.02)
+text = "当心触电\n池子里泡着断开的电缆，水里有电。"
+
+[node name="Island" parent="Signs" instance=ExtResource("31_wall_sign_sm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, -19.98)
+text = "排水道\n水位降下以后闸门才会打开"
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="HallLight1" parent="Lights" instance=ExtResource("32_tube_light")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6, 7, -4)
+brightness = 2
+reach = 13
+
+[node name="HallLight2" parent="Lights" instance=ExtResource("32_tube_light")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6, 7, -4)
+brightness = 2
+reach = 13
+
+[node name="HallLight3" parent="Lights" instance=ExtResource("32_tube_light")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6, 7, -16)
+brightness = 2
+reach = 13
+
+[node name="HallLight4" parent="Lights" instance=ExtResource("32_tube_light")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6, 7, -16)
+brightness = 2
+reach = 13
+
+[node name="HallLight5" parent="Lights" instance=ExtResource("32_tube_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, -10)
+brightness = 2
+reach = 13
+
+[node name="BrokenLight" type="Node" parent="Lights"]
+script = ExtResource("14_logic_timer")
+wait_time = 2.3
+repeat = true
+autostart = true
+outputs = Array[ExtResource("15_output")]([SubResource("Resource_12")])
+
+[node name="CorridorLight" parent="Lights" instance=ExtResource("32_tube_light")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 3, 3)
+brightness = 1.5
+reach = 6
+
+[node name="TunnelLight" parent="Lights" instance=ExtResource("32_tube_light")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, -0.4, -24)
+brightness = 1.2
+reach = 6
+
+[node name="StairLight" parent="Lights" instance=ExtResource("32_tube_light")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 3, -31)
+brightness = 1.4
+reach = 6
+
+[node name="ExitLight" parent="Lights" instance=ExtResource("32_tube_light")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -35.5)
+brightness = 1.6
+reach = 6
+
+[node name="Rooms" type="Node3D" parent="."]
+
+[node name="HallInside" parent="Rooms" instance=ExtResource("33_indoor_area")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, -10)
+size = Vector3(20, 10, 20)
+
+[node name="CorridorInside" parent="Rooms" instance=ExtResource("33_indoor_area")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
+size = Vector3(3, 3, 6)
+
+[node name="TunnelInside" parent="Rooms" instance=ExtResource("33_indoor_area")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, -29)
+size = Vector3(4, 6.2, 18)
+
+[node name="Ambience" type="Node3D" parent="."]
+
+[node name="WaterLapping" type="AudioStreamPlayer3D" parent="Ambience"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -10)
+stream = ExtResource("34_ambient_wate")
+volume_db = -14
+autoplay = true
+max_distance = 16
+
+[node name="HallHum" type="AudioStreamPlayer3D" parent="Ambience"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -10)
+stream = ExtResource("35_ambient_room")
+volume_db = -12
+autoplay = true
+max_distance = 22
+pitch_scale = 0.55
+
+[node name="Story" type="Node" parent="."]
+
+[node name="Intro" type="Node" parent="Story"]
+script = ExtResource("36_sequence")
+autoplay = true
+
+[node name="Fade1" type="Node" parent="Story/Intro"]
+script = ExtResource("37_step_fade")
+to_black = true
+duration = 0
+
+[node name="Fade2" type="Node" parent="Story/Intro"]
+script = ExtResource("37_step_fade")
+to_black = false
+duration = 1.5
+
+[node name="Wait1" type="Node" parent="Story/Intro"]
+script = ExtResource("38_step_wait")
+seconds = 0.6
+
+[node name="Line1" type="Node" parent="Story/Intro"]
+script = ExtResource("39_step_subtitl")
+speaker = "无线电"
+text = "泵站又被淹了，断开的电缆泡在水里，千万别下水。"
+duration = 4
+
+[node name="Line2" type="Node" parent="Story/Intro"]
+script = ExtResource("39_step_subtitl")
+speaker = "无线电"
+text = "中间平台上有总电源的拉杆，先想办法过去把电切断。"
+duration = 4
+
+[node name="PowerOff" type="Node" parent="Story"]
+script = ExtResource("36_sequence")
+
+[node name="Wait1" type="Node" parent="Story/PowerOff"]
+script = ExtResource("38_step_wait")
+seconds = 0.8
+
+[node name="Line1" type="Node" parent="Story/PowerOff"]
+script = ExtResource("39_step_subtitl")
+speaker = "无线电"
+text = "好，电断了。旁边的阀门能把水放掉，排水道的闸门也会跟着打开。"
+duration = 4.5
+
+[node name="Drained" type="Node" parent="Story"]
+script = ExtResource("36_sequence")
+
+[node name="Wait1" type="Node" parent="Story/Drained"]
+script = ExtResource("38_step_wait")
+seconds = 2
+
+[node name="Line1" type="Node" parent="Story/Drained"]
+script = ExtResource("39_step_subtitl")
+speaker = "无线电"
+text = "水放下去了。顺着梯子下到池底，从排水道出去。"
+duration = 4
+
+[node name="LeaveLevel" type="Node" parent="Story"]
+script = ExtResource("36_sequence")
+
+[node name="ChangeLevel1" type="Node" parent="Story/LeaveLevel"]
+script = ExtResource("40_step_change_")
+level = "res://demo/chapter/02_workshop.tscn"
+fade_seconds = 1
+
+[node name="Player" parent="." instance=ExtResource("41_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4.5)

@@ -7,6 +7,8 @@ extends Node3D
 
 signal finished
 
+const INPUTS: Array[StringName] = [&"play"]
+
 ## 特效持续几秒，之后被回收。
 @export var duration := 2.0
 ## 勾选后，力度越大的撞击，粒子越多。
@@ -26,7 +28,7 @@ func _ready() -> void:
 	_animation = get_node_or_null(^"AnimationPlayer")
 
 
-## Starts the effect. strength 1 is normal; impacts pass something like their speed / 6.
+## 播放一次，比如让一处漏电的电缆冒一下火花。力度 1 是正常大小，撞击时大约传入速度除以 6。
 func play(strength := 1.0) -> void:
 	visible = true
 	for particles in _particles:

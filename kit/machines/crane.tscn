@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/machines/crane.gd" id="1_crane"]
+[ext_resource type="PackedScene" path="res://kit/detail/crane_beam.tscn" id="2_beam"]
+[ext_resource type="Script" path="res://kit/interact/mover.gd" id="3_mover"]
+[ext_resource type="PackedScene" path="res://kit/models/crane_trolley.gltf" id="4_trolley"]
+[ext_resource type="PackedScene" path="res://kit/models/crane_hook.gltf" id="5_hook"]
+[ext_resource type="AudioStream" path="res://kit/sounds/ambient_room.wav" id="6_motor"]
+[ext_resource type="PackedScene" path="res://kit/machines/beacon.tscn" id="7_beacon"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trolley"]
+size = Vector3(1.2, 0.4, 0.9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bar"]
+size = Vector3(2.6, 0.2, 0.2)
+
+[node name="Crane" type="Node3D"]
+editor_description = "龙门吊。原点在横梁底面，吊钩放到底时离原点 6.9 米，所以吊集装箱时把原点放在地面以上约 9.65 米处，货物刚好落地。要吊的东西作为 Trolley/Hook 的子节点放进来。"
+script = ExtResource("1_crane")
+
+[node name="Beam" parent="." instance=ExtResource("2_beam")]
+
+[node name="Trolley" type="AnimatableBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, 0)
+script = ExtResource("3_mover")
+travel = Vector3(5, 0, 0)
+travel_time = 7.0
+motor_sound = ExtResource("6_motor")
+motor_pitch = 0.8
+
+[node name="Model" parent="Trolley" instance=ExtResource("4_trolley")]
+
+[node name="Shape" type="CollisionShape3D" parent="Trolley"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+shape = SubResource("BoxShape3D_trolley")
+
+[node name="Beacon" parent="Trolley" instance=ExtResource("7_beacon")]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0.45, -0.43, 0.3)
+on = false
+
+[node name="Hook" type="AnimatableBody3D" parent="Trolley"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -6.55, 0)
+script = ExtResource("3_mover")
+travel = Vector3(0, 1.2, 0)
+travel_time = 3.0
+motor_sound = ExtResource("6_motor")
+motor_pitch = 1.1
+
+[node name="Model" parent="Trolley/Hook" instance=ExtResource("5_hook")]
+
+[node name="Shape" type="CollisionShape3D" parent="Trolley/Hook"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("BoxShape3D_bar")

@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/interact/lamp.gd" id="1_lamp"]
+[ext_resource type="PackedScene" path="res://kit/models/tube_light.gltf" id="2_model"]
+[ext_resource type="AudioStream" path="res://kit/sounds/lamp.wav" id="3_sound"]
+
+[node name="TubeLight" type="Node3D"]
+editor_description = "吊在天花板上的双管日光灯，原点贴着天花板。和 Lamp 一样能开关、会闪，冷白色的光。"
+script = ExtResource("1_lamp")
+color = Color(0.82, 0.93, 1, 1)
+brightness = 2.5
+reach = 10.0
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, 0)
+light_color = Color(0.82, 0.93, 1, 1)
+light_energy = 2.5
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 1.5
+omni_range = 10.0
+omni_attenuation = 1.2
+
+[node name="Bounce" type="OmniLight3D" parent="Light"]
+light_color = Color(0.82, 0.93, 1, 1)
+light_energy = 0.5
+light_specular = 0.0
+omni_range = 10.0
+omni_attenuation = 0.8
+
+[node name="SwitchSound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
+stream = ExtResource("3_sound")
+volume_db = -6.0

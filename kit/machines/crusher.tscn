@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/machines/crusher.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://kit/models/crusher_frame.gltf" id="2_frame"]
+[ext_resource type="PackedScene" path="res://kit/models/crusher_head.gltf" id="3_head"]
+[ext_resource type="AudioStream" path="res://kit/sounds/break_concrete.wav" id="4_slam"]
+[ext_resource type="PackedScene" path="res://kit/machines/beacon.tscn" id="5_beacon"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_column"]
+size = Vector3(0.35, 4.2, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_beam"]
+size = Vector3(2.75, 0.5, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_anvil"]
+size = Vector3(2.05, 0.5, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_head"]
+size = Vector3(1.9, 0.45, 1.0)
+
+[node name="Crusher" type="StaticBody3D"]
+editor_description = "压机。压头 Head 从高处往下砸到铁砧上。Crusher 节点上可以调砸的快慢、伤害和多重的东西能卡住它。"
+
+[node name="Frame" parent="." instance=ExtResource("2_frame")]
+
+[node name="ColumnLeft" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 2.1, 0)
+shape = SubResource("BoxShape3D_column")
+
+[node name="ColumnRight" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 2.1, 0)
+shape = SubResource("BoxShape3D_column")
+
+[node name="Beam" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.95, 0)
+shape = SubResource("BoxShape3D_beam")
+
+[node name="Anvil" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("BoxShape3D_anvil")
+
+[node name="Press" type="Node3D" parent="."]
+script = ExtResource("1_script")
+stroke = 2.4
+slam_sound = ExtResource("4_slam")
+
+[node name="Head" type="AnimatableBody3D" parent="Press"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.92, 0)
+collision_mask = 7
+
+[node name="Model" parent="Press/Head" instance=ExtResource("3_head")]
+
+[node name="Shape" type="CollisionShape3D" parent="Press/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.225, 0)
+shape = SubResource("BoxShape3D_head")
+
+[node name="Beacon" parent="." instance=ExtResource("5_beacon")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 4.2, 0)

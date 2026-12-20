@@ -21,6 +21,8 @@ var player: Player
 var hud: PlayerHUD
 ## While a level loads after change_level(): how long it takes to fade in. The HUD starts black.
 var arrival_fade := 0.0
+## While a level loads after change_level(keep_health): the health the player arrives with, or -1.
+var carried_health := -1.0
 
 var _voices: Array[AudioStreamPlayer3D] = []
 var _next_voice := 0
@@ -170,9 +172,12 @@ func fade_sound(silent: bool, duration := 1.0) -> void:
 
 
 ## Changes to another level: the screen and sound fade out, the level loads, and both fade back in.
-func change_level(path: String, fade_seconds := 1.0) -> void:
+func change_level(path: String, fade_seconds := 1.0, keep_health := false) -> void:
+	carried_health = -1.0
 	if player:
 		player.input_locked = true
+		if keep_health and player.health.health > 0.0:
+			carried_health = player.health.health
 	if fade_seconds > 0.0:
 		fade_sound(true, fade_seconds)
 		if hud:

@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://kit/materials/surface.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://kit/materials/textures/plaster_col.jpg" id="2_col"]
+[ext_resource type="Texture2D" path="res://kit/materials/textures/plaster_nrm.jpg" id="3_nrm"]
+[ext_resource type="Texture2D" path="res://kit/materials/textures/plaster_rgh.jpg" id="4_rgh"]
+[ext_resource type="Texture2D" path="res://kit/materials/textures/concrete_col.jpg" id="5_wear"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/albedo_texture = ExtResource("2_col")
+shader_parameter/normal_texture = ExtResource("3_nrm")
+shader_parameter/roughness_texture = ExtResource("4_rgh")
+shader_parameter/wear_texture = ExtResource("5_wear")
+shader_parameter/texture_size = 2.0
+shader_parameter/tint = Color(0.78, 0.77, 0.74, 1)
+shader_parameter/painted = true
+shader_parameter/lower_paint = Color(0.13, 0.25, 0.28, 1)
+shader_parameter/upper_paint = Color(0.44, 0.47, 0.45, 1)
+shader_parameter/chipping = 0.14
+shader_parameter/band_height = 1.6
+shader_parameter/grime_height = 1.2
+shader_parameter/grime_amount = 0.7

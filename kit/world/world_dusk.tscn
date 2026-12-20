@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/world/world.tscn" id="1_world"]
+[ext_resource type="Environment" path="res://kit/world/environment_dusk.tres" id="2_env"]
+
+[node name="WorldDusk" instance=ExtResource("1_world")]
+editor_description = "黄昏版的世界：继承自 world.tscn，只换了天空、雾和太阳。太阳压得很低，从东北方向斜照过来，影子拉得很长。"
+
+[node name="WorldEnvironment" parent="." index="0"]
+environment = ExtResource("2_env")
+
+[node name="Sun" parent="." index="1"]
+transform = Transform3D(-0.866025, -0.078217, 0.493844, 0, 0.987688, 0.156434, -0.5, 0.135476, -0.855363, 0, 0, 0)
+light_color = Color(1, 0.62, 0.36, 1)
+light_energy = 1.9
+directional_shadow_max_distance = 80.0

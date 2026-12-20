@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://kit/machines/belt.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://kit/materials/textures/concrete_col.jpg" id="2_col"]
+[ext_resource type="Texture2D" path="res://kit/materials/textures/concrete_nrm.jpg" id="3_nrm"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/albedo_texture = ExtResource("2_col")
+shader_parameter/normal_texture = ExtResource("3_nrm")

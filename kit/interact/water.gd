@@ -10,6 +10,12 @@ extends Zone
 
 ## 东西掉进水里时。
 signal splashed(body: Node3D)
+## 水位降到最低时。
+signal drained
+## 水位升回最高时。
+signal filled
+
+const INPUTS: Array[StringName] = [&"drain", &"fill", &"set_drained", &"start_hurting", &"stop_hurting"]
 
 const SPLASH := preload("res://kit/effects/splash.tscn")
 const WATER_DENSITY := 1000.0
@@ -45,7 +51,13 @@ const CORNERS: Array[Vector3] = [
 @export_range(0.0, 3.0, 0.05) var buoyancy := 1.0
 ## 东西在水里受到的阻力，越大动得越慢、停得越快。
 @export_range(0.0, 10.0, 0.1) var drag := 1.5
-## 连线：东西掉进水里时，让别的节点做事。
+## 水位最多能降多少米。0 表示水位不会变。
+@export_range(0.0, 20.0, 0.05, "suffix:m") var drain_depth := 0.0
+## 水位从最高降到最低要几秒。
+@export_range(0.1, 120.0, 0.1, "suffix:s") var drain_time := 6.0
+## 在水里每秒扣多少血，比如泡着电缆的水、化学废液。0 表示水不伤人。
+@export_range(0.0, 100.0, 1.0) var damage_per_second := 0.0
+## 连线：东西掉进水里、水放干或灌满时，让别的节点做事。
 @export var outputs: Array[Output] = []:
 	set(value):
 		outputs = value
@@ -57,6 +69,11 @@ var _floating: Array[RigidBody3D] = []
 var _probes: Dictionary[RigidBody3D, Probes] = {}
 var _next_splash: Dictionary[Node3D, int] = {}
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var _drained := 0.0 # 0 full, 1 lowered by drain_depth
+var _full_y := 0.0
+var _full_depth := 0.0
+var _level_tween: Tween
+var _hurt_timer: Timer
 
 
 ## Where a body feels the water: a few points in its own space and the water each one stands for.
@@ -73,8 +90,77 @@ func _ready() -> void:
 	set_physics_process(false)
 	if Engine.is_editor_hint():
 		return
+	_full_y = position.y
+	_full_depth = size.y
+	_hurt_timer = Timer.new()
+	_hurt_timer.wait_time = 0.25
+	_hurt_timer.timeout.connect(_hurt_swimmers)
+	add_child(_hurt_timer)
+	if damage_per_second > 0.0:
+		_hurt_timer.start()
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
+
+
+## 把水放到最低。
+func drain() -> void:
+	set_drained(1.0)
+
+
+## 把水灌回最高。
+func fill() -> void:
+	set_drained(0.0)
+
+
+## 把水位调到某个程度：0 是满的，1 是降到最低。适合接阀门的转动进度。
+func set_drained(amount: float) -> void:
+	amount = clampf(amount, 0.0, 1.0)
+	if is_zero_approx(drain_depth) or is_equal_approx(amount, _drained):
+		return
+	if _level_tween:
+		_level_tween.kill()
+	_level_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_level_tween.tween_method(_set_level, _drained, amount, absf(amount - _drained) * drain_time)
+
+
+## 让水开始伤人，伤害按 Damage Per Second 算。
+func start_hurting() -> void:
+	if damage_per_second <= 0.0:
+		damage_per_second = 20.0
+	_hurt_timer.start()
+
+
+## 让水不再伤人，比如切断了泡在水里的电缆。
+func stop_hurting() -> void:
+	_hurt_timer.stop()
+
+
+## True while the water hurts whoever is in it.
+func is_hurting() -> bool:
+	return _hurt_timer != null and not _hurt_timer.is_stopped()
+
+
+func _hurt_swimmers() -> void:
+	for body in get_overlapping_bodies():
+		if body is CharacterBody3D and is_point_under(body.global_position + Vector3.UP * 0.2):
+			Hit.deal(body, Hit.create(damage_per_second * _hurt_timer.wait_time, body.global_position, Vector3.UP, false, self))
+
+
+## How far the water is lowered, from 0 (full) to 1 (as low as it goes).
+func get_drained() -> float:
+	return _drained
+
+
+func _set_level(amount: float) -> void:
+	var was := _drained
+	_drained = amount
+	# The surface goes down and the bottom stays where it is.
+	position.y = _full_y - drain_depth * amount
+	size.y = maxf(_full_depth - drain_depth * amount, 0.1)
+	if amount >= 1.0 and was < 1.0:
+		drained.emit()
+	elif amount <= 0.0 and was > 0.0:
+		filled.emit()
 
 
 ## The height of the water surface.

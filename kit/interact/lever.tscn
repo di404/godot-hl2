@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/interact/lever.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://kit/models/lever.gltf" id="2_model"]
+[ext_resource type="AudioStream" path="res://kit/sounds/valve.wav" id="3_sound"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_box"]
+size = Vector3(0.24, 0.38, 0.42)
+
+[node name="Lever" type="StaticBody3D"]
+editor_description = "墙上的拉杆。原点贴在墙面上，正面（+Z）朝向屋里。"
+script = ExtResource("1_script")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.2)
+shape = SubResource("BoxShape3D_box")
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.15)
+stream = ExtResource("3_sound")

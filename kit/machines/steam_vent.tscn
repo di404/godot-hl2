@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/machines/steam_vent.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://kit/effects/smoke_04.png" id="2_smoke"]
+
+[sub_resource type="Curve" id="Curve_grow"]
+_data = [Vector2(0, 0.25), 0.0, 1.6, 0, 0, Vector2(1, 1.6), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_grow"]
+curve = SubResource("Curve_grow")
+
+[sub_resource type="Gradient" id="Gradient_fade"]
+offsets = PackedFloat32Array(0, 0.15, 1)
+colors = PackedColorArray(1, 1, 1, 0, 0.95, 0.96, 0.97, 0.55, 0.9, 0.92, 0.94, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_fade"]
+gradient = SubResource("Gradient_fade")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_steam"]
+direction = Vector3(0, 0, -1)
+spread = 12.0
+initial_velocity_min = 4.0
+initial_velocity_max = 6.0
+gravity = Vector3(0, 0.6, 0)
+damping_min = 3.0
+damping_max = 4.0
+scale_min = 0.6
+scale_max = 1.0
+scale_curve = SubResource("CurveTexture_grow")
+color_ramp = SubResource("GradientTexture1D_fade")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_steam"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("2_smoke")
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_steam"]
+material = SubResource("StandardMaterial3D_steam")
+size = Vector2(0.6, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_danger"]
+size = Vector3(0.8, 0.8, 2.2)
+
+[node name="SteamVent" type="Node3D"]
+editor_description = "蒸汽喷口，往 -Z 方向喷。放在破管子的口上。"
+script = ExtResource("1_script")
+
+[node name="Steam" type="GPUParticles3D" parent="."]
+amount = 48
+lifetime = 1.2
+process_material = SubResource("ParticleProcessMaterial_steam")
+draw_pass_1 = SubResource("QuadMesh_steam")
+visibility_aabb = AABB(-2, -2, -4, 4, 4, 5)
+
+[node name="Danger" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 6
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Danger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.1)
+shape = SubResource("BoxShape3D_danger")

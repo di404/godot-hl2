@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/crane_beam.gltf" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0"]
+size = Vector3(14, 0.65, 0.5)
+
+[node name="CraneBeam" type="StaticBody3D"]
+editor_description = "龙门吊的横梁，14 米长，沿 X 方向。原点在横梁底面中心，吊车的小车挂在它下面。"
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Shape1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("BoxShape3D_0")

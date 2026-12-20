@@ -21,6 +21,10 @@ var health := 0.0
 
 func _ready() -> void:
 	health = max_health
+	# Arriving from another level that keeps the player's health.
+	if Kit.carried_health > 0.0:
+		health = minf(Kit.carried_health, max_health)
+		Kit.carried_health = -1.0
 
 
 ## Takes damage. Things call this through Hit.deal() on the player.

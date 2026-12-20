@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/interact/mover.gd" id="1_mover"]
+[ext_resource type="PackedScene" path="res://kit/models/lift_cage.gltf" id="2_model"]
+[ext_resource type="AudioStream" path="res://kit/sounds/ambient_room.wav" id="3_motor"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(2, 0.12, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_side"]
+size = Vector3(0.08, 1.1, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_back"]
+size = Vector3(2, 1.1, 0.08)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_roof"]
+size = Vector3(2, 0.08, 2)
+
+[node name="Lift" type="AnimatableBody3D"]
+editor_description = "电梯轿厢。原点在轿厢地板上，开口朝 +Z。Travel 决定它升多高。可以把轿厢里的按钮或外面的拉杆连到“开到终点”“回到起点”或“切换”上。"
+script = ExtResource("1_mover")
+travel = Vector3(0, 4, 0)
+travel_time = 6.0
+motor_sound = ExtResource("3_motor")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="Floor" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, 0)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="Left" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.55, 0)
+shape = SubResource("BoxShape3D_side")
+
+[node name="Right" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.55, 0)
+shape = SubResource("BoxShape3D_side")
+
+[node name="Back" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -1)
+shape = SubResource("BoxShape3D_back")
+
+[node name="Roof" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.45, 0)
+shape = SubResource("BoxShape3D_roof")

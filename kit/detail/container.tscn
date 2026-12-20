@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/container.gltf" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0"]
+size = Vector3(6, 2.6, 2.4)
+
+[node name="Container" type="StaticBody3D"]
+editor_description = "六米长的海运集装箱，原点在底面中心，门在 +X 一头。"
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Shape1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("BoxShape3D_0")

@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/catwalk.gltf" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0"]
+size = Vector3(2, 0.1, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(2, 1.0, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2"]
+size = Vector3(2, 1.0, 0.06)
+
+[node name="Catwalk" type="StaticBody3D"]
+editor_description = "两米长的铁格栅走道，两边有栏杆，从原点沿 +X 伸出去，原点在走道面上。几段首尾相接就是一条长走道，下面用 CSG 盒子或柱子撑着。"
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Shape1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -0.05, 0)
+shape = SubResource("BoxShape3D_0")
+
+[node name="Shape2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.5, 0.57)
+shape = SubResource("BoxShape3D_1")
+
+[node name="Shape3" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.5, -0.57)
+shape = SubResource("BoxShape3D_2")
