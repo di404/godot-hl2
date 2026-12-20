@@ -35,6 +35,8 @@ paint_grey = material('PaintGrey', 'metal_dark', color=(0.36, 0.38, 0.38), metal
 paint_green = material('PaintGreen', 'metal_dark', color=(0.22, 0.3, 0.24), metallic=0.3, roughness=0.6, use_color_map=False)
 paint_yellow = material('PaintYellow', 'metal_dark', color=(0.78, 0.55, 0.06), metallic=0.25, roughness=0.55, use_color_map=False)
 paint_blue = material('PaintBlue', 'metal_dark', color=(0.12, 0.2, 0.32), metallic=0.3, roughness=0.6, use_color_map=False)
+# Container doors face the low dusk sun; a matte paint keeps them from flaring.
+paint_blue_matte = material('PaintBlueMatte', None, color=(0.12, 0.2, 0.32), metallic=0.05, roughness=0.88)
 rust = material('Rust', 'metal_dark', metallic=0.5, roughness=0.8)
 plate = material('Plate', 'diamond_plate', metallic=0.8)
 rubber = material('Rubber', 'metal_dark', color=(0.04, 0.04, 0.04), metallic=0.0, roughness=0.85, use_color_map=False)
@@ -380,15 +382,15 @@ elif name == 'container':
         add_box(bm, (0.15, W, 0.15), (x, 0, 0.075))
         add_box(bm, (0.15, W, 0.15), (x, 0, H - 0.075))
     add_box(bm, (L, W, 0.06), (0, 0, 0.12))
-    part('Frame', bm, [paint_blue], bev=0.008, uv=2.0)
+    part('Frame', bm, [paint_blue_matte], bev=0.008, uv=2.0)
     bm = bmesh.new()
     # Two doors at the +X end with locking bars.
     add_box(bm, (0.05, W - 0.2, H - 0.3), (L / 2 + 0.02, 0, H / 2))
-    part('Doors', bm, [paint_blue], bev=0.004, uv=2.0)
+    part('Doors', bm, [paint_blue_matte], bev=0.004, uv=2.0)
     bm = bmesh.new()
     for y in (-0.8, -0.35, 0.35, 0.8):
         tube_between(bm, (L / 2 + 0.07, y, 0.2), (L / 2 + 0.07, y, H - 0.2), 0.022)
-    part('Bars', bm, [dark_steel], bev=0.0)
+    part('Bars', bm, [paint_blue_matte], bev=0.0)
 
 elif name == 'catwalk':
     L, W = 2.0, 1.2

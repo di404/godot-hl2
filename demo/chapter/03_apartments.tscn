@@ -166,9 +166,9 @@ size = Vector3(20.8, 0.5, 12.8)
 material = ExtResource("5_tiles_floor")
 
 [node name="MidSlab" type="CSGBox3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3.8, -7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3.79, -7)
 use_collision = true
-size = Vector3(28.8, 0.4, 14.8)
+size = Vector3(28.8, 0.38, 14.8)
 material = ExtResource("3_concrete_cei")
 
 [node name="Shaft" type="CSGBox3D" parent="Geometry/MidSlab"]
@@ -177,7 +177,7 @@ operation = 2
 size = Vector3(2.4, 0.6, 2.6)
 
 [node name="UpperFloor" type="CSGBox3D" parent="Geometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 4.01, -9.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3.99, -9.7)
 use_collision = true
 size = Vector3(20.8, 0.02, 9.4)
 material = ExtResource("5_tiles_floor")
