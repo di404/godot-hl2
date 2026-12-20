@@ -105,17 +105,19 @@ func _move_down(step: float) -> void:
 	var motion := -_head.global_basis.y * minf(step, stroke - _offset)
 	var collision := KinematicCollision3D.new()
 	if _head.test_move(_head.global_transform, motion, collision, 0.001, false, 4):
+		# Something heavy or fixed under the head stops it; it stays pressed against it
+		# and carries on down once the thing is taken away.
 		for i in collision.get_collision_count():
 			var body := collision.get_collider(i)
 			if body is StaticBody3D or (body is RigidBody3D and body.mass >= jam_mass):
-				# Something heavy or fixed under the head: it stays pressed against it
-				# and carries on down once the thing is taken away.
 				if not is_jammed:
 					is_jammed = true
 					jammed.emit()
 				return
+		# People and light things get hit once per stroke and pushed out of the way.
+		for i in collision.get_collision_count():
+			var body := collision.get_collider(i)
 			if not _hit_this_stroke.has(body):
-				# People and light things get hit once per stroke and pushed out of the way.
 				_hit_this_stroke.append(body)
 				Hit.deal(body, Hit.create(damage, collision.get_position(i), motion.normalized(), false, self))
 	_offset += motion.length()
