@@ -47,6 +47,13 @@ const BOUNCE_SHARE := 0.2
 			_light.set(&"omni_range" if _light is OmniLight3D else &"spot_range", reach)
 			if _bounce:
 				_bounce.omni_range = reach
+## 灯光会不会投下影子。影子很好看，但每盏投影的灯都要多画好几遍场景，
+## 同一处挤着好几盏灯时，只给最显眼的一两盏留着就够了。
+@export var casts_shadows := true:
+	set(value):
+		casts_shadows = value
+		if is_node_ready():
+			_light.shadow_enabled = casts_shadows
 ## 勾选后，打开时先闪几下再亮稳。
 @export var flicker_on := true
 ## 连线：灯打开或关上时，让别的节点做事。
@@ -76,6 +83,7 @@ func _ready() -> void:
 	color = color
 	brightness = brightness
 	reach = reach
+	casts_shadows = casts_shadows
 	_show(on)
 
 

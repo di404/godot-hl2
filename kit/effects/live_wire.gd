@@ -31,6 +31,8 @@ var _tween: Tween
 
 func _ready() -> void:
 	_light.light_energy = 0.0
+	# A dark light still renders its shadow every frame, so it is hidden between sparks.
+	_light.visible = false
 	if live:
 		_hum.play()
 		_loop()
@@ -45,6 +47,7 @@ func cut() -> void:
 	if _tween:
 		_tween.kill()
 	_light.light_energy = 0.0
+	_light.visible = false
 	cut_off.emit()
 
 
@@ -71,8 +74,10 @@ func _arc() -> void:
 	if _tween:
 		_tween.kill()
 	_tween = create_tween()
+	_light.visible = true
 	for i in randi_range(2, 4):
 		_tween.tween_property(_light, ^"light_energy", flash_brightness * randf_range(0.5, 1.0), 0.02)
 		_tween.tween_property(_light, ^"light_energy", flash_brightness * 0.1, randf_range(0.03, 0.07))
 	_tween.tween_property(_light, ^"light_energy", 0.0, 0.15)
+	_tween.tween_callback(_light.hide)
 	arced.emit()

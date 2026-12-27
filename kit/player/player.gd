@@ -68,6 +68,7 @@ var is_dead := false
 # Landing on a crate or barrel plays its knock instead, so the scene's own landing sound is kept here.
 @onready var _land_stream := _land_sound.stream
 
+const STEP_PROBE := 0.06 # how far ahead to look for the top of a step, in metres
 const COYOTE_TIME := 0.12
 const JUMP_BUFFER := 0.12
 const STRIDE := 1.6
@@ -327,9 +328,14 @@ func _push(body: RigidBody3D, hit: KinematicCollision3D, wish_velocity: Vector3)
 
 # Walks up small steps without jumping.
 func _try_step_up(delta: float) -> bool:
-	var motion := Vector3(velocity.x, 0.0, velocity.z) * delta
-	if motion.length_squared() < 0.000001:
+	var flat := Vector3(velocity.x, 0.0, velocity.z)
+	if flat.length() < 0.1:
 		return false
+	# Look at least a few centimetres ahead: pressed against a riser, the speed left after sliding
+	# is too small to reach past the edge, and the body would stay stuck in front of the step.
+	var motion := flat * delta
+	if motion.length() < STEP_PROBE:
+		motion = flat.normalized() * STEP_PROBE
 	var hit := KinematicCollision3D.new()
 	var start := global_transform
 	if not test_move(start, motion, hit):
@@ -350,8 +356,8 @@ func _try_step_up(delta: float) -> bool:
 		return false
 	moved = moved.translated(hit.get_travel())
 	var rise := moved.origin.y - start.origin.y
-	if rise < 0.02:
-		return false
+	if rise < 0.001:
+		return false # nothing to climb onto
 	global_transform = moved
 	view.ease_step(-rise)
 	# Snap onto the new floor so is_on_floor() stays true.
