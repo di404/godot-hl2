@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/arch/stair_steel_2_5.glb" id="1_model"]
+[ext_resource type="Script" path="res://kit/architecture/structure.gd" id="2_script"]
+[ext_resource type="Resource" path="res://kit/physics/surfaces/metal.tres" id="3_surface"]
+
+[sub_resource type="BoxShape3D" id="Box_0"]
+size = Vector3(3.7165, 0.1, 1.1)
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(3.7165, 1, 0.06)
+
+[sub_resource type="BoxShape3D" id="Box_2"]
+size = Vector3(3.7165, 1, 0.06)
+
+[node name="StairSteel25" type="StaticBody3D"]
+editor_description = "2.5 米高的铁楼梯，1.1 米宽、2.75 米长，两边有扶手。原点在最下一级的起点、楼梯左侧边，沿 +X 方向往上走，楼梯朝 -Z 一侧展开。"
+script = ExtResource("2_script")
+surface = ExtResource("3_surface")
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.7399, -0.6727, 0, 0.6727, 0.7399, 0, 0, 0, 1, 1.375, 1.13, -0.55)
+shape = SubResource("Box_0")
+
+[node name="Shape1" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.7399, -0.6727, 0, 0.6727, 0.7399, 0, 0, 0, 1, 1.375, 1.75, 0.03)
+shape = SubResource("Box_1")
+
+[node name="Shape2" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.7399, -0.6727, 0, 0.6727, 0.7399, 0, 0, 0, 1, 1.375, 1.75, -1.13)
+shape = SubResource("Box_2")

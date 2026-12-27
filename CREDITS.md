@@ -25,6 +25,20 @@
 | `pipe_straight.gltf`、`pipe_elbow.gltf`、`pipe_bracket.gltf`、`fuse_box.gltf`、`wall_vent.gltf`、`hazard_stripe.gltf` | `kit/detail` 里的管道、电箱、通风口和警示条（脚本是 `art/blender/industrial.py`） |
 | `lever.gltf`、`fuse.gltf`、`breaker_box.gltf`、`lift_cage.gltf`、`tube_light.gltf`、`conveyor.gltf`、`crusher_frame.gltf`、`crusher_head.gltf`、`fan.gltf`、`beacon.gltf`、`crane_beam.gltf`、`crane_trolley.gltf`、`crane_hook.gltf`、`container.gltf`、`catwalk.gltf`、`pump.gltf` | 拉杆、保险丝和电箱、电梯轿厢、日光灯管、`kit/machines` 里的机器，以及铁走道、集装箱和水泵（脚本是 `art/blender/machines.py`） |
 
+### 章节用的建筑、机器和摆设（kit/models/arch）
+
+第一章的建筑模块也是在 Blender 里原创的，脚本和 `.blend` 源文件在 `art/blender` 和 `art/blender/arch` 里，运行 `sh art/blender/build_arch.sh` 会把模型连同场景里的碰撞盒一起重新生成。它们用的是 `kit/materials/arch` 里的共享材质（见下面“建筑材质的贴图”）。
+
+| 脚本 | 里面的模块 |
+| --- | --- |
+| `arch_walls.py` | 砖墙开间（实墙、拱窗、大门）、带涵洞口和圆窗的山墙、三角山墙、转角墩 |
+| `arch_steel.py` | 钢屋架和带天窗的屋面、行车轨道梁、铁走道（直段、尽头、开口、断口）、钢楼梯、钢柱 |
+| `hall_machines.py` | 大水泵和底座、桥式行车的大梁、吊钢板的吊具、涵洞闸门和闸门框 |
+| `hall_rooms.py` | 值班室、操作台、配电间和配电柜、带排水口的地面、地沟、涵洞和出水口 |
+| `dressing.py` | 吊灯、笼罩灯、台灯、路灯、电缆槽、储物柜、货架、椅子、收音机、挂钟、托盘、电缆盘、灭火器、文件、接线盒、杯子、垂下的电缆 |
+| `canal.py` | 运河河堤、出水口、河堤下的石台、码头地面、系船柱、仓库立面、升降桥的塔架和桥面、配重、桥边控制室、驳船、铁栅栏、水塔、远处的楼群和烟囱 |
+| `yard.py` | 货场围墙和大门、铁轨、站台、雨棚、车挡、机车、客车车厢、上站台的台阶 |
+
 ## 角色（kit/models/character）
 
 `Actor` 节点默认用的角色。人体模型和动作都来自 [Quaternius](https://quaternius.com)，许可 CC0 1.0。原始模型只穿着短裤，所以在 Blender 里给它做了工装衬衫、裤子、靴子和安全帽（`art/blender/character.py`）：衣服是从人体表面裁出来再加厚的，带着原来的蒙皮权重，所以会跟着所有动作一起动。
@@ -68,6 +82,43 @@ Blender 模型用的贴图，导出时会复制一份到 `kit/models/textures`�
 | `metal_rusty_*` | [Metal021](https://ambientcg.com/view?id=Metal021) | ambientCG | CC0 1.0 | ambientcg.com 直接下载的 1K 版本，吊车腿、铁走道支柱这类生锈的铁件 |
 | `painted_metal_*` | [PaintedMetal006](https://ambientcg.com/view?id=PaintedMetal006) | ambientCG | CC0 1.0 | ambientcg.com 直接下载的 1K 版本，掉漆的绿色铁皮，用在吊车控制室和铁皮箱上 |
 | `asphalt_*` | [Asphalt026C](https://ambientcg.com/view?id=Asphalt026C) | ambientCG | CC0 1.0 | ambientcg.com 直接下载的 1K 版本，货场开裂的沥青地面 |
+
+## 建筑材质的贴图（kit/materials/arch/textures）
+
+2026 年 12 月 27 日从 ambientcg.com 直接下载的 1K 或 2K 版本，ambientCG 的全部素材都是 CC0 1.0。文件名改成了材质名；黄色油漆是把 PaintedMetal004 重新调了色。
+
+| 文件 | 原始素材 | 用在哪里 |
+| --- | --- | --- |
+| `brick_*` | [Bricks097](https://ambientcg.com/view?id=Bricks097) | 红砖墙 |
+| `stone_wall_*` | [Bricks089](https://ambientcg.com/view?id=Bricks089) | 运河的石砌河堤 |
+| `plaster_*` | [PaintedPlaster016](https://ambientcg.com/view?id=PaintedPlaster016) | 室内的灰泥墙 |
+| `concrete_*` | [Concrete036](https://ambientcg.com/view?id=Concrete036) | 水泥地面和墙 |
+| `concrete_dark_*` | [Concrete031](https://ambientcg.com/view?id=Concrete031) | 深色水泥、墙基 |
+| `concrete_light_*` | [Concrete034](https://ambientcg.com/view?id=Concrete034) | 浅色水泥、压顶；它的颜色图也用来给所有建筑材质加大块的明暗变化 |
+| `cobble_*` | [PavingStones070](https://ambientcg.com/view?id=PavingStones070) | 码头的鹅卵石路面 |
+| `asphalt_*` | [Asphalt031](https://ambientcg.com/view?id=Asphalt031) | 街道 |
+| `rust_*` | [Metal064](https://ambientcg.com/view?id=Metal064) | 轻微生锈的铁件 |
+| `rust_heavy_*` | [Rust009](https://ambientcg.com/view?id=Rust009) | 锈透了的铁件 |
+| `plates_*` | [MetalPlates013](https://ambientcg.com/view?id=MetalPlates013) | 铆接钢板 |
+| `teal_paint_*` | [PaintedMetal006](https://ambientcg.com/view?id=PaintedMetal006) | 刷青绿色漆的铁件 |
+| `yellow_paint_*` | [PaintedMetal004](https://ambientcg.com/view?id=PaintedMetal004) | 刷黄漆的铁件（重新调了色） |
+| `hazard_*` | [PaintedMetal016](https://ambientcg.com/view?id=PaintedMetal016) | 黄黑警示条 |
+| `corrugated_*` | [CorrugatedSteel005](https://ambientcg.com/view?id=CorrugatedSteel005) | 波纹铁皮屋面和雨棚 |
+| `grating_*` | [MetalWalkway010](https://ambientcg.com/view?id=MetalWalkway010) | 铁走道的格栅 |
+| `diamond_*` | [DiamondPlate008C](https://ambientcg.com/view?id=DiamondPlate008C) | 防滑钢板和楼梯踏步 |
+| `fence_*` | [Fence007A](https://ambientcg.com/view?id=Fence007A) | 铁丝网栅栏 |
+| `planks_*` | [Planks037A](https://ambientcg.com/view?id=Planks037A) | 木板、车厢座椅 |
+| `tiles_*` | [Tiles133A](https://ambientcg.com/view?id=Tiles133A) | 值班室的墙砖 |
+| `roof_tiles_*` | [RoofingTiles013A](https://ambientcg.com/view?id=RoofingTiles013A) | 控制室的瓦屋顶 |
+
+## 天空（kit/world/skies）
+
+从 polyhaven.com 直接下载的 2K HDR，许可 CC0 1.0。
+
+| 文件 | 原始素材 | 作者 | 用在哪里 |
+| --- | --- | --- | --- |
+| `dawn_blue.hdr` | [Qwantani Dusk 2 (Pure Sky)](https://polyhaven.com/a/qwantani_dusk_2_puresky) | Greg Zaal、Jarod Guest | 运河，天亮前的蓝色天空 |
+| `sunrise.hdr` | [Kloppenheim 06 (Pure Sky)](https://polyhaven.com/a/kloppenheim_06_puresky) | Greg Zaal、Jarod Guest | 车站，日出 |
 
 ## 粒子图片（kit/effects）
 
@@ -142,3 +193,26 @@ Blender 模型用的贴图，导出时会复制一份到 `kit/models/textures`�
 | `lever.wav | [151271](https://freesound.org/people/timgormly/sounds/151271/) Metal Lever 1 | timgormly | 拉杆 |
 | `breaker.wav | [139970](https://freesound.org/people/jessepash/sounds/139970/) Switch.Big.Power | jessepash | 保险丝插进电箱 |
 | `press_slam.wav | [814881](https://freesound.org/people/AudioPapkin/sounds/814881/) Closing large metal door-003 | AudioPapkin | 压机砸到底 |
+
+### 为第一章下载的录音
+
+2026 年 12 月 27 日直接从 Freesound 下载的高品质预览版本，每一个都在页面上确认过是 CC0 1.0。截了合适的一段，把响度拉齐；循环的声音在首尾做了交叉淡化。
+
+| 文件 | 原始录音 | 作者 | 用在哪里 |
+| --- | --- | --- | --- |
+| `rain_roof.ogg`（循环） | [527499](https://freesound.org/people/timothyd4y/sounds/527499/) | timothyd4y | 泵房屋顶上的雨声 |
+| `rain_window.ogg`（循环） | [669486](https://freesound.org/people/xkeril/sounds/669486/) | xkeril | 打在窗上的雨 |
+| `water_tunnel.ogg`（循环） | [584589](https://freesound.org/people/invertedturtle/sounds/584589/) | invertedturtle | 涵洞里的流水 |
+| `water_drain.ogg` | [275764](https://freesound.org/people/animationIsaac/sounds/275764/) | animationIsaac | 泵房放水 |
+| `radio_static.ogg` | [50750](https://freesound.org/people/RutgerMuller/sounds/50750/) | RutgerMuller | 对讲机的杂音 |
+| `crane_motor.ogg`（循环） | [438133](https://freesound.org/people/craigsmith/sounds/438133/) | craigsmith | 桥式行车 |
+| `gate_grind.ogg` | [438483](https://freesound.org/people/craigsmith/sounds/438483/) | craigsmith | 涵洞闸门升起 |
+| `bridge_bell.ogg` | [678345](https://freesound.org/people/msx2plus/sounds/678345/) | msx2plus | 升降桥的警铃 |
+| `train_idle.ogg`（循环） | [146326](https://freesound.org/people/themanitou/sounds/146326/) | themanitou | 停着的柴油机车 |
+| `train_horn.ogg` | [455157](https://freesound.org/people/L83/sounds/455157/) | L83 | 火车鸣笛 |
+| `water_lapping.ogg`（循环） | [838025](https://freesound.org/people/bruno.auzet/sounds/838025/) | bruno.auzet | 运河水拍打河堤 |
+| `chain_rattle.ogg` | [108265](https://freesound.org/people/klakmart/sounds/108265/) | klakmart | 吊具的铁链 |
+| `thunder_1.ogg` | [243614](https://freesound.org/people/foad/sounds/243614/) | foad | 闪电 `Lightning` 的雷声 |
+| `thunder_2.ogg` | [194364](https://freesound.org/people/Dave%20Welsh/sounds/194364/) | Dave Welsh | 同上 |
+| `thunder_3.ogg` | [242735](https://freesound.org/people/hifijohn/sounds/242735/) | hifijohn | 同上 |
+| `thunder_4.ogg` | [367702](https://freesound.org/people/BlueDelta/sounds/367702/) | BlueDelta | 同上，远处的闷雷 |

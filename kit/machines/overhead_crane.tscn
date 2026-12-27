@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/machines/crane.gd" id="1_crane"]
+[ext_resource type="Script" path="res://kit/interact/mover.gd" id="2_mover"]
+[ext_resource type="PackedScene" path="res://kit/models/arch/crane_bridge.glb" id="3_bridge"]
+[ext_resource type="PackedScene" path="res://kit/models/arch/crane_hook_plate.glb" id="4_hook"]
+[ext_resource type="AudioStream" path="res://kit/sounds/crane_motor.ogg" id="5_motor"]
+
+[sub_resource type="BoxShape3D" id="Bridge"]
+size = Vector3(23.5, 0.9, 3.4)
+
+[sub_resource type="BoxShape3D" id="Plate"]
+size = Vector3(1.9, 0.2, 3.6)
+
+[node name="OverheadCrane" type="Node3D"]
+editor_description = "车间顶上的桥式行车。和龙门吊一样只要连“运过去”：吊钩先提起来，整座桥沿 Trolley 的 Travel 方向开过去，再把吊钩放下。原点在跨度中间、轨道顶面的高度，桥横跨 X 方向。吊钩下面挂着一块钢板（2×3.6 米），放下时钢板顶面比原点低 Hook 的 Y 位置，可以拿来补走道的断口。"
+script = ExtResource("1_crane")
+
+[node name="Trolley" type="AnimatableBody3D" parent="."]
+script = ExtResource("2_mover")
+travel = Vector3(0, 0, 15)
+travel_time = 10.0
+pause_at_ends = 0.0
+motor_sound = ExtResource("5_motor")
+motor_pitch = 0.7
+
+[node name="Model" parent="Trolley" instance=ExtResource("3_bridge")]
+
+[node name="Shape" type="CollisionShape3D" parent="Trolley"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("Bridge")
+
+[node name="Hook" type="AnimatableBody3D" parent="Trolley"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.6, -5.37, 0)
+script = ExtResource("2_mover")
+travel = Vector3(0, 0.8, 0)
+travel_time = 2.5
+pause_at_ends = 0.0
+motor_sound = ExtResource("5_motor")
+motor_pitch = 1.1
+
+[node name="Model" parent="Trolley/Hook" instance=ExtResource("4_hook")]
+
+[node name="Shape" type="CollisionShape3D" parent="Trolley/Hook"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("Plate")

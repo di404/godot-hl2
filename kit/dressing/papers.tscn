@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/arch/papers.glb" id="1_model"]
+
+[node name="Papers" type="Node3D"]
+editor_description = "散落在桌上或地上的几张纸。原点在纸面下方。"
+
+[node name="Model" parent="." instance=ExtResource("1_model")]

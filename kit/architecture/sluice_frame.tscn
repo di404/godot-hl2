@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/arch/sluice_frame.glb" id="1_model"]
+[ext_resource type="Script" path="res://kit/architecture/structure.gd" id="2_script"]
+[ext_resource type="Resource" path="res://kit/physics/surfaces/metal.tres" id="3_surface"]
+
+[sub_resource type="BoxShape3D" id="Box_0"]
+size = Vector3(0.3, 9.5, 0.4)
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(0.3, 9.5, 0.4)
+
+[node name="SluiceFrame" type="StaticBody3D"]
+editor_description = "涵洞闸门两侧的导轨和顶上的绞车，原点在涵洞底面中心、墙面上。闸门 SluiceGate 在导轨之间上下滑动。"
+script = ExtResource("2_script")
+surface = ExtResource("3_surface")
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.42, 4.25, 0.2)
+shape = SubResource("Box_0")
+
+[node name="Shape1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.42, 4.25, 0.2)
+shape = SubResource("Box_1")

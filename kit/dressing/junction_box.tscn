@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/arch/junction_box.glb" id="1_model"]
+
+[node name="JunctionBox" type="Node3D"]
+editor_description = "墙上的接线盒，顶上有三根穿线管。原点贴在墙面上，正面朝 +Z。"
+
+[node name="Model" parent="." instance=ExtResource("1_model")]

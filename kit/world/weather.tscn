@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/world/weather.gd" id="1_weather"]
+
+[node name="Weather" type="Node"]
+editor_description = "关卡的湿润程度和墙上的水渍线。"
+script = ExtResource("1_weather")

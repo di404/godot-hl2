@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/arch/yard_wall.glb" id="1_model"]
+[ext_resource type="Script" path="res://kit/architecture/structure.gd" id="2_script"]
+[ext_resource type="Resource" path="res://kit/physics/surfaces/concrete.tres" id="3_surface"]
+
+[sub_resource type="BoxShape3D" id="Box_0"]
+size = Vector3(6, 3.95, 0.7)
+
+[node name="YardWall" type="StaticBody3D"]
+editor_description = "货场的砖围墙，6 米一段，3.6 米高，两头有砖墩。原点在地面上、墙的起点，沿 +X 伸出，正面朝 +Z。"
+script = ExtResource("2_script")
+surface = ExtResource("3_surface")
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.975, -0.2)
+shape = SubResource("Box_0")

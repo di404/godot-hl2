@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/arch/bollard.glb" id="1_model"]
+[ext_resource type="Script" path="res://kit/architecture/structure.gd" id="2_script"]
+[ext_resource type="Resource" path="res://kit/physics/surfaces/metal.tres" id="3_surface"]
+
+[sub_resource type="CylinderShape3D" id="Cyl_0"]
+height = 0.74
+radius = 0.2
+
+[node name="Bollard" type="StaticBody3D"]
+editor_description = "系船的铸铁桩。原点在底面中心。"
+script = ExtResource("2_script")
+surface = ExtResource("3_surface")
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Round0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37, 0)
+shape = SubResource("Cyl_0")

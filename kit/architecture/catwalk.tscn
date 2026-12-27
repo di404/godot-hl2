@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/arch/catwalk.glb" id="1_model"]
+[ext_resource type="Script" path="res://kit/architecture/structure.gd" id="2_script"]
+[ext_resource type="Resource" path="res://kit/physics/surfaces/metal.tres" id="3_surface"]
+
+[sub_resource type="BoxShape3D" id="Box_0"]
+size = Vector3(3, 1.1, 0.1)
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(3, 0.2, 2)
+
+[node name="Catwalk" type="StaticBody3D"]
+editor_description = "3 米长的铁走道，外侧有栏杆。2 米宽，原点在走道面、靠墙一侧的起点，沿 +X 伸出，走道朝 +Z 一侧伸进房间。"
+script = ExtResource("2_script")
+surface = ExtResource("3_surface")
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.55, 1.97)
+shape = SubResource("Box_0")
+
+[node name="Shape1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, -0.1, 1)
+shape = SubResource("Box_1")

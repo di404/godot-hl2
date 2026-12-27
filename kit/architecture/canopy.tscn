@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/arch/canopy.glb" id="1_model"]
+[ext_resource type="Script" path="res://kit/architecture/structure.gd" id="2_script"]
+[ext_resource type="Resource" path="res://kit/physics/surfaces/metal.tres" id="3_surface"]
+
+[sub_resource type="CylinderShape3D" id="Cyl_0"]
+height = 3.6
+radius = 0.12
+
+[node name="Canopy" type="StaticBody3D"]
+editor_description = "站台雨棚的一跨：铸铁柱和一片斜铺的波纹铁皮屋面，靠轨道一侧挂着木花边。原点在站台面上、临轨一侧的起点，沿 +X 伸出。"
+script = ExtResource("2_script")
+surface = ExtResource("3_surface")
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Round0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.8, -3.2)
+shape = SubResource("Cyl_0")

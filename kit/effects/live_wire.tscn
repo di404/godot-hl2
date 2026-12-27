@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/effects/live_wire.gd" id="1_wire"]
+[ext_resource type="PackedScene" path="res://kit/models/arch/cable_hanging.glb" id="2_model"]
+[ext_resource type="PackedScene" path="res://kit/effects/impact_sparks.tscn" id="3_sparks"]
+[ext_resource type="AudioStream" path="res://kit/sounds/electric_crackle.wav" id="4_crackle"]
+[ext_resource type="AudioStream" path="res://kit/sounds/electric_hum.wav" id="5_hum"]
+
+[node name="LiveWire" type="Node3D"]
+editor_description = "垂下来带电的电缆，8.6 米长。原点在顶端（挂在屋架或天花板上），末端 Tip 一般放在水面上。"
+script = ExtResource("1_wire")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="Tip" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, -8.6, 0)
+
+[node name="Sparks" parent="Tip" instance=ExtResource("3_sparks")]
+
+[node name="Light" type="OmniLight3D" parent="Tip"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+light_color = Color(0.7, 0.82, 1, 1)
+light_energy = 0.0
+light_volumetric_fog_energy = 2.0
+shadow_enabled = true
+shadow_bias = 0.05
+omni_range = 14.0
+omni_attenuation = 1.2
+
+[node name="Crackle" type="AudioStreamPlayer3D" parent="Tip"]
+stream = ExtResource("4_crackle")
+volume_db = -4.0
+max_distance = 30.0
+
+[node name="Hum" type="AudioStreamPlayer3D" parent="Tip"]
+stream = ExtResource("5_hum")
+volume_db = -10.0
+max_distance = 20.0

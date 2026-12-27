@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/interact/mover.gd" id="1_mover"]
+[ext_resource type="PackedScene" path="res://kit/models/arch/sluice_gate.glb" id="2_model"]
+[ext_resource type="AudioStream" path="res://kit/sounds/gate_grind.ogg" id="3_sound"]
+
+[sub_resource type="BoxShape3D" id="Gate"]
+size = Vector3(4.6, 5, 0.3)
+
+[node name="SluiceGate" type="AnimatableBody3D"]
+editor_description = "涵洞的铁闸门，4.6 米宽、5 米高，连到“开到终点”就慢慢升起 2.8 米。原点在闸门正面的底边中点。放在 SluiceFrame 的导轨之间。"
+script = ExtResource("1_mover")
+travel = Vector3(0, 2.8, 0)
+travel_time = 7.0
+pause_at_ends = 0.0
+motor_sound = ExtResource("3_sound")
+motor_pitch = 0.5
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0.08)
+shape = SubResource("Gate")

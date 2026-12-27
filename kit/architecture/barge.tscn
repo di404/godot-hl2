@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/arch/barge.glb" id="1_model"]
+[ext_resource type="Script" path="res://kit/architecture/structure.gd" id="2_script"]
+[ext_resource type="Resource" path="res://kit/physics/surfaces/metal.tres" id="3_surface"]
+
+[sub_resource type="BoxShape3D" id="Box_0"]
+size = Vector3(4.8, 2.6, 18)
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(3.6, 1.2, 11)
+
+[sub_resource type="BoxShape3D" id="Box_2"]
+size = Vector3(3, 0.25, 3.2)
+
+[sub_resource type="BoxShape3D" id="Box_3"]
+size = Vector3(0.12, 2.4, 3.2)
+
+[sub_resource type="BoxShape3D" id="Box_4"]
+size = Vector3(0.12, 2.4, 3.2)
+
+[sub_resource type="BoxShape3D" id="Box_5"]
+size = Vector3(3, 2.4, 0.12)
+
+[sub_resource type="BoxShape3D" id="Box_6"]
+size = Vector3(1.05, 2.4, 0.12)
+
+[sub_resource type="BoxShape3D" id="Box_7"]
+size = Vector3(1.05, 2.4, 0.12)
+
+[sub_resource type="BoxShape3D" id="Box_8"]
+size = Vector3(0.5, 0.45, 2.65)
+
+[sub_resource type="BoxShape3D" id="Box_9"]
+size = Vector3(0.48, 1, 0.45)
+
+[sub_resource type="BoxShape3D" id="Box_10"]
+size = Vector3(0.33, 0.05, 1.4)
+
+[node name="Barge" type="StaticBody3D"]
+editor_description = "停在运河里的铁驳船，18 米长、4.8 米宽。原点在吃水线中心，甲板比原点高 1.2 米，船头朝 +Z，船尾的驾驶舱朝 -Z，舱门朝船头。"
+script = ExtResource("2_script")
+surface = ExtResource("3_surface")
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("Box_0")
+
+[node name="Shape1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -1)
+shape = SubResource("Box_1")
+
+[node name="Shape2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.625, 6.4)
+shape = SubResource("Box_2")
+
+[node name="Shape3" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.44, 2.4, 6.4)
+shape = SubResource("Box_3")
+
+[node name="Shape4" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.44, 2.4, 6.4)
+shape = SubResource("Box_4")
+
+[node name="Shape5" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 7.94)
+shape = SubResource("Box_5")
+
+[node name="Shape6" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.975, 2.4, 4.86)
+shape = SubResource("Box_6")
+
+[node name="Shape7" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.975, 2.4, 4.86)
+shape = SubResource("Box_7")
+
+[node name="Shape8" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 1.425, 6.525)
+shape = SubResource("Box_8")
+
+[node name="Shape9" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.14, 1.7, 7.625)
+shape = SubResource("Box_9")
+
+[node name="Shape10" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.215, 2.205, 6.7)
+shape = SubResource("Box_10")

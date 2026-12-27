@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/interact/lamp.gd" id="1_lamp"]
+[ext_resource type="PackedScene" path="res://kit/models/arch/lamp_pendant.glb" id="2_model"]
+[ext_resource type="AudioStream" path="res://kit/sounds/lamp.wav" id="3_sound"]
+
+[node name="LampPendant" type="Node3D"]
+editor_description = "工厂里常见的搪瓷灯罩吊灯，向下打出一圈暖光。原点贴着天花板（或屋架底面），灯罩吊在下面 2 米。"
+script = ExtResource("1_lamp")
+color = Color(1, 0.78, 0.5, 1)
+brightness = 6.0
+reach = 14.0
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+
+[node name="Light" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, -2.1, 0)
+light_color = Color(1, 0.78, 0.5, 1)
+light_energy = 6.0
+light_volumetric_fog_energy = 2.0
+shadow_enabled = true
+shadow_bias = 0.05
+spot_range = 14.0
+spot_attenuation = 0.9
+spot_angle = 66.0
+spot_angle_attenuation = 1.4
+
+[node name="Bounce" type="OmniLight3D" parent="Light"]
+light_color = Color(1, 0.78, 0.5, 1)
+light_energy = 1.2
+light_specular = 0.0
+light_volumetric_fog_energy = 0.0
+omni_range = 14.0
+omni_attenuation = 1.4
+
+[node name="SwitchSound" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("3_sound")
+volume_db = -6.0

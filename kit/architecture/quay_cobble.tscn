@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/arch/quay_cobble.glb" id="1_model"]
+[ext_resource type="Script" path="res://kit/architecture/structure.gd" id="2_script"]
+[ext_resource type="Resource" path="res://kit/physics/surfaces/concrete.tres" id="3_surface"]
+
+[sub_resource type="BoxShape3D" id="Box_0"]
+size = Vector3(6, 0.6, 15)
+
+[node name="QuayCobble" type="StaticBody3D"]
+editor_description = "15 米宽、6 米长的一条岸边路面。原点在路面顶上、靠河一侧的起点，沿 +X 伸出，路面朝 -Z 一侧延伸。"
+script = ExtResource("2_script")
+surface = ExtResource("3_surface")
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -0.3, -7.5)
+shape = SubResource("Box_0")

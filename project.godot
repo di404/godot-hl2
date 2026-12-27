@@ -409,3 +409,14 @@ turn_held_back={
 [rendering]
 
 anti_aliasing/quality/msaa_3d=2
+
+[shader_globals]
+
+world_wetness={
+"type": "float",
+"value": 0.0
+}
+flood_line={
+"type": "float",
+"value": -1000.0
+}

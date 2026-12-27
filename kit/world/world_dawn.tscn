@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/world/world.tscn" id="1_world"]
+[ext_resource type="Environment" path="res://kit/world/environment_dawn.tres" id="2_env"]
+
+[node name="WorldDawn" instance=ExtResource("1_world")]
+editor_description = "黎明前的蓝调时刻：继承自 world.tscn。天空用一张黄昏的全景照片调暗，东边天际有一点暖色；太阳还在地平线下，只留一盏很弱、很低的暖光；开了体积雾和 SDFGI。"
+
+[node name="WorldEnvironment" parent="." index="0"]
+environment = ExtResource("2_env")
+
+[node name="Sun" parent="." index="1"]
+transform = Transform3D(0, -0.1736, 0.9848, 0, 0.9848, 0.1736, -1, 0, 0, 0, 0, 0)
+light_color = Color(1, 0.62, 0.5, 1)
+light_energy = 0.14
+light_volumetric_fog_energy = 1.5
+shadow_enabled = true
+directional_shadow_max_distance = 120.0

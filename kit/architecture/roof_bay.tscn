@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/arch/roof_bay.glb" id="1_model"]
+[ext_resource type="Script" path="res://kit/architecture/structure.gd" id="2_script"]
+[ext_resource type="Resource" path="res://kit/physics/surfaces/metal.tres" id="3_surface"]
+
+[node name="RoofBay" type="StaticBody3D"]
+editor_description = "两榀屋架之间 6 米长的一段屋顶：檩条、波纹铁皮，靠近屋脊有一条天窗，碎了几块玻璃。原点在左侧檐口、屋架支座的高度，沿 -Z 方向伸出 6 米。"
+script = ExtResource("2_script")
+surface = ExtResource("3_surface")
+
+[node name="Model" parent="." instance=ExtResource("1_model")]

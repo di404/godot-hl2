@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/physics/physics_prop.gd" id="1_prop"]
+[ext_resource type="Resource" path="res://kit/physics/surfaces/metal.tres" id="2_surface"]
+[ext_resource type="PackedScene" path="res://kit/models/arch/chair.glb" id="3_model"]
+
+[sub_resource type="BoxShape3D" id="Box0"]
+size = Vector3(0.46, 0.05, 0.46)
+
+[sub_resource type="BoxShape3D" id="Box1"]
+size = Vector3(0.44, 0.45, 0.05)
+
+[sub_resource type="BoxShape3D" id="Box2"]
+size = Vector3(0.44, 0.45, 0.44)
+
+[node name="Chair" type="RigidBody3D"]
+editor_description = "旧铁管椅，木头座面。原点在地面上、座面正下方。"
+collision_layer = 4
+collision_mask = 7
+mass = 5.0
+script = ExtResource("1_prop")
+surface = ExtResource("2_surface")
+
+[node name="Model" parent="." instance=ExtResource("3_model")]
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0)
+shape = SubResource("Box0")
+
+[node name="Shape1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, -0.235)
+shape = SubResource("Box1")
+
+[node name="Shape2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+shape = SubResource("Box2")
+
+[node name="ImpactSound" type="AudioStreamPlayer3D" parent="."]
+
+[node name="ScrapeSound" type="AudioStreamPlayer3D" parent="."]

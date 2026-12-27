@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/arch/control_house.glb" id="1_model"]
+[ext_resource type="Script" path="res://kit/architecture/structure.gd" id="2_script"]
+[ext_resource type="Resource" path="res://kit/physics/surfaces/concrete.tres" id="3_surface"]
+
+[sub_resource type="BoxShape3D" id="Box_0"]
+size = Vector3(6.3, 0.3, 5.3)
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(6, 3, 0.3)
+
+[sub_resource type="BoxShape3D" id="Box_2"]
+size = Vector3(6, 3, 0.3)
+
+[sub_resource type="BoxShape3D" id="Box_3"]
+size = Vector3(0.3, 3, 5)
+
+[sub_resource type="BoxShape3D" id="Box_4"]
+size = Vector3(0.3, 3, 2)
+
+[sub_resource type="BoxShape3D" id="Box_5"]
+size = Vector3(0.3, 3, 2)
+
+[sub_resource type="BoxShape3D" id="Box_6"]
+size = Vector3(0.3, 0.9, 1)
+
+[sub_resource type="BoxShape3D" id="Box_7"]
+size = Vector3(6.8, 0.3, 5.8)
+
+[node name="ControlHouse" type="StaticBody3D"]
+editor_description = "桥头的砖砌值班小屋，6×5 米，四坡瓦屋顶。原点在地面中心，门朝 +X（桥的方向），北面（-Z）是一排长窗，正对着桥。门洞宽 1 米、高 2.1 米。"
+script = ExtResource("2_script")
+surface = ExtResource("3_surface")
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+shape = SubResource("Box_0")
+
+[node name="Shape1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 2.35)
+shape = SubResource("Box_1")
+
+[node name="Shape2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -2.35)
+shape = SubResource("Box_2")
+
+[node name="Shape3" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 1.5, 0)
+shape = SubResource("Box_3")
+
+[node name="Shape4" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 1.5, 1.5)
+shape = SubResource("Box_4")
+
+[node name="Shape5" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 1.5, -1.5)
+shape = SubResource("Box_5")
+
+[node name="Shape6" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 2.55, 0)
+shape = SubResource("Box_6")
+
+[node name="Shape7" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, 0)
+shape = SubResource("Box_7")

@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/arch/steps_concrete.glb" id="1_model"]
+[ext_resource type="Script" path="res://kit/architecture/structure.gd" id="2_script"]
+[ext_resource type="Resource" path="res://kit/physics/surfaces/concrete.tres" id="3_surface"]
+
+[sub_resource type="BoxShape3D" id="Box_0"]
+size = Vector3(2.4, 0.24, 1.6)
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(2.4, 0.48, 1.28)
+
+[sub_resource type="BoxShape3D" id="Box_2"]
+size = Vector3(2.4, 0.72, 0.96)
+
+[sub_resource type="BoxShape3D" id="Box_3"]
+size = Vector3(2.4, 0.96, 0.64)
+
+[sub_resource type="BoxShape3D" id="Box_4"]
+size = Vector3(2.4, 1.2, 0.32)
+
+[node name="StepsConcrete" type="StaticBody3D"]
+editor_description = "上站台的水泥台阶，2.4 米宽、1.2 米高，两边有扶手。原点在第一级台阶前沿的地面中点，朝 -Z 方向往上走。"
+script = ExtResource("2_script")
+surface = ExtResource("3_surface")
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, -0.8)
+shape = SubResource("Box_0")
+
+[node name="Shape1" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, -0.96)
+shape = SubResource("Box_1")
+
+[node name="Shape2" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, -1.12)
+shape = SubResource("Box_2")
+
+[node name="Shape3" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, -1.28)
+shape = SubResource("Box_3")
+
+[node name="Shape4" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -1.44)
+shape = SubResource("Box_4")

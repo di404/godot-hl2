@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/world/lightning.gd" id="1_lightning"]
+[ext_resource type="AudioStream" path="res://kit/sounds/thunder_1.ogg" id="2_t1"]
+[ext_resource type="AudioStream" path="res://kit/sounds/thunder_2.ogg" id="3_t2"]
+[ext_resource type="AudioStream" path="res://kit/sounds/thunder_3.ogg" id="4_t3"]
+[ext_resource type="AudioStream" path="res://kit/sounds/thunder_4.ogg" id="5_t4"]
+
+[node name="Lightning" type="Node3D"]
+editor_description = "闪电和雷声。转动这个节点就能改变闪光从哪个方向照进来。自带四段真实雷声录音，想换的话改检查器里的 Thunder。"
+script = ExtResource("1_lightning")
+thunder = Array[AudioStream]([ExtResource("2_t1"), ExtResource("3_t2"), ExtResource("4_t3"), ExtResource("5_t4")])
+
+[node name="Flash" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866025, 0, -0.866025, 0.5, 0, 0, 0)
+light_color = Color(0.72, 0.8, 1, 1)
+light_energy = 0.0
+light_volumetric_fog_energy = 3.0
+shadow_enabled = true
+shadow_blur = 0.5
+directional_shadow_max_distance = 80.0
+visible = false
+
+[node name="Thunder" type="AudioStreamPlayer" parent="."]
+volume_db = -2.0
+bus = &"Master"

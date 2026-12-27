@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/world/world.tscn" id="1_world"]
+[ext_resource type="Environment" path="res://kit/world/environment_sunrise.tres" id="2_env"]
+
+[node name="WorldSunrise" instance=ExtResource("1_world")]
+editor_description = "日出：继承自 world.tscn。太阳刚离开地平线，从东北方向很低地照过来，暖光把影子拉得很长；体积雾的前向散射很强，逆光时能看到光柱。"
+
+[node name="WorldEnvironment" parent="." index="0"]
+environment = ExtResource("2_env")
+
+[node name="Sun" parent="." index="1"]
+transform = Transform3D(-0.792624, -0.091876, 0.602749, 0, 0.988581, 0.150687, -0.609711, 0.119438, -0.783573, 0, 0, 0)
+light_color = Color(1, 0.7, 0.45, 1)
+light_energy = 2.0
+light_volumetric_fog_energy = 1.8
+shadow_enabled = true
+directional_shadow_max_distance = 120.0

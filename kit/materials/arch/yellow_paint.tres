@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" load_steps=7 format=3]
+
+[ext_resource type="Shader" path="res://kit/materials/arch/arch.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://kit/materials/arch/textures/yellow_paint_col.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://kit/materials/arch/textures/yellow_paint_nrm.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://kit/materials/arch/textures/yellow_paint_rgh.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://kit/materials/arch/textures/yellow_paint_met.jpg" id="5"]
+[ext_resource type="Texture2D" path="res://kit/materials/arch/textures/concrete_light_col.jpg" id="9"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/albedo_texture = ExtResource("2")
+shader_parameter/normal_texture = ExtResource("3")
+shader_parameter/roughness_texture = ExtResource("4")
+shader_parameter/metallic_texture = ExtResource("5")
+shader_parameter/variation_texture = ExtResource("9")
+shader_parameter/texture_size = 1.0
+shader_parameter/metallic = 1.0
+shader_parameter/porosity = 0.2
+shader_parameter/variation = 0.15

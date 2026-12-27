@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/interact/mover.gd" id="1_mover"]
+[ext_resource type="PackedScene" path="res://kit/models/arch/locomotive.glb" id="2_loco"]
+[ext_resource type="PackedScene" path="res://kit/models/arch/wagon.glb" id="3_wagon"]
+[ext_resource type="AudioStream" path="res://kit/sounds/train_idle.ogg" id="4_idle"]
+[ext_resource type="AudioStream" path="res://kit/sounds/train_horn.ogg" id="5_horn"]
+
+[sub_resource type="BoxShape3D" id="Loco"]
+size = Vector3(15, 3.2, 3)
+
+[sub_resource type="BoxShape3D" id="Floor"]
+size = Vector3(20, 0.3, 3)
+
+[sub_resource type="BoxShape3D" id="Side"]
+size = Vector3(20, 2.6, 0.1)
+
+[sub_resource type="BoxShape3D" id="SideShort"]
+size = Vector3(18.5, 2.6, 0.1)
+
+[sub_resource type="BoxShape3D" id="SideTip"]
+size = Vector3(0.6, 2.6, 0.1)
+
+[sub_resource type="BoxShape3D" id="End"]
+size = Vector3(0.1, 2.6, 3)
+
+[sub_resource type="BoxShape3D" id="Roof"]
+size = Vector3(20, 0.2, 3)
+
+[node name="Train" type="AnimatableBody3D"]
+editor_description = "最后一班车：一台内燃机车拉着一节客车，整列车是一个移动平台，连“开到终点”就沿 Travel 开走，站在车厢里的人和东西会被一起带走。原点在轨面高度、两条轨中线上，机车头朝 -X；客车在 +X 一头，靠 +Z 一侧的车门开着。"
+script = ExtResource("1_mover")
+travel = Vector3(160, 0, 0)
+travel_time = 45.0
+pause_at_ends = 0.0
+
+[node name="Locomotive" parent="." instance=ExtResource("2_loco")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 0)
+
+[node name="Wagon" parent="." instance=ExtResource("3_wagon")]
+
+[node name="LocoShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 2.6, 0)
+shape = SubResource("Loco")
+
+[node name="WagonFloor" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.14, 0)
+shape = SubResource("Floor")
+
+[node name="WagonSideNorth" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.59, -1.46)
+shape = SubResource("Side")
+
+[node name="WagonSideSouth" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 2.59, 1.46)
+shape = SubResource("SideShort")
+
+[node name="WagonSideSouthTip" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 2.59, 1.46)
+shape = SubResource("SideTip")
+
+[node name="WagonEndFront" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.95, 2.59, 0)
+shape = SubResource("End")
+
+[node name="WagonEndRear" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.95, 2.59, 0)
+shape = SubResource("End")
+
+[node name="WagonRoof" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.95, 0)
+shape = SubResource("Roof")
+
+[node name="Engine" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 2, 0)
+stream = ExtResource("4_idle")
+volume_db = -2.0
+autoplay = true
+max_distance = 70.0
+
+[node name="Horn" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 4, 0)
+stream = ExtResource("5_horn")
+volume_db = 4.0
+max_distance = 200.0
+
+[node name="HeadLight" type="SpotLight3D" parent="."]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -25.6, 2.25, 0)
+light_color = Color(1, 0.85, 0.6, 1)
+light_energy = 6.0
+spot_range = 40.0
+spot_angle = 25.0
+
+[node name="CabinLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3.5, 0)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 0.8
+omni_range = 9.0

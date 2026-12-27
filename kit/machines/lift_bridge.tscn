@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/machines/lift_bridge.gd" id="1_bridge"]
+[ext_resource type="PackedScene" path="res://kit/architecture/lift_towers.tscn" id="2_towers"]
+[ext_resource type="Script" path="res://kit/interact/mover.gd" id="3_mover"]
+[ext_resource type="PackedScene" path="res://kit/models/arch/lift_deck.glb" id="4_deck"]
+[ext_resource type="PackedScene" path="res://kit/models/arch/counterweight.glb" id="5_weight"]
+[ext_resource type="AudioStream" path="res://kit/sounds/crane_motor.ogg" id="6_motor"]
+[ext_resource type="AudioStream" path="res://kit/sounds/bridge_bell.ogg" id="7_bell"]
+[ext_resource type="PackedScene" path="res://kit/machines/beacon.tscn" id="8_beacon"]
+
+[sub_resource type="BoxShape3D" id="Deck"]
+size = Vector3(17.6, 0.8, 6)
+
+[sub_resource type="BoxShape3D" id="Rail"]
+size = Vector3(17.6, 1.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="Weight"]
+size = Vector3(1.6, 3, 4.4)
+
+[node name="LiftBridge" type="Node3D"]
+editor_description = "竖直升降桥：两座 22 米高的钢塔，桥面 17.6×6 米，从高处降到岸面。原点在桥中线的岸面高度，桥沿 X 方向跨过河，两座塔在 X = ±9.6。连“降下”就会响铃、亮警示灯，桥面慢慢落下，配重同时升起。"
+script = ExtResource("1_bridge")
+
+[node name="Towers" parent="." instance=ExtResource("2_towers")]
+
+[node name="Deck" type="AnimatableBody3D" parent="."]
+script = ExtResource("3_mover")
+travel = Vector3(0, 12, 0)
+travel_time = 16.0
+start_at_end = true
+pause_at_ends = 0.0
+motor_sound = ExtResource("6_motor")
+motor_pitch = 0.8
+
+[node name="Model" parent="Deck" instance=ExtResource("4_deck")]
+
+[node name="Shape" type="CollisionShape3D" parent="Deck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+shape = SubResource("Deck")
+
+[node name="RailNorth" type="CollisionShape3D" parent="Deck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -3)
+shape = SubResource("Rail")
+
+[node name="RailSouth" type="CollisionShape3D" parent="Deck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 3)
+shape = SubResource("Rail")
+
+[node name="CounterweightWest" type="AnimatableBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 1, 0)
+script = ExtResource("3_mover")
+travel = Vector3(0, 12, 0)
+travel_time = 16.0
+pause_at_ends = 0.0
+
+[node name="Model" parent="CounterweightWest" instance=ExtResource("5_weight")]
+
+[node name="Shape" type="CollisionShape3D" parent="CounterweightWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("Weight")
+
+[node name="CounterweightEast" type="AnimatableBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 1, 0)
+script = ExtResource("3_mover")
+travel = Vector3(0, 12, 0)
+travel_time = 16.0
+pause_at_ends = 0.0
+
+[node name="Model" parent="CounterweightEast" instance=ExtResource("5_weight")]
+
+[node name="Shape" type="CollisionShape3D" parent="CounterweightEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("Weight")
+
+[node name="BeaconWest" parent="." instance=ExtResource("8_beacon")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 24.95, 0)
+on = false
+color = Color(1, 0.25, 0.1, 1)
+
+[node name="BeaconEast" parent="." instance=ExtResource("8_beacon")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 24.95, 0)
+on = false
+color = Color(1, 0.25, 0.1, 1)
+
+[node name="Bell" type="AudioStreamPlayer3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 6, 0)
+stream = ExtResource("7_bell")
+volume_db = 2.0
+max_distance = 80.0

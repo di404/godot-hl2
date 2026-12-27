@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/arch/control_console.glb" id="1_model"]
+[ext_resource type="Script" path="res://kit/architecture/structure.gd" id="2_script"]
+[ext_resource type="Resource" path="res://kit/physics/surfaces/metal.tres" id="3_surface"]
+
+[sub_resource type="BoxShape3D" id="Box_0"]
+size = Vector3(4.8, 0.92, 0.8)
+
+[node name="ControlConsole" type="StaticBody3D"]
+editor_description = "带仪表、开关和两台绿屏显示器的斜面控制台，4.8 米长。原点在地面上、靠墙的一端，沿 +X 伸出，操作的人站在 +Z 一侧。"
+script = ExtResource("2_script")
+surface = ExtResource("3_surface")
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Shape0" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.46, 0.4)
+shape = SubResource("Box_0")

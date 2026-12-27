@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/models/arch/cable_tray.glb" id="1_model"]
+
+[node name="CableTray" type="Node3D"]
+editor_description = "墙上的梯形电缆桥架，6 米长，里面铺着一束电缆。原点贴在墙面上，沿 +X 伸出，朝 +Z 一侧挑出去。"
+
+[node name="Model" parent="." instance=ExtResource("1_model")]

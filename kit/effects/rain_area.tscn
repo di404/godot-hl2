@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://kit/effects/rain_area.gd" id="1_rain"]
+[ext_resource type="Texture2D" path="res://kit/effects/trace_01.png" id="2_trace"]
+
+[sub_resource type="ParticleProcessMaterial" id="Process"]
+emission_shape = 3
+emission_box_extents = Vector3(5, 0.1, 5)
+direction = Vector3(0.06, -1, 0.02)
+spread = 2.0
+initial_velocity_min = 8.0
+initial_velocity_max = 10.0
+gravity = Vector3(0, -2, 0)
+scale_min = 0.7
+scale_max = 1.2
+
+[sub_resource type="StandardMaterial3D" id="Streak"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.55, 0.62, 0.7, 0.22)
+albedo_texture = ExtResource("2_trace")
+billboard_mode = 0
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+proximity_fade_enabled = true
+proximity_fade_distance = 0.3
+
+[sub_resource type="QuadMesh" id="Quad"]
+material = SubResource("Streak")
+size = Vector2(0.025, 0.7)
+
+[node name="RainArea" type="Node3D"]
+editor_description = "下雨的区域。原点在盒子底面中心，在检查器里改 Size 和 Intensity。"
+script = ExtResource("1_rain")
+
+[node name="Drops" type="GPUParticles3D" parent="."]
+amount = 600
+lifetime = 1.3
+preprocess = 2.0
+transform_align = 3
+process_material = SubResource("Process")
+draw_pass_1 = SubResource("Quad")

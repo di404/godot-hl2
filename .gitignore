@@ -4,3 +4,5 @@ export/
 .DS_Store
 *.blend1
 __pycache__/
+_preview/
+_levelgen/

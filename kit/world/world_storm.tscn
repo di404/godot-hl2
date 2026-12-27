@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://kit/world/world.tscn" id="1_world"]
+[ext_resource type="Environment" path="res://kit/world/environment_storm.tres" id="2_env"]
+
+[node name="WorldStorm" instance=ExtResource("1_world")]
+editor_description = "暴雨夜：继承自 world.tscn。天几乎全黑，靠灯和闪电照明；开了体积雾，灯光和闪电会在雾里打出光柱；开了 SDFGI，灯光会在墙面之间来回反射。"
+
+[node name="WorldEnvironment" parent="." index="0"]
+environment = ExtResource("2_env")
+
+[node name="Sun" parent="." index="1"]
+transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 0, 0)
+light_color = Color(0.55, 0.65, 0.85, 1)
+light_energy = 0.08
+light_volumetric_fog_energy = 0.0
+shadow_enabled = false
