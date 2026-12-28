@@ -52,6 +52,11 @@ _subresources={
 "use_external/fallback_path": "res://kit/materials/arch/concrete_dark.tres",
 "use_external/path": "res://kit/materials/arch/concrete_dark.tres"
 },
+"concrete_indoor": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://kit/materials/arch/concrete_indoor.tres",
+"use_external/path": "res://kit/materials/arch/concrete_indoor.tres"
+},
 "glass_dirty": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://kit/materials/arch/glass_dirty.tres",

@@ -30,6 +30,8 @@ uniform float dirt : hint_range(0.0, 1.0) = 0.55;
 uniform float porosity : hint_range(0.0, 1.0) = 1.0;
 /** Lets puddles form on flat, upward-facing parts. */
 uniform bool puddles = false;
+/** Under a roof: the rain set by the weather never reaches it, so it stays dry. The flood stain still shows. */
+uniform bool sheltered = false;
 /** Leaves the stain of old flood water on walls below the level's flood line. */
 uniform bool flood_stain = true;
 
@@ -72,7 +74,7 @@ void arch_surface(vec2 uv, vec4 vcolor, out vec3 albedo, out float rough, out fl
 		albedo = mix(albedo, vec3(0.16, 0.14, 0.1), edge * wall * 0.55 * (0.6 + blotch * 0.4));
 	}
 
-	float wet = clamp(world_wetness, 0.0, 1.0);
+	float wet = sheltered ? 0.0 : clamp(world_wetness, 0.0, 1.0);
 	if (wet > 0.0) {
 		float soak = wet * mix(0.25, 1.0, porosity);
 		albedo *= mix(1.0, 0.55, soak * porosity);

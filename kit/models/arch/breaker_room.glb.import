@@ -47,6 +47,11 @@ _subresources={
 "use_external/fallback_path": "res://kit/materials/arch/concrete.tres",
 "use_external/path": "res://kit/materials/arch/concrete.tres"
 },
+"concrete_indoor": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://kit/materials/arch/concrete_indoor.tres",
+"use_external/path": "res://kit/materials/arch/concrete_indoor.tres"
+},
 "plaster": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://kit/materials/arch/plaster.tres",

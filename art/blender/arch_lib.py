@@ -22,7 +22,7 @@ MATDIR = 'res://kit/materials/arch'
 
 # Viewport colours, only for previews in Blender.
 PREVIEW = {
-    'brick': (0.35, 0.16, 0.12), 'plaster': (0.7, 0.68, 0.62), 'concrete': (0.5, 0.5, 0.48),
+    'brick': (0.35, 0.16, 0.12), 'plaster': (0.7, 0.68, 0.62), 'concrete': (0.5, 0.5, 0.48), 'concrete_indoor': (0.52, 0.52, 0.5),
     'concrete_dark': (0.3, 0.3, 0.3), 'concrete_light': (0.68, 0.68, 0.66), 'cobble': (0.4, 0.38, 0.35),
     'asphalt': (0.22, 0.22, 0.22), 'rust': (0.45, 0.25, 0.15), 'rust_heavy': (0.5, 0.22, 0.1),
     'plates': (0.3, 0.3, 0.32), 'teal_paint': (0.2, 0.45, 0.4), 'corrugated': (0.5, 0.52, 0.55),

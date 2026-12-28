@@ -316,6 +316,35 @@ def steps_concrete(W=2.4, rise=1.2, n=5):
     export_module('steps_concrete', surface='concrete', description='上站台的水泥台阶，2.4 米宽、1.2 米高，两边有扶手。原点在第一级台阶前沿的地面中点，朝 -Z 方向往上走。', collision=col)
 
 
+def ground_far(size=240.0, n=24):
+    """A wide, slightly uneven sheet of trampled ground that runs out to the horizon, so the edge
+    of the playable yard never shows. Origin in the middle; its top sits 5 cm under the origin."""
+    reset()
+    rnd = random.Random(11)
+    m = Mesh('ground_far')
+    col = Collision()
+    step = size / n
+    h = {}
+    for i in range(n + 1):
+        for j in range(n + 1):
+            x, y = -size / 2 + i * step, -size / 2 + j * step
+            r = max(abs(x), abs(y))
+            # flat where the yard sits, gently rolling further out
+            amp = 0.0 if r < 50 else min((r - 50) / 60.0, 1.0) * 0.6
+            h[i, j] = -0.05 + rnd.uniform(-1, 1) * amp
+    for i in range(n):
+        for j in range(n):
+            x0, y0 = -size / 2 + i * step, -size / 2 + j * step
+            a = Vector((x0, y0, h[i, j]))
+            b = Vector((x0 + step, y0, h[i + 1, j]))
+            c = Vector((x0 + step, y0 + step, h[i + 1, j + 1]))
+            d = Vector((x0, y0 + step, h[i, j + 1]))
+            m.quad(a, b, c, d, 'concrete_dark')
+    m.finish(dirt_height=0.0)
+    col.box(-size / 2, -size / 2, -1.0, size / 2, size / 2, -0.05)
+    export_module('ground_far', surface='concrete', description='一大片 240 米见方、略有起伏的空地，铺在关卡底下一直延伸到地平线，玩家走不到的远处就不会露出关卡的边。原点在正中，顶面比原点低 5 厘米。', collision=col)
+
+
 if __name__ == '__main__':
     w = args()[0]
     globals()[w]()

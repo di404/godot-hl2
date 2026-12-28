@@ -40,7 +40,7 @@ def control_room():
     W, D, F, H = 6.6, 5.0, 4.5, 3.2
     t = 0.2
     # floor slab with an edge beam, and the roof
-    m.box(0.3, 0.3, F - 0.3, W, D, F, 'concrete')
+    m.box(0.3, 0.3, F - 0.3, W, D, F, 'concrete_indoor')
     m.box(0.3, 0.3, F + H, W + 0.1, D + 0.1, F + H + 0.25, 'concrete')
     m.box(0.3, 0.3, F + H + 0.25, W + 0.1, D + 0.1, F + H + 0.4, 'concrete_dark')
     for x0, x1, y0, y1 in ((W - 0.3, W, 0.3, D), (0.3, W, D - 0.3, D)):
@@ -61,9 +61,10 @@ def control_room():
     m.box(W - t, 0.3, sill, W, d0, head, 'plaster')
     m.box(W - t, d1, sill, W, 2.6, head, 'plaster')
     m.box(W - t, d0, F + 2.12, W, d1, head, 'plaster')
-    # carve the doorway out of the low wall
+    # carve the doorway out of the low wall; the cutter starts just above the floor, since a
+    # cutter that shares the floor's top face can take the whole floor away with it
     ob = m.finish(bevel=0.01, dirt_height=0.0)
-    cut(ob, (lambda c: (c.box(W - t - 0.1, d0, F, W + 0.1, d1, F + 2.12, 'plaster'), c)[1])(Mesh('door')))
+    cut(ob, (lambda c: (c.box(W - t - 0.1, d0, F + 0.002, W + 0.1, d1, F + 2.12, 'plaster'), c)[1])(Mesh('door')))
     trim = Mesh('cr_trim')
     trim.box(W - t - 0.03, d0 - 0.06, F, W + 0.03, d0, F + 2.18, 'teal_paint')
     trim.box(W - t - 0.03, d1, F, W + 0.03, d1 + 0.06, F + 2.18, 'teal_paint')
@@ -133,7 +134,7 @@ def breaker_room():
     m = Mesh('breaker_room')
     col = Collision()
     L, Hh, t = 4.5, 3.0, 0.25
-    m.box(-0.5, -2.5 - t, -0.3, L + t, 2.5 + t, 0, 'concrete')
+    m.box(-0.5, -2.5 - t, -0.3, L + t, 2.5 + t, 0, 'concrete_indoor')
     m.box(0, -2.5 - t, Hh, L + t, 2.5 + t, Hh + 0.25, 'concrete')
     m.box(L, -2.5 - t, 0, L + t, 2.5 + t, Hh, 'plaster')
     m.box(0, -2.5 - t, 0, L, -2.5, Hh, 'plaster')
@@ -141,7 +142,7 @@ def breaker_room():
     # threshold plate across the hall wall
     m.box(-0.5, -0.7, -0.02, 0.0, 0.7, 0.01, 'plates')
     # a beam across the ceiling with a cable tray
-    m.box(0, -0.2, Hh - 0.35, L, 0.2, Hh, 'concrete')
+    m.box(0, -0.2, Hh - 0.35, L, 0.2, Hh, 'concrete_indoor')
     m.finish(bevel=0.01, dirt_height=0.7)
     col.box(-0.5, -2.5 - t, -0.3, L + t, 2.5 + t, 0)
     col.box(0, -2.5 - t, Hh, L + t, 2.5 + t, Hh + 0.25)
