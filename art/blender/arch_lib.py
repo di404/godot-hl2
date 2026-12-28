@@ -184,10 +184,13 @@ class Mesh:
         other.bm.free()
 
     # --- finishing ------------------------------------------------------------------------
-    def finish(self, bevel=0.0, smooth=35, dirt_height=0.8, dirt_from=None, parent=None, weld=True):
+    def finish(self, bevel=0.0, smooth=35, dirt_height=0.8, dirt_from=None, parent=None, weld=True, recalc=True):
+        """recalc=False keeps the faces turned the way they were built, for open single sheets
+        (a ceiling lining under a roof) whose facing can't be worked out from the shape."""
         if weld:
             bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=0.0005)
-        bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
+        if recalc:
+            bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
         me = bpy.data.meshes.new(self.name)
         self.bm.to_mesh(me)
         self.bm.free()

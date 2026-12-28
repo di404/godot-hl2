@@ -237,21 +237,24 @@ def wagon():
     # side walls with a window band, the roof as a shallow arc
     for s in (-1, 1):
         y = s * (W / 2 - t / 2)
-        m.box(-L / 2, y - t / 2, z0 + 0.12, L / 2, y + t / 2, z0 + 1.0, 'teal_paint')
-        m.box(-L / 2, y - t / 2, z0 + 1.9, L / 2, y + t / 2, z0 + H, 'teal_paint')
+        m.box(-L / 2, y - t / 2, z0 + 0.12, L / 2, y + t / 2, z0 + 0.95, 'teal_paint')
+        m.box(-L / 2, y - t / 2, z0 + 2.2, L / 2, y + t / 2, z0 + H, 'teal_paint')
         for k in range(11):
             x = -L / 2 + 0.9 + k * 1.82
-            m.box(x - 0.18, y - t / 2, z0 + 1.0, x + 0.18, y + t / 2, z0 + 1.9, 'teal_paint')
+            m.box(x - 0.18, y - t / 2, z0 + 0.95, x + 0.18, y + t / 2, z0 + 2.2, 'teal_paint')
     for s in (-1, 1):
         m.box(s * L / 2 - t / 2 * s - t / 2, -W / 2, z0 + 0.12, s * L / 2 - t / 2 * s + t / 2, W / 2, z0 + H, 'teal_paint')
-    roof = []
+    arc = []
     for k in range(13):
         a = math.pi * k / 12
-        roof.append((math.cos(a) * W / 2, z0 + H + math.sin(a) * 0.45))
+        arc.append((math.cos(a) * W / 2, z0 + H + math.sin(a) * 0.45))
+    roof = Mesh('wagon_roof')
     for k in range(12):
-        (y0, za), (y1, zb) = roof[k], roof[k + 1]
-        m.quad((-L / 2 - 0.1, y0, za), (L / 2 + 0.1, y0, za), (L / 2 + 0.1, y1, zb), (-L / 2 - 0.1, y1, zb), 'corrugated')
-        m.quad((-L / 2, y1, zb - 0.05), (L / 2, y1, zb - 0.05), (L / 2, y0, za - 0.05), (-L / 2, y0, za - 0.05), 'plaster')
+        (y0, za), (y1, zb) = arc[k], arc[k + 1]
+        # outer sheet faces up and out, the ceiling lining faces down into the coach
+        roof.quad((-L / 2 - 0.1, y1, zb), (L / 2 + 0.1, y1, zb), (L / 2 + 0.1, y0, za), (-L / 2 - 0.1, y0, za), 'corrugated')
+        roof.quad((-L / 2, y0, za - 0.05), (L / 2, y0, za - 0.05), (L / 2, y1, zb - 0.05), (-L / 2, y1, zb - 0.05), 'plaster')
+    roof.finish(dirt_height=0.0, recalc=False)
     m.box(-L / 2 - 0.01, -W / 2 - 0.01, z0 + 0.6, L / 2 + 0.01, W / 2 + 0.01, z0 + 0.7, 'paint_yellow')
     ob = m.finish(bevel=0.005, dirt_height=0.0)
     # door openings at the rear end on both sides; the +Z one stays open
@@ -266,7 +269,7 @@ def wagon():
             y = s * (W / 2 - 0.55)
             inner.box(x - 0.25, y - 0.4, z0 + 0.14, x + 0.25, y + 0.4, z0 + 0.6, 'planks')
             inner.box(x + 0.15, y - 0.4, z0 + 0.6, x + 0.25, y + 0.4, z0 + 1.15, 'planks')
-            inner.box(x - 0.9, s * (W / 2 - 0.2) - 0.2, z0 + 1.95, x + 0.9, s * (W / 2 - 0.2) + 0.2, z0 + 1.98, 'steel_dark')
+            inner.box(x - 0.9, s * (W / 2 - 0.2) - 0.2, z0 + 2.3, x + 0.9, s * (W / 2 - 0.2) + 0.2, z0 + 2.33, 'steel_dark')
     inner.box(L / 2 - 1.5, -W / 2 - 0.35, z0 - 0.3, L / 2 - 0.6, -W / 2 + 0.01, z0 - 0.25, 'diamond')
     inner.box(L / 2 - 1.5, W / 2 - 0.01, z0 - 0.3, L / 2 - 0.6, W / 2 + 0.35, z0 - 0.25, 'diamond')
     inner.finish(dirt_height=0.0)
@@ -278,7 +281,7 @@ def wagon():
             x1 = x0 + 1.82 - 0.36
             if (k + (1 if s > 0 else 0)) % 4 == 3:
                 continue
-            g.quad((x0, y, z0 + 1.0), (x1, y, z0 + 1.0), (x1, y, z0 + 1.9), (x0, y, z0 + 1.9), 'glass_dirty')
+            g.quad((x0, y, z0 + 0.95), (x1, y, z0 + 0.95), (x1, y, z0 + 2.2), (x0, y, z0 + 2.2), 'glass_dirty')
     g.finish(dirt_height=0.0)
     under = Mesh('under')
     bogie(under, -L / 2 + 3.0)
