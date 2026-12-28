@@ -225,8 +225,8 @@ def locomotive():
 
 
 def wagon():
-    """Passenger coach with an open door at the rear end. Origin at rail level on the centre line,
-    in the middle. Floor at 1.25 m. The open door is on the Godot +Z side near +X."""
+    """Passenger coach with an open door in the middle. Origin at rail level on the centre line,
+    in the middle. Floor at 1.25 m. The open door is on the Godot +Z side, at X -0.5 .. 0.5."""
     reset()
     m = Mesh('wagon')
     L, W, H = 20.0, 3.0, 2.6
@@ -257,21 +257,22 @@ def wagon():
     roof.finish(dirt_height=0.0, recalc=False)
     m.box(-L / 2 - 0.01, -W / 2 - 0.01, z0 + 0.6, L / 2 + 0.01, W / 2 + 0.01, z0 + 0.7, 'paint_yellow')
     ob = m.finish(bevel=0.005, dirt_height=0.0)
-    # door openings at the rear end on both sides; the +Z one stays open
+    # the open door in the middle of the +Z side
     d = Mesh('door')
-    d.box(L / 2 - 1.5, -W / 2 - 0.3, z0 + 0.14, L / 2 - 0.6, -W / 2 + 0.3, z0 + 2.15, 'teal_paint')
+    d.box(-0.5, -W / 2 - 0.3, z0 + 0.14, 0.5, -W / 2 + 0.3, z0 + 2.15, 'teal_paint')
     cut(ob, d)
     inner = Mesh('inside')
     # benches facing each other, luggage racks, a lamp row
     for k in range(8):
         x = -L / 2 + 1.5 + k * 2.0
         for s in (-1, 1):
+            if s < 0 and abs(x) < 1.2:
+                continue  # keep the doorway clear
             y = s * (W / 2 - 0.55)
             inner.box(x - 0.25, y - 0.4, z0 + 0.14, x + 0.25, y + 0.4, z0 + 0.6, 'planks')
             inner.box(x + 0.15, y - 0.4, z0 + 0.6, x + 0.25, y + 0.4, z0 + 1.15, 'planks')
             inner.box(x - 0.9, s * (W / 2 - 0.2) - 0.2, z0 + 2.3, x + 0.9, s * (W / 2 - 0.2) + 0.2, z0 + 2.33, 'steel_dark')
-    inner.box(L / 2 - 1.5, -W / 2 - 0.35, z0 - 0.3, L / 2 - 0.6, -W / 2 + 0.01, z0 - 0.25, 'diamond')
-    inner.box(L / 2 - 1.5, W / 2 - 0.01, z0 - 0.3, L / 2 - 0.6, W / 2 + 0.35, z0 - 0.25, 'diamond')
+    inner.box(-0.5, -W / 2 - 0.35, z0 - 0.3, 0.5, -W / 2 + 0.01, z0 - 0.25, 'diamond')
     inner.finish(dirt_height=0.0)
     g = Mesh('glass')
     for s in (-1, 1):
@@ -281,6 +282,8 @@ def wagon():
             x1 = x0 + 1.82 - 0.36
             if (k + (1 if s > 0 else 0)) % 4 == 3:
                 continue
+            if s < 0 and x0 < 0.5 and x1 > -0.5:
+                continue  # no glass across the doorway
             g.quad((x0, y, z0 + 0.95), (x1, y, z0 + 0.95), (x1, y, z0 + 2.2), (x0, y, z0 + 2.2), 'glass_dirty')
     g.finish(dirt_height=0.0)
     under = Mesh('under')
@@ -346,6 +349,88 @@ def ground_far(size=240.0, n=24):
     m.finish(dirt_height=0.0)
     col.box(-size / 2, -size / 2, -1.0, size / 2, size / 2, -0.05)
     export_module('ground_far', surface='concrete', description='一大片 240 米见方、略有起伏的空地，铺在关卡底下一直延伸到地平线，玩家走不到的远处就不会露出关卡的边。原点在正中，顶面比原点低 5 厘米。', collision=col)
+
+
+def truck():
+    """An old utility truck left parked in the street: a rounded cab, a flatbed with a canvas cover
+    over hoops, spare wheel and jerrycans. Origin on the ground under the middle of the truck; the
+    nose points +X."""
+    reset()
+    m = Mesh('truck')
+    col = Collision()
+    W = 2.3
+    hw = W / 2
+    # chassis rails and bumpers
+    for y in (-0.55, 0.55):
+        m.box(-3.2, y - 0.08, 0.55, 3.1, y + 0.08, 0.75, 'steel_dark')
+    m.box(3.05, -hw + 0.05, 0.5, 3.25, hw - 0.05, 0.72, 'steel_dark')
+    m.box(-3.3, -hw + 0.1, 0.55, -3.15, hw - 0.1, 0.7, 'steel_dark')
+    # wheels: tyre, rim and hub, with mudguards over them
+    for x in (2.1, -1.6, -2.55):
+        for s_ in (-1, 1):
+            y = s_ * (hw - 0.2)
+            m.cyl((x, y - s_ * 0.16, 0.48), (x, y + s_ * 0.16, 0.48), 0.48, 'rubber', seg=20)
+            m.cyl((x, y + s_ * 0.16, 0.48), (x, y + s_ * 0.18, 0.48), 0.28, 'rust', seg=16)
+            m.cyl((x, y + s_ * 0.18, 0.48), (x, y + s_ * 0.24, 0.48), 0.1, 'steel_dark', seg=10)
+    for s_ in (-1, 1):
+        y = s_ * (hw - 0.2)
+        arc = [(2.1 + 0.62 * math.cos(math.pi * k / 10), y, 0.48 + 0.62 * math.sin(math.pi * k / 10)) for k in range(11)]
+        m.sweep([(-0.2, 0.0), (0.2, 0.0), (0.2, 0.03), (-0.2, 0.03)], arc, 'yellow_paint', up=Vector((0, 1, 0)))
+    # cab: rounded bonnet in front, the cabin behind it
+    m.box(1.75, -0.75, 0.75, 3.05, 0.75, 1.55, 'yellow_paint')
+    m.cyl((1.75, 0, 1.55), (3.05, 0, 1.55), 0.75, 'yellow_paint', seg=20)
+    m.box(1.75, -0.76, 0.75, 3.06, 0.76, 1.3, 'yellow_paint')
+    m.box(3.02, -0.55, 0.85, 3.12, 0.55, 1.45, 'steel_dark')  # radiator grille
+    for k in range(9):
+        m.box(3.1, -0.5 + k * 0.125, 0.9, 3.14, -0.47 + k * 0.125, 1.4, 'rust')
+    for y in (-0.6, 0.6):
+        m.cyl((3.0, y, 1.35), (3.18, y, 1.35), 0.12, 'steel_dark', seg=14)
+    m.box(0.15, -hw + 0.05, 0.75, 1.8, hw - 0.05, 2.55, 'yellow_paint')
+    m.box(0.1, -hw, 2.55, 1.85, hw, 2.65, 'yellow_paint')
+    ob = m.finish(bevel=0.03, dirt_height=1.2)
+    for y0, y1 in ((-hw - 0.1, -hw + 0.2), (hw - 0.2, hw + 0.1)):
+        w = Mesh('w')
+        w.box(0.45, y0, 1.6, 1.55, y1, 2.35, 'yellow_paint')
+        cut(ob, w)
+    w = Mesh('wf')
+    w.box(1.6, -0.95, 1.7, 2.0, 0.95, 2.35, 'yellow_paint')
+    cut(ob, w)
+    g = Mesh('truck_glass')
+    for y in (-hw + 0.06, hw - 0.06):
+        g.quad((0.45, y, 1.6), (1.55, y, 1.6), (1.55, y, 2.35), (0.45, y, 2.35), 'glass_dirty')
+    g.quad((1.75, -0.95, 1.7), (1.75, 0.95, 1.7), (1.75, 0.95, 2.35), (1.75, -0.95, 2.35), 'glass_dirty')
+    g.finish(dirt_height=0.0)
+    lamps = Mesh('Bulb')
+    for y in (-0.6, 0.6):
+        lamps.cyl((3.17, y, 1.35), (3.19, y, 1.35), 0.1, 'glass_frosted', seg=14)
+    lamps.finish(dirt_height=0.0)
+    # flatbed with side boards, a canvas cover over three hoops, a spare wheel and two jerrycans
+    bed = Mesh('truck_bed')
+    bed.box(-3.3, -hw, 0.75, 0.05, hw, 0.9, 'planks')
+    for y in (-hw, hw - 0.06):
+        bed.box(-3.3, y, 0.9, 0.05, y + 0.06, 1.45, 'planks')
+    bed.box(-3.3, -hw, 0.9, -3.24, hw, 1.45, 'planks')
+    hoops = []
+    for x in (-3.1, -1.6, -0.15):
+        path = [(x, hw * math.cos(math.pi * k / 12), 1.45 + 1.1 * math.sin(math.pi * k / 12)) for k in range(13)]
+        bed.sweep([(-0.025, -0.025), (0.025, -0.025), (0.025, 0.025), (-0.025, 0.025)], path, 'rust', up=Vector((1, 0, 0)))
+    # the canvas: an outer layer facing out and a lining facing in, kept as built
+    tarp = Mesh('truck_tarp')
+    for k in range(12):
+        a0, a1 = math.pi * k / 12, math.pi * (k + 1) / 12
+        p = lambda a, x, r=0.0: Vector((x, (hw + 0.02 + r) * math.cos(a), 1.45 + (1.12 + r) * math.sin(a)))
+        tarp.quad(p(a1, -3.25, 0.01), p(a1, 0.0, 0.01), p(a0, 0.0, 0.01), p(a0, -3.25, 0.01), 'cloth')
+        tarp.quad(p(a0, -3.25), p(a0, 0.0), p(a1, 0.0), p(a1, -3.25), 'cloth')
+    tarp.finish(dirt_height=0.0, recalc=False)
+    bed.cyl((0.12, -0.4, 1.25), (0.32, -0.4, 1.25), 0.46, 'rubber', seg=18)
+    for y in (0.25, 0.6):
+        bed.box(-3.0, y, 0.9, -2.85, y + 0.32, 1.35, 'paint_red')
+    bed.finish(bevel=0.01, dirt_height=0.0)
+    col.box(-3.3, -hw, 0.3, 3.25, hw, 1.45)
+    col.box(0.1, -hw, 1.45, 1.85, hw, 2.65)
+    col.box(1.75, -0.8, 1.45, 3.05, 0.8, 2.25)
+    col.box(-3.3, -hw, 1.45, 0.05, hw, 2.55)
+    export_module('truck', surface='metal', description='街边停着的一辆旧工程卡车：圆头驾驶室，后面是蒙着帆布的平板车斗。原点在车底中间的地面上，车头朝 +X。', collision=col)
 
 
 if __name__ == '__main__':

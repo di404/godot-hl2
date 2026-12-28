@@ -8,7 +8,7 @@
 size = Vector3(4.8, 2.6, 18)
 
 [sub_resource type="BoxShape3D" id="Box_1"]
-size = Vector3(3.6, 1.2, 11)
+size = Vector3(2.8, 1.2, 9.9)
 
 [sub_resource type="BoxShape3D" id="Box_2"]
 size = Vector3(3, 0.25, 3.2)
@@ -49,7 +49,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
 shape = SubResource("Box_0")
 
 [node name="Shape1" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -1.55)
 shape = SubResource("Box_1")
 
 [node name="Shape2" type="CollisionShape3D" parent="."]

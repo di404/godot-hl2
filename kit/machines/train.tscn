@@ -16,10 +16,7 @@ size = Vector3(20, 0.3, 3)
 size = Vector3(20, 2.6, 0.1)
 
 [sub_resource type="BoxShape3D" id="SideShort"]
-size = Vector3(18.5, 2.6, 0.1)
-
-[sub_resource type="BoxShape3D" id="SideTip"]
-size = Vector3(0.6, 2.6, 0.1)
+size = Vector3(9.5, 2.6, 0.1)
 
 [sub_resource type="BoxShape3D" id="End"]
 size = Vector3(0.1, 2.6, 3)
@@ -28,7 +25,7 @@ size = Vector3(0.1, 2.6, 3)
 size = Vector3(20, 0.2, 3)
 
 [node name="Train" type="AnimatableBody3D"]
-editor_description = "最后一班车：一台内燃机车拉着一节客车，整列车是一个移动平台，连“开到终点”就沿 Travel 开走，站在车厢里的人和东西会被一起带走。原点在轨面高度、两条轨中线上，机车头朝 -X；客车在 +X 一头，靠 +Z 一侧的车门开着。"
+editor_description = "最后一班车：一台内燃机车拉着一节客车，整列车是一个移动平台，连“开到终点”就沿 Travel 开走，站在车厢里的人和东西会被一起带走。原点在轨面高度、两条轨中线上，机车头朝 -X；客车在 +X 一头，车门开在客车 +Z 一侧的正中间。"
 script = ExtResource("1_mover")
 travel = Vector3(160, 0, 0)
 travel_time = 45.0
@@ -52,12 +49,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.59, -1.46)
 shape = SubResource("Side")
 
 [node name="WagonSideSouth" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 2.59, 1.46)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.25, 2.59, 1.46)
 shape = SubResource("SideShort")
 
-[node name="WagonSideSouthTip" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.7, 2.59, 1.46)
-shape = SubResource("SideTip")
+[node name="WagonSideSouthRear" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 2.59, 1.46)
+shape = SubResource("SideShort")
 
 [node name="WagonEndFront" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.95, 2.59, 0)
@@ -92,7 +89,7 @@ spot_range = 40.0
 spot_angle = 25.0
 
 [node name="CabinLight" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
 light_color = Color(1, 0.8, 0.55, 1)
-light_energy = 0.8
-omni_range = 9.0
+light_energy = 1.6
+omni_range = 11.0

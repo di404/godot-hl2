@@ -417,7 +417,8 @@ def barge():
     m.prism(hull_pts, -1.4, fb, 'rust_heavy')
     m.prism([(x * 1.01, y * 1.003) for x, y in hull_pts], fb - 0.25, fb + 0.06, 'steel_dark')
     # hold: coaming and tarpaulins over hoops
-    hx, hy0, hy1 = W / 2 - 0.6, -L / 2 + 4.5, L / 2 - 2.5
+    # the hold leaves a metre-wide walkway down each side and room to stand in front of the wheelhouse door
+    hx, hy0, hy1 = W / 2 - 1.0, -L / 2 + 5.6, L / 2 - 2.5
     m.box(-hx, hy0, fb, hx, hy0 + 0.15, fb + 0.6, 'rust')
     m.box(-hx, hy1 - 0.15, fb, hx, hy1, fb + 0.6, 'rust')
     m.box(-hx, hy0, fb, -hx + 0.15, hy1, fb + 0.6, 'rust')
@@ -435,7 +436,7 @@ def barge():
     tarp.finish(dirt_height=0.0)
     # deck walkways along the sides (gunwales)
     for s in (-1, 1):
-        m.box(s * (W / 2 - 0.6) - 0.3, -L / 2 + 0.5, fb - 0.02, s * (W / 2 - 0.6) + (0.55 if s > 0 else -0.55) * 0 + 0.3, L / 2 - 1.0, fb, 'diamond')
+        m.box(s * (W / 2 - 0.5) - 0.38, -L / 2 + 0.5, fb - 0.02, s * (W / 2 - 0.5) + 0.38, L / 2 - 1.0, fb, 'diamond')
     # wheelhouse at the stern
     cy0, cy1 = -L / 2 + 1.0, -L / 2 + 4.2
     cx = W / 2 - 0.9

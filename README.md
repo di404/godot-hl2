@@ -22,7 +22,7 @@
 
 做新关卡时，复制一份 `kit/blank_level.tscn`。里面已经有天空、阳光、地面和玩家，按 F6 就能走进去试。
 
-改完模块以后，可以在命令行运行 `godot --headless --path . res://tests/demo_test.tscn`。它会自动把示例关卡走一遍，逐项检查按钮、门、阀门、爆炸、浮力、演出等是否都还正常。`res://tests/chapter_test.tscn` 用同样的方法把三个章节关卡的机关各试一遍。
+改完模块以后，可以在命令行运行 `godot --headless --path . res://tests/demo_test.tscn`。它会自动把示例关卡走一遍，逐项检查按钮、门、阀门、爆炸、浮力、演出等是否都还正常。`res://tests/chapter_test.tscn` 用同样的方法把三个章节关卡的机关各试一遍，也会检查能不能从梯子顶上爬下驳船、沿着驳船走到驾驶室。
 
 ## 放东西
 

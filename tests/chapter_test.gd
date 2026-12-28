@@ -80,6 +80,24 @@ func _canal() -> void:
 	var bridge: LiftBridge = _n("Machines/LiftBridge")
 	_check("bridge starts raised and its lever locked", not bridge.is_lowered() and lever.locked)
 
+	# Walking over the quay edge onto the ladder while looking down climbs down to the barge,
+	# and the barge's side walkway leads to the wheelhouse door.
+	player.global_transform = Transform3D(Basis(Vector3.UP, -PI / 2), Vector3(-7.6, 0.0, -38.0))
+	player.velocity = Vector3.ZERO
+	player.view.set_pitch(deg_to_rad(-60.0))
+	await _wait(0.3)
+	Input.action_press(&"move_forward")
+	await _wait(3.0)
+	Input.action_release(&"move_forward")
+	_check("the ladder takes the player down onto the barge (y %.2f)" % player.global_position.y, player.global_position.y < -3.0 and player.global_position.y > -3.5)
+	player.global_transform = Transform3D(Basis(), Vector3(-6.35, -3.3, -40.0))
+	player.view.set_pitch(0.0)
+	await _wait(0.3)
+	Input.action_press(&"move_forward")
+	await _wait(1.6)
+	Input.action_release(&"move_forward")
+	_check("the side walkway runs past the hold (z %.1f)" % player.global_position.z, player.global_position.z < -45.5)
+
 	# The fuse from the barge goes into the box in the control house.
 	var fuse: RigidBody3D = _n("Interactive/Fuse")
 	_check("the fuse waits on the barge's shelf (y %.2f)" % fuse.global_position.y, fuse.global_position.y > -2.6)

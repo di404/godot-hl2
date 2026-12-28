@@ -439,6 +439,11 @@ func _climb(input: Vector2, delta: float) -> void:
 	var vertical := forward * ladder.climb_speed * (-1.0 if view.pitch < deg_to_rad(-35.0) else 1.0)
 	var facing := Vector3(-global_basis.z.x, 0.0, -global_basis.z.z).normalized()
 	var flat := facing * forward * walk_speed * 0.5 + global_basis.x * input.x * ladder.climb_speed * 0.7
+	if vertical < 0.0:
+		# Going down keeps you on the ladder: stepping onto it from the top and looking down
+		# would otherwise carry you straight off the far side of it.
+		var away := ladder.get_jump_off_direction()
+		flat -= away * maxf(flat.dot(away), 0.0)
 	if is_on_floor() and vertical <= 0.0:
 		# Standing at the bottom: walk normally, to step away or walk past.
 		vertical = 0.0
